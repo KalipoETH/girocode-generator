@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { AffiliateLink } from '@/components/AffiliateLink';
 
 export interface RelatedArticle {
   href: string;
@@ -352,29 +353,31 @@ export function KnowledgeLayout({
               <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-5 transition-colors duration-200 hover:bg-[#1a1d25]">
                 <h3 className="mb-2 text-base font-bold text-[#e8eaf0]">{t.sevdeskName}</h3>
                 <p className="mb-4 text-sm text-[#9aa1b6]">{t.sevdeskDesc}</p>
-                <a
-                  href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610"
+                <AffiliateLink
+                  provider="sevdesk"
+                  defaultSrc="wissen_layout"
                   target="_blank"
                   rel="noopener noreferrer sponsored"
                   className="btn-affiliate inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white"
                   style={{ color: '#ffffff' }}
                 >
                   {t.sevdeskCta}
-                </a>
+                </AffiliateLink>
               </div>
 
               <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-5 transition-colors duration-200 hover:bg-[#1a1d25]">
                 <h3 className="mb-2 text-base font-bold text-[#e8eaf0]">{t.fastbillName}</h3>
                 <p className="mb-4 text-sm text-[#9aa1b6]">{t.fastbillDesc}</p>
-                <a
-                  href="https://www.awin1.com/cread.php?awinmid=20766&awinaffid=2793610"
+                <AffiliateLink
+                  provider="fastbill"
+                  defaultSrc="wissen_layout"
                   target="_blank"
                   rel="noopener noreferrer sponsored"
                   className="btn-affiliate inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white"
                   style={{ color: '#ffffff' }}
                 >
                   {t.fastbillCta}
-                </a>
+                </AffiliateLink>
               </div>
             </div>
 

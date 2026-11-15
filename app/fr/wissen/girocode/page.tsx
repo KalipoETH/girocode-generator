@@ -293,7 +293,7 @@ export default function WissenGirocodePageFr() {
           simplifiée et les délais de traitement sont raccourcis. De nombreux logiciels de
           comptabilité et de facturation comme{' '}
           <a
-            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610"
+            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610&clickref=fr_girocode"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="text-sky-400 hover:text-sky-300"

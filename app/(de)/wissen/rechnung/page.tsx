@@ -72,7 +72,7 @@ export default function WissenRechnungPage() {
         { href: '/wissen/iban-bic', label: 'IBAN & BIC im GiroCode' },
         { href: '/wissen/banking-apps', label: 'Banking-Apps mit GiroCode' },
         { href: '/wissen/scannen', label: 'GiroCode scannen' },
-        { href: '/wissen/girocode-buchhaltungssoftware', label: 'GiroCode & Buchhaltungssoftware' },
+        { href: '/wissen/girocode-buchhaltungssoftware?src=rechnung', label: 'GiroCode & Buchhaltungssoftware' },
         { href: '/wissen/epc-standard', label: 'EPC-Standard erklärt' },
         { href: '/sepa-qr-pflicht', label: 'SEPA-QR-Pflicht auf Rechnungen' },
         { href: '/qr-code-ueberweisung', label: 'QR-Code für Überweisung erstellen' },
@@ -486,7 +486,7 @@ export default function WissenRechnungPage() {
           GiroCode-Unterstützung – inklusive Preisen, GoBD und der Rolle von DATEV – findest du
           in unserem Überblick{' '}
           <Link
-            href="/wissen/girocode-buchhaltungssoftware"
+            href="/wissen/girocode-buchhaltungssoftware?src=rechnung"
             className="text-sky-400 underline hover:text-sky-300"
           >
             GiroCode &amp; Buchhaltungssoftware

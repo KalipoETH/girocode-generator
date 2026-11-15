@@ -280,7 +280,7 @@ export default function WissenRechnungPageFr() {
         <h3>
           sevDesk – Génération automatique de GiroCode{' '}
           <a
-            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610"
+            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610&clickref=fr_rechnung"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="text-sky-400 hover:text-sky-300"
@@ -305,7 +305,7 @@ export default function WissenRechnungPageFr() {
         <h3>
           FastBill – Intégration GiroCode{' '}
           <a
-            href="https://www.awin1.com/cread.php?awinmid=20766&awinaffid=2793610"
+            href="https://www.awin1.com/cread.php?awinmid=20766&awinaffid=2793610&clickref=fr_rechnung"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="text-sky-400 hover:text-sky-300"

@@ -53,7 +53,7 @@ const knowledgePages = [
       'Aufbewahrungsfristen, die 6 Grundsätze und Verfahrensdokumentation – was für Kleinunternehmer wirklich gilt.',
   },
   {
-    href: '/wissen/girocode-buchhaltungssoftware',
+    href: '/wissen/girocode-buchhaltungssoftware?src=wissen',
     title: 'GiroCode & Buchhaltungssoftware',
     description:
       'sevDesk, FastBill & Lexware Office im ehrlichen Vergleich – welche Software den GiroCode automatisch erzeugt und welche Rolle DATEV spielt.',

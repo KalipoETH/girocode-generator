@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { KnowledgeLayout } from '@/components/KnowledgeLayout';
+import { AffiliateLink } from '@/components/AffiliateLink';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
@@ -99,14 +100,14 @@ export default function WissenBuchhaltungssoftwarePage() {
 
         {/* sevDesk */}
         <h3>
-          <a
-            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610"
+          <AffiliateLink
+            provider="sevdesk"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="text-sky-400 hover:text-sky-300"
           >
             sevDesk *
-          </a>
+          </AffiliateLink>
         </h3>
         <p>
           sevDesk gehört mit über 170.000 Unternehmen zu den meistgenutzten deutschen
@@ -123,14 +124,14 @@ export default function WissenBuchhaltungssoftwarePage() {
           <li><strong>Zielgruppe:</strong> Kleinunternehmer, Gründer, Selbstständige</li>
         </ul>
         <p>
-          <a
-            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610"
+          <AffiliateLink
+            provider="sevdesk"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="text-sky-400 underline hover:text-sky-300"
           >
             sevDesk kostenlos testen *
-          </a>
+          </AffiliateLink>
         </p>
         <p className="text-xs text-slate-500">
           * Affiliate-Link – Wenn du über diesen Link kaufst, erhalten wir eine kleine Provision
@@ -139,14 +140,14 @@ export default function WissenBuchhaltungssoftwarePage() {
 
         {/* FastBill */}
         <h3>
-          <a
-            href="https://www.awin1.com/cread.php?awinmid=20766&awinaffid=2793610"
+          <AffiliateLink
+            provider="fastbill"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="text-sky-400 hover:text-sky-300"
           >
             FastBill *
-          </a>
+          </AffiliateLink>
         </h3>
         <p>
           FastBill ist seit über zehn Jahren am Markt, zählt rund 70.000 Kunden und setzt auf
@@ -162,14 +163,14 @@ export default function WissenBuchhaltungssoftwarePage() {
           <li><strong>Zielgruppe:</strong> Freelancer und kleine Agenturen, deutsches Hosting</li>
         </ul>
         <p>
-          <a
-            href="https://www.awin1.com/cread.php?awinmid=20766&awinaffid=2793610"
+          <AffiliateLink
+            provider="fastbill"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="text-sky-400 underline hover:text-sky-300"
           >
             FastBill kostenlos testen *
-          </a>
+          </AffiliateLink>
         </p>
         <p className="text-xs text-slate-500">
           * Affiliate-Link – Wenn du über diesen Link kaufst, erhalten wir eine kleine Provision

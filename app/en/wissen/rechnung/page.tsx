@@ -174,7 +174,7 @@ export default function WissenRechnungPageEn() {
         </ul>
         <p>
           <a
-            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610"
+            href="https://www.awin1.com/cread.php?awinmid=15944&awinaffid=2793610&clickref=en_rechnung"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="font-medium text-sky-400 underline hover:text-sky-300"
@@ -197,7 +197,7 @@ export default function WissenRechnungPageEn() {
         </ul>
         <p>
           <a
-            href="https://www.awin1.com/cread.php?awinmid=20766&awinaffid=2793610"
+            href="https://www.awin1.com/cread.php?awinmid=20766&awinaffid=2793610&clickref=en_rechnung"
             target="_blank"
             rel="noopener noreferrer sponsored"
             className="font-medium text-sky-400 underline hover:text-sky-300"

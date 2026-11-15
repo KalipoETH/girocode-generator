@@ -364,7 +364,7 @@ export function InvoiceEditor({ locale }: Props) {
               <p className="text-xs font-semibold text-slate-200">{t.accountingHintTitle}</p>
               <p className="mt-1 text-[11px] leading-relaxed text-slate-400">{t.accountingHintText}</p>
               <Link
-                href="/wissen/girocode-buchhaltungssoftware"
+                href="/wissen/girocode-buchhaltungssoftware?src=editor"
                 onClick={() => track('accounting_hint_clicked', { locale })}
                 className="mt-2 inline-flex items-center text-[11px] font-medium text-slate-300 underline underline-offset-2 transition hover:text-emerald-300"
               >

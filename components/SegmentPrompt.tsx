@@ -119,6 +119,11 @@ function SegmentPrompt({ onClose }: { onClose: () => void }) {
 
   const handleSelect = (option: SegmentOption) => {
     track('user_segment_selected', { segment: option.segment });
+    try {
+      window.localStorage.setItem('gcg_user_segment', option.segment);
+    } catch {
+      // localStorage nicht verfuegbar (Privatmodus o. ae.)
+    }
     setSelected(option);
   };
 
