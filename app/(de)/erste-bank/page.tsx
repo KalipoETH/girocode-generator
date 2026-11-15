@@ -106,6 +106,27 @@ export default function ErsteBankPage() {
             </p>
           </header>
 
+          {/* Kurz-Antwort: George QR-Code erstellen */}
+          <div
+            className="mb-8 rounded-lg border-l-4 border-[#22c55e] bg-[#133018]/50 px-4 py-3"
+            role="note"
+          >
+            <p className="mb-1 text-sm font-semibold text-[#22c55e]">
+              QR-Code für George erstellen
+            </p>
+            <p className="text-sm leading-relaxed text-slate-300">
+              Mit unserem kostenlosen GiroCode-Generator erstellst du in wenigen Sekunden einen
+              QR-Code für Zahlungen mit George (Erste Bank &amp; s Sparkasse Österreich):
+              Empfängername und IBAN eingeben, optional Betrag und Verwendungszweck – fertig. Den
+              fertigen Code scannt die George App direkt zum Bezahlen.
+            </p>
+            <p className="mt-2 text-sm">
+              <Link href="/" className="font-semibold text-emerald-400 hover:text-emerald-300">
+                GiroCode für George erstellen →
+              </Link>
+            </p>
+          </div>
+
           <article className="prose prose-invert prose-lg max-w-none">
 
             {/* Section 1: Anleitung */}
