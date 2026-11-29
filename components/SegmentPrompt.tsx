@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { track } from '@vercel/analytics';
+import { AffiliateLink } from '@/components/AffiliateLink';
 
 const STORAGE_KEY = 'gcg_user_segment_prompted';
 const SHOW_DELAY_MS = 1000;
@@ -71,6 +72,21 @@ function markPrompted() {
     // ignorieren
   }
 }
+
+const AFFILIATE_OFFERS = [
+  {
+    provider: 'sevdesk',
+    name: 'sevDesk',
+    text: 'Buchhaltung & Rechnungen, erzeugt den GiroCode automatisch. Kostenloser Einstieg.',
+    cta: 'sevDesk kostenlos testen *',
+  },
+  {
+    provider: 'fastbill',
+    name: 'FastBill',
+    text: 'Rechnungen & GiroCode, deutsches Hosting.',
+    cta: 'FastBill kostenlos testen *',
+  },
+] as const;
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -141,7 +157,7 @@ function SegmentPrompt({ onClose }: { onClose: () => void }) {
         aria-labelledby="segment-prompt-title"
         aria-describedby={selected ? undefined : 'segment-prompt-desc'}
         onKeyDown={handleKeyDown}
-        className="relative w-full max-w-lg rounded-2xl border border-[#1f2431] bg-[#0b0c10] p-5 text-slate-100 shadow-2xl sm:p-6"
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#1f2431] bg-[#0b0c10] p-5 text-slate-100 shadow-2xl sm:p-6"
         style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px #1f2431' }}
       >
         <button
@@ -189,10 +205,51 @@ function SegmentPrompt({ onClose }: { onClose: () => void }) {
           </>
         ) : (
           <>
-            <h2 id="segment-prompt-title" className="pr-8 text-base font-semibold text-[#e8eaf0]">
-              {selected.ctaLine}
-            </h2>
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div data-autofocus tabIndex={-1} className="rounded-xl border border-[#22c55e]/30 bg-[#11141b] p-4 focus:outline-none">
+              <h2 id="segment-prompt-title" className="pr-8 text-base font-semibold text-[#e8eaf0]">
+                Schreibst du öfter geschäftlich Rechnungen?
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                Dann erzeugen diese Programme den GiroCode automatisch auf jeder Rechnung – ganz ohne manuelles Erstellen.
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {AFFILIATE_OFFERS.map((offer) => (
+                  // Klick auf den Affiliate-Link (neuer Tab) schließt das Popup – zählt nicht als Dismiss
+                  <div
+                    key={offer.provider}
+                    onClick={onClose}
+                    className="flex flex-col rounded-xl border border-[#1f2431] bg-[#1a1d25] p-4"
+                  >
+                    <p className="text-sm font-semibold text-[#e8eaf0]">{offer.name}</p>
+                    <p className="mt-1 flex-1 text-xs text-slate-400">{offer.text}</p>
+                    <AffiliateLink
+                      provider={offer.provider}
+                      defaultSrc="popup"
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="mt-3 rounded-lg bg-[#22c55e] px-3 py-2 text-center text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1a1d25]"
+                    >
+                      {offer.cta}
+                    </AffiliateLink>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] leading-snug text-slate-500">
+                * Affiliate-Links – schließt du ab, erhalten wir eine kleine Provision. Für dich ändert sich am Preis nichts.
+              </p>
+              <p className="mt-2 text-xs text-slate-400">
+                Lieber neutral vergleichen?{' '}
+                <Link
+                  href="/wissen/girocode-buchhaltungssoftware?src=popup"
+                  onClick={onClose}
+                  className="text-slate-300 underline underline-offset-2 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e]"
+                >
+                  → Ehrlicher Software-Vergleich
+                </Link>
+              </p>
+            </div>
+            <p className="mt-4 text-sm text-slate-400">{selected.ctaLine}</p>
+            <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={close}
@@ -202,12 +259,11 @@ function SegmentPrompt({ onClose }: { onClose: () => void }) {
               </button>
               <Link
                 href={selected.href}
-                data-autofocus
                 onClick={() => {
                   track('segment_cta_clicked', { segment: selected.segment });
                   onClose();
                 }}
-                className="rounded-xl bg-[#22c55e] px-4 py-2.5 text-center text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0c10]"
+                className="rounded-xl border border-[#1f2431] bg-[#1a1d25] px-4 py-2.5 text-center text-sm font-medium text-slate-200 transition hover:border-[#22c55e]/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22c55e]"
               >
                 Zur Seite →
               </Link>
