@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import QRCode from 'qrcode';
+import { brandGiroQr, drawGiroQr } from '../lib/qrRender';
 import { track } from '@vercel/analytics';
 import { en } from '../lib/translations/en';
 import { fr } from '../lib/translations/fr';
@@ -243,81 +243,12 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
       return;
     }
 
-    QRCode.toCanvas(canvas, epcPayload, {
-      width: 200,
-      margin: 1,
-      errorCorrectionLevel: 'H',
-      color: {
-        dark: '#000000',
-        light: '#ffffff',
-      },
-    })
+    drawGiroQr(canvas, epcPayload)
       .then(() => {
         setQrRenderedSuccess(true);
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx || !onQrRendered) return;
-
-        // QR-Inhalt sichern, Canvas um 20px für Branding-Text erweitern
-        const qrWidth = canvas.width;
-        const qrHeight = canvas.height;
-        const brandingExtra = 20;
-        const qrImageData = ctx.getImageData(0, 0, qrWidth, qrHeight);
-
-        canvas.height = qrHeight + brandingExtra;
-
-        // Weißer Hintergrund für gesamten Canvas (QR + Branding-Bereich)
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // QR-Code zurückzeichnen
-        ctx.putImageData(qrImageData, 0, 0);
-
-        // Logo zentriert im QR-Bereich (nicht im Branding-Bereich)
-        const logoSize = Math.floor(qrWidth * 0.22);
-        const logoX = Math.floor((qrWidth - logoSize) / 2);
-        const logoY = Math.floor((qrHeight - logoSize) / 2);
-
-        const logoImg = new window.Image();
-        logoImg.src = '/logo.svg';
-
-        const drawBrandingAndExport = () => {
-          ctx.fillStyle = '#8b90a0';
-          ctx.font = '11px Arial';
-          ctx.textAlign = 'center';
-          ctx.fillText('girocodegenerator.com', canvas.width / 2, canvas.height - 6);
-
-          try {
-            const dataUrl = canvas.toDataURL('image/png');
-            onQrRendered(dataUrl);
-          } catch {
-            onQrRendered(null);
-          }
-        };
-
-        logoImg.onload = () => {
-          const padding = 4;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          if (typeof ctx.roundRect === 'function') {
-            ctx.roundRect(
-              logoX - padding,
-              logoY - padding,
-              logoSize + padding * 2,
-              logoSize + padding * 2,
-              8,
-            );
-          } else {
-            ctx.rect(logoX - padding, logoY - padding, logoSize + padding * 2, logoSize + padding * 2);
-          }
-          ctx.fill();
-          ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
-          drawBrandingAndExport();
-        };
-
-        logoImg.onerror = () => {
-          drawBrandingAndExport();
-        };
+        if (!onQrRendered) return;
+        // Branding-Streifen + Logo (gemeinsamer Code mit dem Rechnungs-PDF)
+        return brandGiroQr(canvas).then((dataUrl) => onQrRendered(dataUrl));
       })
       .catch(() => {
         setQrRenderedSuccess(false);

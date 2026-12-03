@@ -2,6 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import { PdfButton } from './PdfButton';
+import type { GiroPaymentData } from './GiroCodeForm';
+import { amountErrorText } from '../lib/amount';
+import { evaluateInvoiceAmounts } from '../lib/invoice';
 import { en } from '../lib/translations/en';
 import { fr } from '../lib/translations/fr';
 import { es } from '../lib/translations/es';
@@ -12,6 +15,7 @@ type Locale = 'de' | 'en' | 'fr' | 'es' | 'it';
 export interface InvoiceFormProps {
   locale: Locale;
   qrPngDataUrl: string | null;
+  paymentData?: GiroPaymentData | null;
 }
 
 interface InvoiceFormState {
@@ -45,6 +49,7 @@ function getTexts(locale: Locale) {
       summaryGross: 'Gross',
       logoErrorType: 'Please select a PNG or JPG file.',
       logoErrorRead: 'Logo could not be read.',
+      vatInvalid: 'Invalid VAT rate (0–100 %, max. 2 decimal places).',
       infoUsesQr:
         'The invoice PDF uses the currently generated GiroCode QR code and places it in the bottom right corner.',
       infoNoQr:
@@ -73,6 +78,7 @@ function getTexts(locale: Locale) {
       summaryGross: 'TTC',
       logoErrorType: 'Veuillez sélectionner un fichier PNG ou JPG.',
       logoErrorRead: "Le logo n'a pas pu être lu.",
+      vatInvalid: 'Taux de TVA invalide (0–100 %, 2 décimales max.).',
       infoUsesQr:
         'La facture PDF utilise le code QR GiroCode actuellement généré et l’intègre en bas à droite.',
       infoNoQr:
@@ -101,6 +107,7 @@ function getTexts(locale: Locale) {
       summaryGross: 'Bruto',
       logoErrorType: 'Selecciona un archivo PNG o JPG.',
       logoErrorRead: 'No se ha podido leer el logo.',
+      vatInvalid: 'Tipo de IVA no válido (0–100 %, máx. 2 decimales).',
       infoUsesQr:
         'El PDF de la factura utiliza el código QR GiroCode generado y lo coloca en la esquina inferior derecha.',
       infoNoQr:
@@ -129,6 +136,7 @@ function getTexts(locale: Locale) {
       summaryGross: 'Lordo',
       logoErrorType: 'Seleziona un file PNG o JPG.',
       logoErrorRead: 'Impossibile leggere il logo.',
+      vatInvalid: 'Aliquota IVA non valida (0–100 %, max. 2 decimali).',
       infoUsesQr:
         'Il PDF della fattura utilizza il codice QR GiroCode generato e lo posiziona in basso a destra.',
       infoNoQr:
@@ -157,6 +165,7 @@ function getTexts(locale: Locale) {
     summaryGross: 'Brutto',
     logoErrorType: 'Bitte eine PNG- oder JPG-Datei auswählen.',
     logoErrorRead: 'Logo konnte nicht gelesen werden.',
+    vatInvalid: 'Ungültiger USt-Satz (0–100 %, max. 2 Nachkommastellen).',
     infoUsesQr:
       'Die Rechnungs-PDF nutzt den aktuell erzeugten GiroCode-QR-Code und bettet ihn unten rechts ein.',
     infoNoQr:
@@ -165,7 +174,7 @@ function getTexts(locale: Locale) {
   };
 }
 
-export const InvoiceForm: React.FC<InvoiceFormProps> = ({ locale, qrPngDataUrl }) => {
+export const InvoiceForm: React.FC<InvoiceFormProps> = ({ locale, qrPngDataUrl, paymentData }) => {
   const t = getTexts(locale);
   const [form, setForm] = useState<InvoiceFormState>({
     invoiceNumber: '',
@@ -196,16 +205,23 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({ locale, qrPngDataUrl }
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
     };
 
-  const parseNumber = (value: string): number => {
-    const normalized = value.replace(',', '.');
-    const parsed = parseFloat(normalized);
-    return isFinite(parsed) && parsed >= 0 ? parsed : 0;
-  };
-
-  const net = parseNumber(form.netAmount);
-  const vatRateNum = parseNumber(form.vatRate);
-  const vatAmount = (net * vatRateNum) / 100;
-  const gross = net + vatAmount;
+  // Eine Berechnung in ganzen Cent für Formular, PDF-Text und QR-Betrag
+  const amounts = evaluateInvoiceAmounts(form.netAmount, form.vatRate);
+  const { totals, vatRate: vatRateNum } = amounts;
+  const net = totals.netCents / 100;
+  const vatAmount = totals.vatCents / 100;
+  const gross = totals.grossCents / 100;
+  const amountError =
+    amounts.kind === 'error'
+      ? amounts.field === 'vat'
+        ? t.vatInvalid
+        : amountErrorText(amounts.reason, locale)
+      : null;
+  const netInlineError =
+    amounts.kind === 'error' && amounts.field === 'net' && form.netAmount.trim() !== ''
+      ? amountError
+      : null;
+  const vatInlineError = amounts.kind === 'error' && amounts.field === 'vat' ? amountError : null;
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -339,6 +355,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({ locale, qrPngDataUrl }
                   value={form.netAmount}
                   onChange={handleChange('netAmount')}
                 />
+                {netInlineError && (
+                  <p className="mt-1 text-[11px] text-red-400">
+                    {netInlineError}
+                  </p>
+                )}
               </label>
 
               <label className="text-xs font-medium text-slate-200">
@@ -351,6 +372,11 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({ locale, qrPngDataUrl }
                   value={form.vatRate}
                   onChange={handleChange('vatRate')}
                 />
+                {vatInlineError && (
+                  <p className="mt-1 text-[11px] text-red-400">
+                    {vatInlineError}
+                  </p>
+                )}
               </label>
             </div>
 
@@ -404,9 +430,13 @@ export const InvoiceForm: React.FC<InvoiceFormProps> = ({ locale, qrPngDataUrl }
               sender: form.sender,
               recipient: form.recipient,
               description: form.description,
-              netAmount: net,
               vatRate: vatRateNum,
+              totals,
             }}
+            grossAmount={amounts.kind === 'ok' ? amounts.grossValue : null}
+            amountError={amountError}
+            amountErrorShownInline={!!(netInlineError || vatInlineError)}
+            paymentData={paymentData ?? null}
             qrPngDataUrl={qrPngDataUrl}
             logoBytes={logoBytes}
             logoMimeType={logoMimeType}

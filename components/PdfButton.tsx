@@ -5,6 +5,9 @@ import { usePathname } from 'next/navigation';
 import { track } from '@vercel/analytics';
 import type { InvoiceData, PdfLocale } from '../lib/pdf';
 import { makePDF } from '../lib/pdf';
+import { buildEPC } from '../lib/girocode';
+import { renderBrandedGiroQr } from '../lib/qrRender';
+import type { GiroPaymentData } from './GiroCodeForm';
 import { en } from '../lib/translations/en';
 import { fr } from '../lib/translations/fr';
 import { es } from '../lib/translations/es';
@@ -22,6 +25,14 @@ function getLocaleFromPathname(pathname: string | null): Locale {
 interface PdfButtonProps {
   locale: Locale;
   invoiceData: Omit<InvoiceData, 'qrPngDataUrl' | 'logoBytes' | 'logoMimeType'>;
+  /** Bruttobetrag der Rechnung im EPC-Format ("1190.00"), null wenn ungültig. */
+  grossAmount: string | null;
+  /** Validierungsfehler der Rechnungsbeträge (bereits übersetzt). */
+  amountError: string | null;
+  /** true, wenn amountError bereits unter dem Eingabefeld angezeigt wird. */
+  amountErrorShownInline?: boolean;
+  /** Empfänger/IBAN/BIC/Verwendungszweck des zuletzt erzeugten GiroCodes. */
+  paymentData: GiroPaymentData | null;
   qrPngDataUrl: string | null;
   logoBytes?: Uint8Array | null;
   logoMimeType?: 'image/png' | 'image/jpeg';
@@ -101,6 +112,10 @@ function getTexts(locale: Locale) {
 export const PdfButton: React.FC<PdfButtonProps> = ({
   locale: localeProp,
   invoiceData,
+  grossAmount,
+  amountError,
+  amountErrorShownInline = false,
+  paymentData,
   qrPngDataUrl,
   logoBytes,
   logoMimeType,
@@ -123,17 +138,35 @@ export const PdfButton: React.FC<PdfButtonProps> = ({
   }, []);
 
   const handleClick = async () => {
-    if (!qrPngDataUrl) {
+    if (!qrPngDataUrl || !paymentData) {
       setError(t.errorNoQr);
+      return;
+    }
+
+    if (amountError || !grossAmount) {
+      // Steht die Meldung schon unter dem Feld, nicht doppelt am Button anzeigen
+      setError(amountErrorShownInline ? null : (amountError ?? t.errorGeneric));
       return;
     }
 
     setError(null);
     setIsGenerating(true);
     try {
+      // Frischer GiroCode mit dem Rechnungs-Bruttobetrag – nicht der Betrag aus dem
+      // Generator. Gleiche Darstellung wie die Vorschau (gemeinsamer Render-Code).
+      const invoicePayload = buildEPC({
+        name: paymentData.name,
+        iban: paymentData.iban,
+        bic: paymentData.bic,
+        purpose: paymentData.purpose,
+        amount: grossAmount,
+      });
+      const invoiceQrDataUrl = await renderBrandedGiroQr(invoicePayload);
+      if (!invoiceQrDataUrl) throw new Error('QR rendering failed');
+
       const fullData: InvoiceData = {
         ...invoiceData,
-        qrPngDataUrl,
+        qrPngDataUrl: invoiceQrDataUrl,
         logoBytes: logoBytes ?? undefined,
         logoMimeType: logoMimeType ?? undefined,
       };

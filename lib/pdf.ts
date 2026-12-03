@@ -2,6 +2,7 @@ import { de } from './translations/de';
 import { en } from './translations/en';
 import { es } from './translations/es';
 import { fr } from './translations/fr';
+import type { InvoiceTotals } from './invoice';
 
 export type PdfLocale = 'de' | 'en' | 'fr' | 'es';
 
@@ -15,8 +16,10 @@ export interface InvoiceData {
   sender: string;
   recipient: string;
   description: string;
-  netAmount: number;
+  /** USt-Satz in Prozent – nur für die Beschriftung. */
   vatRate: number;
+  /** Beträge in ganzen Cent aus computeInvoiceTotals – dieselbe Quelle wie der QR-Betrag. */
+  totals: InvoiceTotals;
   qrPngDataUrl: string;
   logoBytes?: Uint8Array;
   logoMimeType?: 'image/png' | 'image/jpeg';
@@ -222,9 +225,9 @@ export async function makePDF(data: InvoiceData, locale: PdfLocale = 'de'): Prom
 
   const sectionTopY = currentY;
 
-  const net = data.netAmount;
-  const vatAmount = Math.round(net * data.vatRate * 100) / 100 / 100;
-  const gross = net + vatAmount;
+  const net = data.totals.netCents / 100;
+  const vatAmount = data.totals.vatCents / 100;
+  const gross = data.totals.grossCents / 100;
 
   // Box-Dimensionen
   const boxWidth = 250;
