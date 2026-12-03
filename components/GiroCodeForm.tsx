@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import { track } from '@vercel/analytics';
-import { buildEPC, ibanIsValid } from '../lib/girocode';
-import { amountErrorText, parseAmount } from '../lib/amount';
+import { ibanIsValid, tryBuildEPC } from '../lib/girocode';
+import { epcErrorText } from '../lib/epcMessages';
 import { takeScanHandoff } from '../lib/scanHandoff';
 import { QRPreview, QRStatusType } from './QRPreview';
 import { useSegmentPrompt } from './SegmentPrompt';
@@ -264,31 +264,29 @@ export const GiroCodeForm: React.FC<GiroCodeFormProps> = ({
       return;
     }
 
-    if (!ibanIsValid(trimmedIban)) {
+    // Gemeinsamer EPC-Builder (lib/girocode.ts): prüft IBAN (SEPA), BIC, Betrag,
+    // RF-Referenz und 331-Byte-Grenze und erzeugt den Payload
+    const result = tryBuildEPC({
+      name: trimmedName,
+      iban: trimmedIban,
+      bic: form.bic,
+      amount: trimmedAmount || undefined,
+      purpose: form.purpose,
+    });
+    if (!result.ok) {
       setStatusType('error');
-      setStatusMessage(t.ibanInvalid);
-      setEpcPayload(null);
-      onPaymentDataChange?.(null);
-      return;
-    }
-
-    const parsedAmount = parseAmount(trimmedAmount);
-    if (parsedAmount.kind === 'error') {
-      setStatusType('error');
-      setStatusMessage(amountErrorText(parsedAmount.reason, locale));
+      setStatusMessage(
+        result.error.field === 'iban' && result.error.code === 'invalid_checksum'
+          ? t.ibanInvalid
+          : epcErrorText(result.error, locale),
+      );
       setEpcPayload(null);
       onPaymentDataChange?.(null);
       return;
     }
 
     try {
-      const payload = buildEPC({
-        name: trimmedName,
-        iban: trimmedIban,
-        bic: form.bic,
-        amount: parsedAmount.kind === 'ok' ? parsedAmount.value : undefined,
-        purpose: form.purpose,
-      });
+      const payload = result.payload;
 
       setEpcPayload(payload);
       onPaymentDataChange?.({

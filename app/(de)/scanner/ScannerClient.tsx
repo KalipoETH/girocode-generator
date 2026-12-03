@@ -156,8 +156,10 @@ interface ScanResult {
 }
 
 function parseEPCPayload(text: string): ScanResult | null {
-  const lines = text.trim().split('\n');
-  if (lines.length < 7 || lines[0] !== 'BCD') return null;
+  // LF und CRLF sind laut EPC069-12 erlaubt; Zeilen nach der letzten befüllten
+  // Zeile dürfen fehlen (Version 002 ohne abschließende Leerzeilen)
+  const lines = text.replace(/^\s+/, '').split(/\r\n|\n|\r/);
+  if (lines.length < 7 || lines[0].trim() !== 'BCD') return null;
 
   const rawAmount = (lines[7] || '').trim();
   let amount = '';
@@ -171,7 +173,8 @@ function parseEPCPayload(text: string): ScanResult | null {
     name: (lines[5] || '').trim(),
     iban: (lines[6] || '').trim(),
     amount,
-    purpose: (lines[10] || '').trim(),
+    // Zeile 11 = Freitext, Zeile 10 = strukturierte RF-Referenz (nur eine ist befüllt)
+    purpose: (lines[10] || '').trim() || (lines[9] || '').trim(),
   };
 }
 

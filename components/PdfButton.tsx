@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation';
 import { track } from '@vercel/analytics';
 import type { InvoiceData, PdfLocale } from '../lib/pdf';
 import { makePDF } from '../lib/pdf';
-import { buildEPC } from '../lib/girocode';
+import { tryBuildEPC } from '../lib/girocode';
+import { epcErrorText } from '../lib/epcMessages';
 import { renderBrandedGiroQr } from '../lib/qrRender';
 import type { GiroPaymentData } from './GiroCodeForm';
 import { en } from '../lib/translations/en';
@@ -149,18 +150,24 @@ export const PdfButton: React.FC<PdfButtonProps> = ({
       return;
     }
 
+    // Frischer GiroCode mit dem Rechnungs-Bruttobetrag – nicht der Betrag aus dem
+    // Generator. Gemeinsamer EPC-Builder; gleiche Darstellung wie die Vorschau.
+    const built = tryBuildEPC({
+      name: paymentData.name,
+      iban: paymentData.iban,
+      bic: paymentData.bic,
+      purpose: paymentData.purpose,
+      amount: grossAmount,
+    });
+    if (!built.ok) {
+      setError(epcErrorText(built.error, locale));
+      return;
+    }
+    const invoicePayload = built.payload;
+
     setError(null);
     setIsGenerating(true);
     try {
-      // Frischer GiroCode mit dem Rechnungs-Bruttobetrag – nicht der Betrag aus dem
-      // Generator. Gleiche Darstellung wie die Vorschau (gemeinsamer Render-Code).
-      const invoicePayload = buildEPC({
-        name: paymentData.name,
-        iban: paymentData.iban,
-        bic: paymentData.bic,
-        purpose: paymentData.purpose,
-        amount: grossAmount,
-      });
       const invoiceQrDataUrl = await renderBrandedGiroQr(invoicePayload);
       if (!invoiceQrDataUrl) throw new Error('QR rendering failed');
 

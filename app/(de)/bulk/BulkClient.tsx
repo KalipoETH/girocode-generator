@@ -6,7 +6,8 @@ import Papa from 'papaparse';
 import QRCode from 'qrcode';
 import JSZip from 'jszip';
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
-import { amountErrorText, parseAmount } from '@/lib/amount';
+import { tryBuildEPC } from '@/lib/girocode';
+import { epcErrorText } from '@/lib/epcMessages';
 
 type Locale = 'de' | 'en' | 'fr' | 'es' | 'it';
 
@@ -38,6 +39,7 @@ interface BulkTexts {
   limitWarning: string;
   noValidRows: string;
   amountRowError: (row: number, value: string, message: string) => string;
+  rowError: (row: number, message: string) => string;
 }
 
 const texts: Record<Locale, BulkTexts> = {
@@ -67,6 +69,7 @@ const texts: Record<Locale, BulkTexts> = {
     limitWarning: 'Mehr als 50 Zeilen erkannt. Nur die ersten 50 werden verarbeitet.',
     noValidRows: 'Keine validen Zeilen zum Generieren vorhanden.',
     amountRowError: (r, v, m) => `Zeile ${r} – Betrag „${v}“: ${m}`,
+    rowError: (r, m) => `Zeile ${r}: ${m}`,
   },
   en: {
     badge: 'New – Bulk Generator',
@@ -94,6 +97,7 @@ const texts: Record<Locale, BulkTexts> = {
     limitWarning: 'More than 50 rows detected. Only the first 50 will be processed.',
     noValidRows: 'No valid rows available to generate.',
     amountRowError: (r, v, m) => `Row ${r} – amount "${v}": ${m}`,
+    rowError: (r, m) => `Row ${r}: ${m}`,
   },
   fr: {
     badge: 'Nouveau – Générateur en lot',
@@ -121,6 +125,7 @@ const texts: Record<Locale, BulkTexts> = {
     limitWarning: 'Plus de 50 lignes détectées. Seules les 50 premières seront traitées.',
     noValidRows: 'Aucune ligne valide à générer.',
     amountRowError: (r, v, m) => `Ligne ${r} – montant « ${v} » : ${m}`,
+    rowError: (r, m) => `Ligne ${r} : ${m}`,
   },
   es: {
     badge: 'Nuevo – Generador masivo',
@@ -148,6 +153,7 @@ const texts: Record<Locale, BulkTexts> = {
     limitWarning: 'Se detectaron más de 50 filas. Solo se procesarán las primeras 50.',
     noValidRows: 'No hay filas válidas para generar.',
     amountRowError: (r, v, m) => `Fila ${r} – importe «${v}»: ${m}`,
+    rowError: (r, m) => `Fila ${r}: ${m}`,
   },
   it: {
     badge: 'Nuovo – Generatore Multiplo',
@@ -179,6 +185,7 @@ Azienda Srl,IT60X0542811101000000123456,UNCRITMM,99.00,Fattura 002`,
     limitWarning: 'Rilevate più di 50 righe. Verranno elaborate solo le prime 50.',
     noValidRows: 'Nessuna riga valida da generare.',
     amountRowError: (r, v, m) => `Riga ${r} – importo «${v}»: ${m}`,
+    rowError: (r, m) => `Riga ${r}: ${m}`,
   },
 };
 
@@ -186,50 +193,18 @@ const CSV_TEMPLATE = `name,iban,bic,betrag,zweck
 Max Mustermann,DE89370400440532013000,,49.90,Rechnung 001
 Firma GmbH,DE89370400440532013000,COBADEFFXXX,99.00,Rechnung 002`;
 
-function validateIban(iban: string): boolean {
-  const clean = iban.replace(/\s+/g, '').toUpperCase();
-  if (clean.length < 5) return false;
-  const rearranged = clean.slice(4) + clean.slice(0, 4);
-  const numeric = rearranged.replace(/[A-Z]/g, (ch) =>
-    (ch.charCodeAt(0) - 55).toString()
-  );
-  let remainder = 0;
-  for (const digit of numeric) {
-    remainder = (remainder * 10 + parseInt(digit)) % 97;
-  }
-  return remainder === 1;
-}
-
-function buildEpcPayload(
-  name: string,
-  iban: string,
-  bic: string,
-  betrag: string,
-  zweck: string
-): string {
-  // betrag ist bereits durch parseAmount normalisiert ("1234.50") oder leer
-  const amountStr = betrag ? 'EUR' + betrag : '';
-  return [
-    'BCD', '001', '1', 'SCT',
-    bic.trim(),
-    name.trim().slice(0, 70),
-    iban.replace(/\s+/g, '').toUpperCase(),
-    amountStr,
-    '', '',
-    zweck.trim().slice(0, 140),
-  ].join('\n');
-}
-
 interface CsvRow {
   name: string;
   iban: string;
   bic: string;
   betrag: string;
   zweck: string;
-  /** Normalisierter Betrag ("1234.50") oder leer, wenn kein Betrag angegeben. */
-  amountValue: string;
-  /** Übersetzte Fehlermeldung bei ungültigem/mehrdeutigem Betrag, sonst null. */
-  amountError: string | null;
+  /** Fertiger EPC-Payload aus dem gemeinsamen Builder, null bei ungültiger Zeile. */
+  payload: string | null;
+  /** Übersetzte Fehlermeldung der Zeile, sonst null. */
+  error: string | null;
+  /** true, wenn der Fehler den Betrag betrifft (Meldung zeigt dann den Betrag). */
+  amountInvalid: boolean;
   valid: boolean;
 }
 
@@ -274,21 +249,28 @@ export default function BulkClient({ locale }: { locale: Locale }) {
           setShowLimitWarning(false);
         }
         const parsed: CsvRow[] = data.map((r) => {
-          const iban = (r.iban || r.IBAN || '').trim();
-          const betrag = (r.betrag || r.Betrag || r.importo || r.Importo || '').trim();
-          const amount = parseAmount(betrag);
-          const amountError =
-            amount.kind === 'error' ? amountErrorText(amount.reason, locale) : null;
-          return {
+          const row = {
             name: (r.name || r.Name || r.nome || r.Nome || '').trim(),
-            iban,
+            iban: (r.iban || r.IBAN || '').trim(),
             bic: (r.bic || r.BIC || '').trim(),
-            betrag,
+            betrag: (r.betrag || r.Betrag || r.importo || r.Importo || '').trim(),
             zweck: (r.zweck || r.Zweck || r.causale || r.Causale || '').trim(),
-            amountValue: amount.kind === 'ok' ? amount.value : '',
-            amountError,
-            // Zeilen mit ungültigem Betrag werden nie konvertiert oder exportiert
-            valid: validateIban(iban) && amountError === null,
+          };
+          // Gemeinsamer EPC-Builder: ungültige Zeilen (IBAN, BIC, Betrag, RF, 331 Bytes …)
+          // werden nie konvertiert oder exportiert
+          const built = tryBuildEPC({
+            name: row.name,
+            iban: row.iban,
+            bic: row.bic,
+            amount: row.betrag || undefined,
+            purpose: row.zweck,
+          });
+          return {
+            ...row,
+            payload: built.ok ? built.payload : null,
+            error: built.ok ? null : epcErrorText(built.error, locale),
+            amountInvalid: !built.ok && built.error.field === 'amount',
+            valid: built.ok,
           };
         });
         setRows(parsed);
@@ -319,7 +301,8 @@ export default function BulkClient({ locale }: { locale: Locale }) {
     const results: GeneratedQR[] = [];
     for (let i = 0; i < validRows.length; i++) {
       const row = validRows[i];
-      const payload = buildEpcPayload(row.name, row.iban, row.bic, row.amountValue, row.zweck);
+      const payload = row.payload;
+      if (!payload) continue;
       const dataUrl = await QRCode.toDataURL(payload, {
         errorCorrectionLevel: 'M',
         width: 300,
@@ -518,7 +501,7 @@ export default function BulkClient({ locale }: { locale: Locale }) {
                             {row.valid && row.name ? (
                               <span title="Gültig">✅</span>
                             ) : (
-                              <span title={row.amountError ?? 'Ungültig'}>❌</span>
+                              <span title={row.error ?? 'Ungültig'}>❌</span>
                             )}
                           </td>
                         </tr>
@@ -526,11 +509,15 @@ export default function BulkClient({ locale }: { locale: Locale }) {
                     </tbody>
                   </table>
                 </div>
-                {rows.some((row) => row.amountError) && (
+                {rows.some((row) => row.error) && (
                   <ul className="mt-2 space-y-1 text-xs text-red-400">
                     {rows.map((row, i) =>
-                      row.amountError ? (
-                        <li key={i}>{t.amountRowError(i + 1, row.betrag, row.amountError)}</li>
+                      row.error ? (
+                        <li key={i}>
+                          {row.amountInvalid
+                            ? t.amountRowError(i + 1, row.betrag, row.error)
+                            : t.rowError(i + 1, row.error)}
+                        </li>
                       ) : null,
                     )}
                   </ul>
