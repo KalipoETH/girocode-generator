@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { track } from '@vercel/analytics';
 import { buildEPC, ibanIsValid } from '../lib/girocode';
+import { amountErrorText, parseAmount } from '../lib/amount';
 import { takeScanHandoff } from '../lib/scanHandoff';
 import { QRPreview, QRStatusType } from './QRPreview';
 import { useSegmentPrompt } from './SegmentPrompt';
@@ -21,9 +22,18 @@ interface GiroCodeFormState {
   purpose: string;
 }
 
+/** Zahlungsdaten des zuletzt erfolgreich erzeugten GiroCodes (ohne Betrag). */
+export interface GiroPaymentData {
+  name: string;
+  iban: string;
+  bic: string;
+  purpose: string;
+}
+
 interface GiroCodeFormProps {
   locale: Locale;
   onQrDataUrlChange?: (dataUrl: string | null) => void;
+  onPaymentDataChange?: (data: GiroPaymentData | null) => void;
 }
 
 function formatIBAN(raw: string): string {
@@ -182,6 +192,7 @@ function getTexts(locale: Locale) {
 export const GiroCodeForm: React.FC<GiroCodeFormProps> = ({
   locale,
   onQrDataUrlChange,
+  onPaymentDataChange,
 }) => {
   const t = getTexts(locale);
   const segmentPrompt = useSegmentPrompt(locale);
@@ -249,6 +260,7 @@ export const GiroCodeForm: React.FC<GiroCodeFormProps> = ({
       setStatusType('error');
       setStatusMessage(t.requiredError);
       setEpcPayload(null);
+      onPaymentDataChange?.(null);
       return;
     }
 
@@ -256,6 +268,16 @@ export const GiroCodeForm: React.FC<GiroCodeFormProps> = ({
       setStatusType('error');
       setStatusMessage(t.ibanInvalid);
       setEpcPayload(null);
+      onPaymentDataChange?.(null);
+      return;
+    }
+
+    const parsedAmount = parseAmount(trimmedAmount);
+    if (parsedAmount.kind === 'error') {
+      setStatusType('error');
+      setStatusMessage(amountErrorText(parsedAmount.reason, locale));
+      setEpcPayload(null);
+      onPaymentDataChange?.(null);
       return;
     }
 
@@ -264,11 +286,17 @@ export const GiroCodeForm: React.FC<GiroCodeFormProps> = ({
         name: trimmedName,
         iban: trimmedIban,
         bic: form.bic,
-        amount: trimmedAmount || undefined,
+        amount: parsedAmount.kind === 'ok' ? parsedAmount.value : undefined,
         purpose: form.purpose,
       });
 
       setEpcPayload(payload);
+      onPaymentDataChange?.({
+        name: trimmedName,
+        iban: trimmedIban,
+        bic: form.bic,
+        purpose: form.purpose,
+      });
       setStatusType('success');
       setStatusMessage(t.generateSuccess);
       track('girocode_generated', {
@@ -282,6 +310,7 @@ export const GiroCodeForm: React.FC<GiroCodeFormProps> = ({
       setStatusType('error');
       setStatusMessage(t.generateError);
       setEpcPayload(null);
+      onPaymentDataChange?.(null);
     }
   };
 
@@ -297,6 +326,7 @@ export const GiroCodeForm: React.FC<GiroCodeFormProps> = ({
     if (onQrDataUrlChange) {
       onQrDataUrlChange(null);
     }
+    onPaymentDataChange?.(null);
     setStatusType(null);
     setStatusMessage(null);
   };

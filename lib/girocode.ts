@@ -1,3 +1,11 @@
+import {
+  AmountError,
+  MAX_AMOUNT_CENTS,
+  MIN_AMOUNT_CENTS,
+  formatCents,
+  parseAmount,
+} from './amount';
+
 export function sanitizeIBAN(raw: string): string {
   return raw.toUpperCase().replace(/\s+/g, '');
 }
@@ -15,28 +23,23 @@ export function ibanIsValid(iban: string): boolean {
 }
 
 /**
- * Formatiert einen Betrag als EUR-String mit genau zwei Dezimalstellen.
- * Beispiele:
- *  - 12        -> "12.00"
- *  - 12.5      -> "12.50"
- *  - "12,50"   -> "12.50"
- *  - " 012.5 " -> "12.50"
+ * Formatiert einen Betrag als EUR-String mit genau zwei Dezimalstellen und Dezimalpunkt.
+ * Strings werden mit dem gemeinsamen Parser (lib/amount.ts) gelesen – z. B.
+ * "1.234,50" -> "1234.50", "12,5" -> "12.50". Mehrdeutige oder ungültige Eingaben
+ * (z. B. "1.234", "0.001", "1e3") werfen einen AmountError; es wird nie still gerundet.
  */
 export function toAmountEUR(value: number | string): string {
   if (typeof value === 'string') {
-    const trimmed = value.trim().replace(',', '.');
-    const parsed = Number(trimmed);
-    if (!isFinite(parsed) || parsed <= 0) {
-      throw new Error('Ungültiger Betrag');
-    }
-    return parsed.toFixed(2);
+    const parsed = parseAmount(value);
+    if (parsed.kind === 'ok') return parsed.value;
+    throw new AmountError(parsed.kind === 'error' ? parsed.reason : 'invalid');
   }
 
-  if (!isFinite(value) || value <= 0) {
-    throw new Error('Ungültiger Betrag');
-  }
-
-  return value.toFixed(2);
+  if (!Number.isFinite(value)) throw new AmountError('invalid');
+  const cents = Math.round(value * 100);
+  if (Math.abs(value * 100 - cents) > 1e-6) throw new AmountError('decimals');
+  if (cents < MIN_AMOUNT_CENTS || cents > MAX_AMOUNT_CENTS) throw new AmountError('range');
+  return formatCents(cents);
 }
 
 export interface GiroCodeParams {
