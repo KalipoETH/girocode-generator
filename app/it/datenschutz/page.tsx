@@ -43,7 +43,7 @@ export default function PrivacyPageIt() {
               L&apos;applicazione web genera GiroCodes (SEPA-QR) e fatture PDF localmente nel tuo
               browser. I dati inseriti non vengono trasmessi al nostro server né archiviati da noi. I
               dati di utilizzo anonimizzati (pagine visitate, prestazioni) vengono trattati
-              separatamente, come descritto al §11.
+              separatamente, come descritto al §10.
             </p>
           </div>
 
@@ -81,20 +81,7 @@ export default function PrivacyPageIt() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">
-              6. Fallback QR esterno (opzionale)
-            </h2>
-            <p>
-              Se attivi l&apos;opzione &quot;Fallback QR esterno&quot;, il testo EPC viene trasmesso
-              al servizio esterno{' '}
-              <span className="font-mono text-xs text-slate-400">api.qrserver.com</span>. Ciò può
-              includere dati di pagamento (beneficiario, IBAN, importo, causale). Base giuridica:
-              art. 6 (1) lett. a GDPR (consenso). Senza attivazione, non avviene alcun trasferimento.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">7. Comunicazione</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">6. Comunicazione</h2>
             <p>
               Se ci contatti via e-mail, trattiamo i tuoi dati per gestire la richiesta (art. 6 (1)
               lett. b/f GDPR).
@@ -102,7 +89,7 @@ export default function PrivacyPageIt() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">8. Newsletter</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">7. Newsletter</h2>
             <p>
               Se ti iscrivi alla nostra newsletter, trattiamo il tuo indirizzo e-mail tramite il
               servizio Brevo (Sendinblue SAS, Francia) per l&apos;invio di e-mail. Base giuridica:
@@ -111,7 +98,7 @@ export default function PrivacyPageIt() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">9. Diritti degli utenti</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">8. Diritti degli utenti</h2>
             <p>
               Hai i seguenti diritti:
               <br />- accesso, rettifica, cancellazione, limitazione (art. 15–18 GDPR)
@@ -123,7 +110,7 @@ export default function PrivacyPageIt() {
 
           <div>
             <h2 className="mb-1 text-base font-semibold text-slate-50">
-              10. Trasferimenti verso paesi terzi
+              9. Trasferimenti verso paesi terzi
             </h2>
             <p>
               Vercel Inc. ha sede negli USA. I trasferimenti avvengono sulla base delle clausole
@@ -132,11 +119,11 @@ export default function PrivacyPageIt() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">11. Cookie / tracking</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">10. Cookie / tracking</h2>
             <p>L&apos;app non utilizza cookie per analisi o marketing.</p>
             <p className="mt-2">
               Per la misurazione del traffico e l&apos;analisi delle prestazioni utilizziamo Vercel
-              Web Analytics e Vercel Speed Insights (Vercel Inc., USA — vedere anche §3 e §10).
+              Web Analytics e Vercel Speed Insights (Vercel Inc., USA — vedere anche §3 e §9).
               Entrambi i servizi funzionano senza cookie: non viene impostato alcun cookie e nessun
               utente viene identificato tra dispositivi o sessioni diverse. Vengono raccolti dati
               aggregati e anonimizzati, come le pagine visitate, i tempi di caricamento e le metriche
@@ -149,7 +136,7 @@ export default function PrivacyPageIt() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">12. Modifiche</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">11. Modifiche</h2>
             <p>
               Possiamo aggiornare questa informativa sulla privacy se cambiano funzionalità o
               requisiti legali.

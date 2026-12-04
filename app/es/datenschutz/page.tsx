@@ -36,7 +36,7 @@ export default function PrivacyPageEs() {
               La aplicación web genera códigos GiroCode (SEPA-QR) y facturas PDF de forma local en tu
               navegador. Los datos introducidos no se transmiten a nuestro servidor ni se almacenan.
               Los datos de uso anonimizados (páginas vistas, rendimiento) se tratan de forma
-              independiente conforme al §9.
+              independiente conforme al §8.
             </p>
           </div>
 
@@ -64,20 +64,7 @@ export default function PrivacyPageEs() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">
-              5. Opción de fallback de QR externo
-            </h2>
-            <p>
-              Si activas la opción de «fallback de QR externo», el texto EPC se envía al servicio
-              externo{' '}
-              <span className="font-mono text-xs text-slate-400">api.qrserver.com</span>. Esto puede
-              incluir datos de pago (beneficiario, IBAN, importe, concepto). Base jurídica: art. 6
-              (1) a) RGPD (consentimiento). Sin activación, no se realiza ninguna transmisión.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">6. Comunicación</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">5. Comunicación</h2>
             <p>
               Si te pones en contacto con nosotros por correo electrónico, procesamos tus datos para
               tramitar la solicitud (art. 6 (1) b/f RGPD).
@@ -85,7 +72,7 @@ export default function PrivacyPageEs() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">7. Tus derechos</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">6. Tus derechos</h2>
             <p>
               Tienes, entre otros, los siguientes derechos:
               <br />- acceso, rectificación, supresión y limitación (art. 15–18 RGPD)
@@ -97,7 +84,7 @@ export default function PrivacyPageEs() {
 
           <div>
             <h2 className="mb-1 text-base font-semibold text-slate-50">
-              8. Transferencias a terceros países
+              7. Transferencias a terceros países
             </h2>
             <p>
               Vercel Inc. tiene su sede en Estados Unidos. Las transferencias se basan en las
@@ -107,14 +94,14 @@ export default function PrivacyPageEs() {
 
           <div>
             <h2 className="mb-1 text-base font-semibold text-slate-50">
-              9. Cookies / seguimiento
+              8. Cookies / seguimiento
             </h2>
             <p>
               La aplicación no utiliza cookies con fines de análisis o marketing.
             </p>
             <p className="mt-2">
               Para la medición de tráfico y el análisis de rendimiento utilizamos Vercel Web
-              Analytics y Vercel Speed Insights (Vercel Inc., EE. UU. — véanse también los §3 y §8).
+              Analytics y Vercel Speed Insights (Vercel Inc., EE. UU. — véanse también los §3 y §7).
               Ambos servicios funcionan sin cookies: no se instala ninguna cookie ni se identifica a
               los usuarios entre dispositivos o sesiones. Se recopilan datos agregados y anonimizados,
               como las páginas visitadas, los tiempos de carga y las métricas técnicas de rendimiento
@@ -127,7 +114,7 @@ export default function PrivacyPageEs() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">10. Cambios</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">9. Cambios</h2>
             <p>
               Podemos adaptar esta política de privacidad si cambian las funcionalidades o el marco
               legal.

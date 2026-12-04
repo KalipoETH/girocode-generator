@@ -32,8 +32,6 @@ export const en = {
   qr: {
     title: 'Preview (QR)',
     tip: 'Open your banking app and test the code.',
-    fallback:
-      'External QR fallback (api.qrserver.com) – sends payment data to the service.',
     success: 'QR successfully generated. Test with your banking app.',
   },
   // PDF (Rechnungs-PDF)

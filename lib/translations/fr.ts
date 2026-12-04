@@ -28,8 +28,6 @@ export const fr = {
   qr: {
     title: 'Aperçu (QR)',
     tip: "Ouvrez votre application bancaire et testez le code.",
-    fallback:
-      'Repli QR externe (api.qrserver.com) – envoie les données de paiement au service.',
     success:
       "QR généré avec succès. Testez avec votre application bancaire.",
   },

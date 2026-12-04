@@ -37,7 +37,7 @@ export default function DatenschutzPage() {
             <p>
               Die Web-App generiert GiroCodes (SEPA-QR) und Rechnungs-PDFs lokal im Browser. Die
               Eingaben werden nicht an unseren Server übertragen oder gespeichert. Anonymisierte
-              Nutzungsdaten (Seitenaufrufe, Performance) werden davon unabhängig gemäß §9 verarbeitet.
+              Nutzungsdaten (Seitenaufrufe, Performance) werden davon unabhängig gemäß §8 verarbeitet.
             </p>
           </div>
 
@@ -65,21 +65,7 @@ export default function DatenschutzPage() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">
-              5. Optionaler externer QR-Fallback
-            </h2>
-            <p>
-              Aktivieren Sie die Option „Externer QR-Fallback", wird der EPC-Text an den externen
-              QR-Dienst{" "}
-              <span className="font-mono text-xs text-slate-400">api.qrserver.com</span>{" "}
-              übertragen. Dies kann Zahldaten (Empfänger, IBAN, Betrag, Verwendungszweck)
-              enthalten. Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO (Einwilligung). Ohne
-              Aktivierung findet keine Übertragung statt.
-            </p>
-          </div>
-
-          <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">6. Kommunikation</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">5. Kommunikation</h2>
             <p>
               Wenn Sie uns per E-Mail kontaktieren, verarbeiten wir Ihre Angaben zur Bearbeitung
               der Anfrage (Art. 6 Abs. 1 lit. b/f DSGVO).
@@ -87,7 +73,7 @@ export default function DatenschutzPage() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">7. Ihre Rechte</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">6. Ihre Rechte</h2>
             <p>
               Sie haben folgende Rechte:
               <br />- Auskunft, Berichtigung, Löschung, Einschränkung (Art. 15–18 DSGVO)
@@ -99,7 +85,7 @@ export default function DatenschutzPage() {
 
           <div>
             <h2 className="mb-1 text-base font-semibold text-slate-50">
-              8. Drittlandübermittlungen
+              7. Drittlandübermittlungen
             </h2>
             <p>
               Vercel Inc. hat seinen Sitz in den USA. Die Übermittlung erfolgt auf Basis der
@@ -119,12 +105,12 @@ export default function DatenschutzPage() {
           </div>
           <div>
             <h2 className="mb-1 text-base font-semibold text-slate-50">
-              9. Cookies / Tracking
+              8. Cookies / Tracking
             </h2>
             <p>Die App setzt keine Cookies zu Analyse- oder Marketingzwecken.</p>
             <p className="mt-2">
               Zur Reichweitenmessung und Performance-Analyse nutzen wir Vercel Web Analytics und
-              Vercel Speed Insights (Vercel Inc., USA, siehe auch §3 und §8). Beide Dienste arbeiten
+              Vercel Speed Insights (Vercel Inc., USA, siehe auch §3 und §7). Beide Dienste arbeiten
               cookielos: Es werden keine Cookies gesetzt und keine Nutzer geräte- oder
               sitzungsübergreifend identifiziert. Erfasst werden aggregierte, anonymisierte Daten wie
               aufgerufene Seiten, Ladezeiten und technische Performance-Kennzahlen (Core Web Vitals).
@@ -137,7 +123,7 @@ export default function DatenschutzPage() {
           </div>
 
           <div>
-            <h2 className="mb-1 text-base font-semibold text-slate-50">10. Änderungen</h2>
+            <h2 className="mb-1 text-base font-semibold text-slate-50">9. Änderungen</h2>
             <p>
               Wir passen diese Datenschutzerklärung an, wenn sich Funktionalitäten oder
               Rechtslagen ändern.

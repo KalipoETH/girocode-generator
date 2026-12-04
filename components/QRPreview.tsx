@@ -1,7 +1,13 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { brandGiroQr, drawGiroQr } from '../lib/qrRender';
+import {
+  QR_HIRES_SCALE,
+  brandGiroQr,
+  drawGiroQr,
+  renderBrandedGiroQr,
+  renderPlainGiroQr,
+} from '../lib/qrRender';
 import { track } from '@vercel/analytics';
 import { en } from '../lib/translations/en';
 import { fr } from '../lib/translations/fr';
@@ -24,11 +30,8 @@ export interface QRPreviewProps {
 interface QRTexts {
   heading: string;
   helper: string;
-  fallbackLabel: string;
-  fallbackWarning: string;
   emptyText: string;
   reset: string;
-  externalAlt: string;
   download: string;
   downloadHint: string;
   sealTitle: string;
@@ -51,11 +54,8 @@ function getTexts(locale: Locale): QRTexts {
     return {
       heading: en.qr.title,
       helper: en.qr.tip,
-      fallbackLabel: en.qr.fallback,
-      fallbackWarning: 'Warning: payment data is transmitted to the external service.',
       emptyText: 'No GiroCode generated yet. Please fill in the payment data and click "Generate GiroCode".',
       reset: 'Reset',
-      externalAlt: 'GiroCode via external QR service',
       download: 'Download QR Code \u2193',
       downloadHint: 'PNG format \u00b7 optimized for print & digital',
       sealTitle: 'Safe-Pay verified',
@@ -81,11 +81,8 @@ function getTexts(locale: Locale): QRTexts {
     return {
       heading: fr.qr.title,
       helper: fr.qr.tip,
-      fallbackLabel: fr.qr.fallback,
-      fallbackWarning: 'Attention\u00a0: les donn\u00e9es de paiement sont transmises au service externe.',
       emptyText: 'Aucun GiroCode g\u00e9n\u00e9r\u00e9 pour le moment. Veuillez saisir les donn\u00e9es de paiement et cliquer sur \u00ab\u00a0G\u00e9n\u00e9rer GiroCode\u00a0\u00bb.',
       reset: 'R\u00e9initialiser',
-      externalAlt: 'GiroCode via service QR externe',
       download: 'T\u00e9l\u00e9charger le QR Code \u2193',
       downloadHint: 'Format PNG \u00b7 optimis\u00e9 pour impression & num\u00e9rique',
       sealTitle: 'Safe-Pay v\u00e9rifi\u00e9',
@@ -111,11 +108,8 @@ function getTexts(locale: Locale): QRTexts {
     return {
       heading: es.qr.title,
       helper: es.qr.tip,
-      fallbackLabel: es.qr.fallback,
-      fallbackWarning: 'Atenci\u00f3n: los datos de pago se env\u00edan al servicio externo.',
       emptyText: 'Todav\u00eda no se ha generado ning\u00fan GiroCode. Rellena los datos de pago y haz clic en \u00abGenerar GiroCode\u00bb.',
       reset: 'Restablecer',
-      externalAlt: 'GiroCode mediante servicio QR externo',
       download: 'Descargar QR Code \u2193',
       downloadHint: 'Formato PNG \u00b7 optimizado para impresi\u00f3n & digital',
       sealTitle: 'Safe-Pay verificado',
@@ -141,11 +135,8 @@ function getTexts(locale: Locale): QRTexts {
     return {
       heading: it.qr.title,
       helper: it.qr.tip,
-      fallbackLabel: it.qr.fallback,
-      fallbackWarning: 'Attenzione: i dati di pagamento vengono trasmessi al servizio esterno.',
       emptyText: 'Nessun GiroCode generato. Inserisci i dati di pagamento e clicca su "Genera GiroCode".',
       reset: 'Reimposta',
-      externalAlt: 'GiroCode tramite servizio QR esterno',
       download: 'Scarica QR Code ↓',
       downloadHint: 'Formato PNG · ottimizzato per stampa e digitale',
       sealTitle: 'Safe-Pay verificato',
@@ -169,12 +160,9 @@ function getTexts(locale: Locale): QRTexts {
 
   return {
     heading: 'GiroCode-Vorschau',
-    helper: 'QR wird ausschlie\u00dflich im Browser erzeugt. Optionaler Fallback sendet Daten an einen externen Dienst.',
-    fallbackLabel: 'Externer QR-Fallback (api.qrserver.com) \u2013 Achtung: Zahlungsdaten werden an einen externen Dienst \u00fcbertragen.',
-    fallbackWarning: '',
+    helper: 'QR wird ausschlie\u00dflich im Browser erzeugt.',
     emptyText: 'Noch kein GiroCode erzeugt. Bitte Zahlungsdaten ausf\u00fcllen und auf \u201eGiroCode generieren\u201c klicken.',
     reset: 'Zur\u00fccksetzen',
-    externalAlt: 'GiroCode \u00fcber externen QR-Dienst',
     download: 'QR-Code herunterladen \u2193',
     downloadHint: 'PNG-Format \u00b7 optimiert f\u00fcr Druck & Digital',
     sealTitle: 'Safe-Pay verifiziert',
@@ -206,7 +194,6 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
 }) => {
   const t = getTexts(locale);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [useExternal, setUseExternal] = useState(false);
   const [qrRenderedSuccess, setQrRenderedSuccess] = useState(false);
 
   const [showNewsletter, setShowNewsletter] = useState(false);
@@ -235,7 +222,7 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
     // Immer Canvas leeren, bevor neu gezeichnet wird
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (!epcPayload || useExternal) {
+    if (!epcPayload) {
       setQrRenderedSuccess(false);
       if (onQrRendered) {
         onQrRendered(null);
@@ -256,14 +243,24 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
           onQrRendered(null);
         }
       });
-  }, [epcPayload, useExternal, onQrRendered]);
+  }, [epcPayload, onQrRendered]);
 
-  const downloadQR = () => {
+  const downloadQR = async () => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !epcPayload) return;
+    // Download in 4-facher Pixeldichte: gleiche Darstellung wie die Vorschau, nur schärfer.
+    // Mit Branding nur, wenn die Vorschau es auch hat (onQrRendered gesetzt).
+    let href: string | null = null;
+    try {
+      href = onQrRendered
+        ? await renderBrandedGiroQr(epcPayload, QR_HIRES_SCALE)
+        : await renderPlainGiroQr(epcPayload, QR_HIRES_SCALE);
+    } catch {
+      href = null;
+    }
     const link = document.createElement('a');
     link.download = 'girocode.png';
-    link.href = canvas.toDataURL('image/png');
+    link.href = href ?? canvas.toDataURL('image/png');
     link.click();
     track('qr_code_downloaded', { locale, has_logo: true });
 
@@ -300,7 +297,6 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
   };
 
   const handleReset = () => {
-    setUseExternal(false);
     setQrRenderedSuccess(false);
     onReset();
     if (onQrRendered) {
@@ -314,15 +310,12 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
     }
   };
 
-  const externalUrl =
-    epcPayload && `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(epcPayload)}`;
-
   const hasStatus = statusType && statusMessage;
 
   // Safe-Pay Siegel anzeigen wenn: IBAN valide (success status), EPC-Payload vorhanden, QR gezeichnet
-  const showSeal = statusType === 'success' && !!epcPayload && qrRenderedSuccess && !useExternal;
+  const showSeal = statusType === 'success' && !!epcPayload && qrRenderedSuccess;
 
-  // Nutzungshinweis sobald ein QR erzeugt wurde – auch beim externen Fallback relevant
+  // Nutzungshinweis sobald ein QR erzeugt wurde
   const showUsageHint = !!epcPayload;
 
   return (
@@ -351,39 +344,14 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
       <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-white/10 bg-black/20 p-4">
         {epcPayload ? (
           <>
-            {!useExternal && (
-              <canvas
-                ref={canvasRef}
-                width={220}
-                height={220}
-                role="img"
-                aria-label={t.heading}
-                className="animate-qr-appear rounded-lg bg-white shadow-md shadow-black/40"
-              />
-            )}
-
-            {useExternal && externalUrl && (
-              <img
-                src={externalUrl}
-                alt={t.externalAlt}
-                className="h-56 w-56 rounded-lg bg-white object-contain shadow-md shadow-black/40"
-              />
-            )}
-
-            <label className="flex items-start gap-2 text-xs text-slate-300">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-3.5 w-3.5 rounded border-slate-500 bg-slate-900 text-emerald-500 focus:ring-emerald-500"
-                checked={useExternal}
-                onChange={(e) => {
-                  setUseExternal(e.target.checked);
-                  if (e.target.checked) {
-                    track('external_qr_fallback_used', { locale });
-                  }
-                }}
-              />
-              <span>{t.fallbackLabel}</span>
-            </label>
+            <canvas
+              ref={canvasRef}
+              width={220}
+              height={220}
+              role="img"
+              aria-label={t.heading}
+              className="animate-qr-appear rounded-lg bg-white shadow-md shadow-black/40"
+            />
           </>
         ) : (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
@@ -494,7 +462,7 @@ export const QRPreview: React.FC<QRPreviewProps> = ({
         </button>
       </div>
 
-      {epcPayload && !useExternal && (
+      {epcPayload && (
         <div className="flex flex-col gap-1.5">
           <button
             type="button"

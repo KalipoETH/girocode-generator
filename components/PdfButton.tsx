@@ -7,7 +7,7 @@ import type { InvoiceData, PdfLocale } from '../lib/pdf';
 import { makePDF } from '../lib/pdf';
 import { tryBuildEPC } from '../lib/girocode';
 import { epcErrorText } from '../lib/epcMessages';
-import { renderBrandedGiroQr } from '../lib/qrRender';
+import { QR_HIRES_SCALE, renderBrandedGiroQr } from '../lib/qrRender';
 import type { GiroPaymentData } from './GiroCodeForm';
 import { en } from '../lib/translations/en';
 import { fr } from '../lib/translations/fr';
@@ -168,7 +168,8 @@ export const PdfButton: React.FC<PdfButtonProps> = ({
     setError(null);
     setIsGenerating(true);
     try {
-      const invoiceQrDataUrl = await renderBrandedGiroQr(invoicePayload);
+      // 4-fache Pixeldichte, im PDF in gleicher Größe platziert → scharf und dekodierbar
+      const invoiceQrDataUrl = await renderBrandedGiroQr(invoicePayload, QR_HIRES_SCALE);
       if (!invoiceQrDataUrl) throw new Error('QR rendering failed');
 
       const fullData: InvoiceData = {
