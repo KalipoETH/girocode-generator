@@ -62,7 +62,7 @@ export default function EpcQrCodeEsPage() {
     { value: 'EPC069-12', label: 'Norma oficial' },
     { value: '11', label: 'Líneas en el payload' },
     { value: 'V001/V002', label: 'Versiones' },
-    { value: 'Level M', label: 'Corrección de errores (recomendado)' },
+    { value: 'Level M', label: 'Corrección de errores según el estándar EPC' },
   ];
 
   const faqs = [
