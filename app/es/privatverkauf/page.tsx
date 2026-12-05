@@ -7,7 +7,7 @@ const SLUG = 'privatverkauf';
 export const metadata: Metadata = {
   title: 'GiroCode para Ventas Privadas – Anuncios & más',
   description:
-    'Gestiona ventas privadas de forma segura: GiroCode en lugar de comisiones PayPal – el comprador escanea con su app bancaria, recibes una transferencia SEPA garantizada. Gratis & sin registro.',
+    'Gestiona ventas privadas de forma segura: GiroCode en lugar de comisiones PayPal – el comprador escanea con su app bancaria, recibes la transferencia SEPA directamente. Gratis & sin registro.',
   keywords:
     'girocode venta privada, wallapop qr code, sepa qr particular, anuncios pago seguro',
   alternates: {

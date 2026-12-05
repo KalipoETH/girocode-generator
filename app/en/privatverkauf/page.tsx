@@ -7,7 +7,7 @@ const SLUG = 'privatverkauf';
 export const metadata: Metadata = {
   title: 'GiroCode for Private Sales – eBay Kleinanzeigen & More',
   description:
-    'Handle private sales safely & fairly: GiroCode instead of PayPal fees – buyers scan with their banking app, you receive a guaranteed SEPA transfer. Free & no signup.',
+    'Handle private sales safely & fairly: GiroCode instead of PayPal fees – buyers scan with their banking app, you receive the SEPA transfer directly. Free & no signup.',
   keywords:
     'girocode private sale, ebay kleinanzeigen qr code, sepa qr private sale, classifieds safe payment',
   alternates: {
@@ -64,7 +64,7 @@ export default function PrivatverkaufEnPage() {
             icon: '📲',
             title: 'Buyer scans with banking app',
             description:
-              'Sparkasse, ING, Volksbank, DKB, N26 – every banking app can scan a GiroCode.',
+              'Sparkasse, ING, Volksbank, DKB, N26 – most banking apps can scan a GiroCode.',
           },
         ],
         stepsHeadline: 'Your Safe Private Sale in 3 Steps',

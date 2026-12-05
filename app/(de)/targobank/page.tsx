@@ -166,7 +166,7 @@ export default function TargobankPage() {
               <p>
                 Du möchtest selbst einen GiroCode erstellen, den auch TARGOBANK-Kunden scannen können?
                 Unser kostenloser Generator erzeugt EPC-konforme SEPA-QR-Codes – sofort im Browser,
-                ohne Registrierung, kompatibel mit allen deutschen Banking-Apps.
+                ohne Registrierung, kompatibel mit gängigen deutschen Banking-Apps.
               </p>
               <div className="not-prose mt-4">
                 <Link

@@ -7,7 +7,7 @@ const SLUG = 'privatverkauf';
 export const metadata: Metadata = {
   title: 'GiroCode pour Ventes Privées – Petites annonces & plus',
   description:
-    "Gérer les ventes privées en toute sécurité : GiroCode au lieu des frais PayPal – l'acheteur scanne avec son appli bancaire, vous recevez un virement SEPA garanti. Gratuit & sans inscription.",
+    "Gérer les ventes privées en toute sécurité : GiroCode au lieu des frais PayPal – l'acheteur scanne avec son appli bancaire, vous recevez le virement SEPA directement. Gratuit & sans inscription.",
   keywords:
     'girocode vente privee, leboncoin qr code, sepa qr particulier, petites annonces paiement sécurisé',
   alternates: {

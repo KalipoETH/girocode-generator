@@ -73,7 +73,7 @@ const banks = [
 const stats = [
   { value: '30 sec.', label: 'Scan au virement' },
   { value: '10+', label: 'Applications bancaires supportées' },
-  { value: '36', label: 'Pays SEPA compatibles' },
+  { value: '41', label: 'Pays SEPA compatibles' },
   { value: 'EPC069-12', label: 'Standard supporté' },
 ];
 

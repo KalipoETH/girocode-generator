@@ -25,7 +25,7 @@ export default function WissenEpcStandardPageFr() {
       breadcrumbCurrent="Norme EPC & SEPA-QR"
       badge="Technique · Standard EPC"
       title="Norme EPC & SEPA-QR – Structure technique expliquée"
-      lead="La norme EPC (document EPC069-12) définit la structure technique des codes QR SEPA. Un payload EPC valide comprend 11 lignes: Service Tag (BCD), Version, encodage UTF-8, Identification (SCT), BIC optionnel, nom du bénéficiaire (max. 70 caractères), IBAN, montant au format EUR49.90, et référence de paiement (max. 140 caractères)."
+      lead="La norme EPC (document EPC069-12) définit la structure technique des codes QR SEPA. Un payload EPC valide comprend jusqu'à 12 lignes: Service Tag (BCD), Version, encodage UTF-8, Identification (SCT), BIC optionnel dans l'EEE, nom du bénéficiaire (max. 70 caractères), IBAN, montant au format EUR49.90, et référence de paiement (max. 140 caractères)."
       relatedArticles={[
         { href: '/fr/wissen/girocode', label: "Qu'est-ce qu'un GiroCode ? – Guide complet" },
         { href: '/fr/wissen/iban-bic', label: 'IBAN & BIC pour GiroCode – Guide complet' },
@@ -34,7 +34,7 @@ export default function WissenEpcStandardPageFr() {
       ]}
       locale="fr"
       lastUpdated="2026-06-01"
-      shortAnswer="La norme EPC (document EPC069-12) définit la structure technique des codes QR SEPA. Un payload EPC valide comprend 11 lignes: Service Tag (BCD), Version, encodage UTF-8, Identification (SCT), BIC optionnel, nom du bénéficiaire (max. 70 caractères), IBAN, montant au format EUR49.90, et référence de paiement (max. 140 caractères)."
+      shortAnswer="La norme EPC (document EPC069-12) définit la structure technique des codes QR SEPA. Un payload EPC valide comprend jusqu'à 12 lignes: Service Tag (BCD), Version, encodage UTF-8, Identification (SCT), BIC optionnel dans l'EEE, nom du bénéficiaire (max. 70 caractères), IBAN, montant au format EUR49.90, et référence de paiement (max. 140 caractères)."
       statsData={[
         { value: '11', label: 'Lignes dans le payload EPC' },
         { value: '70', label: 'Nb max. de caractères nom bénéficiaire' },
@@ -107,7 +107,7 @@ Jean Dupont SARL
 FR7612345678901234567890185
 EUR1250.00
 
-Facture 2025-042
+
 Règlement facture 2025-042 – Conseil informatique`}
         </pre>
 
@@ -132,7 +132,7 @@ Règlement facture 2025-042 – Conseil informatique`}
           </li>
           <li>
             <strong>Version 002 :</strong> La version actuelle (depuis 2016), où le BIC est
-            devenu optionnel pour les virements intra-SEPA.
+            devenu optionnel pour les IBAN de l&apos;EEE.
           </li>
         </ul>
         <p>
@@ -154,11 +154,11 @@ Règlement facture 2025-042 – Conseil informatique`}
           la seule valeur autorisée dans les GiroCodes standard.
         </p>
 
-        <h3>Ligne 5 : BIC de la banque bénéficiaire (optionnel depuis 2016)</h3>
+        <h3>Ligne 5 : BIC de la banque bénéficiaire (optionnel dans l&apos;EEE depuis 2016)</h3>
         <p>
           Le BIC (Business Identifier Code) identifie la banque du bénéficiaire. Depuis la
           migration SEPA complète en 2016, le BIC n&apos;est plus obligatoire pour les
-          virements intra-SEPA – les banques peuvent identifier l&apos;établissement à partir
+          IBAN de l&apos;EEE (il l&apos;est p. ex. pour la Suisse/le Royaume-Uni) – les banques peuvent identifier l&apos;établissement à partir
           de l&apos;IBAN seul. Cette ligne peut donc être laissée vide (ligne vide), mais si
           vous connaissez votre BIC, il est toujours recommandé de l&apos;inclure pour une
           compatibilité maximale avec les systèmes plus anciens. La longueur maximale est de
@@ -347,7 +347,7 @@ Règlement facture 2025-042 – Conseil informatique`}
  * @returns {string} Le payload EPC sous forme de chaîne de caractères
  */
 function generateEpcPayload({
-  bic = '',          // BIC de la banque (optionnel en v002)
+  bic = '',          // BIC de la banque (optionnel dans l'EEE en v002)
   name,              // Nom du bénéficiaire (obligatoire, max 70 chars)
   iban,              // IBAN du bénéficiaire (obligatoire)
   amount = '',       // Montant (optionnel, format EUR12.34)
@@ -370,7 +370,7 @@ function generateEpcPayload({
     '002',          // Ligne 2: Version EPC
     '1',            // Ligne 3: Encodage UTF-8
     'SCT',          // Ligne 4: SEPA Credit Transfer
-    bic,            // Ligne 5: BIC (optionnel)
+    bic,            // Ligne 5: BIC (optionnel dans l'EEE)
     name,           // Ligne 6: Nom du bénéficiaire
     iban,           // Ligne 7: IBAN
     amount,         // Ligne 8: Montant
@@ -378,6 +378,7 @@ function generateEpcPayload({
     '',             // Ligne 10: Référence structurée (vide)
     reference,      // Ligne 11: Référence de paiement
   ];
+  while (lines.at(-1) === '') lines.pop(); // supprimer les lignes vides finales
 
   return lines.join('\\n');
 }
@@ -455,7 +456,7 @@ console.log(payload);
         <p>
           Utiliser la version 001 sans inclure de BIC entraîne un payload invalide. Si vous
           utilisez la version 001, le BIC est obligatoire. Préférez la version 002 qui rend le
-          BIC optionnel.
+          BIC optionnel pour les IBAN de l&apos;EEE.
         </p>
       </section>
 

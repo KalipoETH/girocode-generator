@@ -40,7 +40,7 @@ export default function WissenEpcStandardPage() {
       breadcrumbCurrent="EPC-Standard"
       badge="Technik · EPC-Standard & SEPA-QR"
       title="EPC-Standard – Der technische Aufbau des GiroCodes"
-      lead="Der EPC-Standard (Dokument EPC069-12) definiert den technischen Aufbau von SEPA-QR-Codes. Ein gültiger EPC-Payload besteht aus 11 Zeilen: Service Tag (BCD), Version (001/002), UTF-8 Encoding, Identifikation (SCT), optionaler BIC, Empfängername (max. 70 Zeichen), IBAN, Betrag im Format EUR49.90, und Verwendungszweck (max. 140 Zeichen). Der Standard wird vom European Payments Council verwaltet und ist in allen 36 SEPA-Ländern gültig."
+      lead="Der EPC-Standard (Dokument EPC069-12) definiert den technischen Aufbau von SEPA-QR-Codes. Ein gültiger EPC-Payload besteht aus bis zu 12 Zeilen: Service Tag (BCD), Version (001/002), UTF-8 Encoding, Identifikation (SCT), optionaler BIC (im EWR), Empfängername (max. 70 Zeichen), IBAN, Betrag im Format EUR49.90, und Verwendungszweck (max. 140 Zeichen). Der Standard wird vom European Payments Council verwaltet und ist in allen 41 SEPA-Ländern gültig."
       relatedArticles={[
         { href: '/wissen/girocode', label: 'Was ist ein GiroCode?' },
         { href: '/wissen/iban-bic', label: 'IBAN & BIC im GiroCode' },
@@ -53,7 +53,7 @@ export default function WissenEpcStandardPage() {
       ]}
       locale="de"
       lastUpdated="2026-06-01"
-      shortAnswer="Der EPC-Standard (Dokument EPC069-12) definiert den technischen Aufbau von SEPA-QR-Codes. Ein gültiger EPC-Payload besteht aus 11 Zeilen: Service Tag (BCD), Version (001/002), UTF-8 Encoding, Identifikation (SCT), optionaler BIC, Empfängername (max. 70 Zeichen), IBAN, Betrag im Format EUR49.90, und Verwendungszweck (max. 140 Zeichen). Der Standard wird vom European Payments Council verwaltet und ist in allen 36 SEPA-Ländern gültig."
+      shortAnswer="Der EPC-Standard (Dokument EPC069-12) definiert den technischen Aufbau von SEPA-QR-Codes. Ein gültiger EPC-Payload besteht aus bis zu 12 Zeilen: Service Tag (BCD), Version (001/002), UTF-8 Encoding, Identifikation (SCT), optionaler BIC (im EWR), Empfängername (max. 70 Zeichen), IBAN, Betrag im Format EUR49.90, und Verwendungszweck (max. 140 Zeichen). Der Standard wird vom European Payments Council verwaltet und ist in allen 41 SEPA-Ländern gültig."
       statsData={[
         { value: '11', label: 'Zeilen im EPC-Payload' },
         { value: '70', label: 'Max. Zeichen Empfängername' },
@@ -87,7 +87,7 @@ export default function WissenEpcStandardPage() {
         <p>
           Die Entwicklung des EPC-QR-Standards begann parallel zur SEPA-Migration Anfang der
           2010er Jahre. Mit der vollständigen SEPA-Migration in Deutschland im Jahr 2014 und
-          der anschließenden Abschaffung der BIC-Pflicht für SEPA-Überweisungen im Jahr 2016
+          der anschließenden Abschaffung der BIC-Pflicht für SEPA-Überweisungen innerhalb des EWR im Jahr 2016
           wurden die Grundlagen für eine vereinfachte QR-Code-basierte Zahlung geschaffen.
         </p>
         <p>
@@ -103,8 +103,8 @@ export default function WissenEpcStandardPage() {
           Vor dem EPC-Standard gab es verschiedene proprietäre QR-Code-Formate, die
           bankspezifisch und nicht interoperabel waren. Wenn Kunde A bei Sparkasse Banking zahlen
           wollte und der Rechnungssteller einen Volksbank-spezifischen QR-Code nutzte, scheiterte
-          der Scan. Mit dem einheitlichen EPC-Standard kann <strong>jede Banking-App jedes
-          EPC-konforme QR-Code lesen</strong> – unabhängig davon, welche Bank den Code
+          der Scan. Mit dem einheitlichen EPC-Standard kann <strong>jede GiroCode-fähige Banking-App jeden
+          EPC-konformen QR-Code lesen</strong> – unabhängig davon, welche Bank den Code
           generiert hat.
         </p>
 
@@ -148,6 +148,7 @@ Max Mustermann GmbH
 DE89370400440532013000
 EUR1250.00
 
+
 Rechnung RE-2024-0042`}
         </pre>
 
@@ -156,7 +157,7 @@ Rechnung RE-2024-0042`}
         <h3>Zeile 1: Service Tag (BCD)</h3>
         <p>
           Der Service Tag <code>BCD</code> (Bank Customer Data) ist eine feste Kennung, die
-          jede Banking-App erkennt und als Signal für einen EPC-konformen QR-Code wertet.
+          jede GiroCode-fähige Banking-App erkennt und als Signal für einen EPC-konformen QR-Code wertet.
           Fehlt dieser Tag, wird der QR-Code von Banking-Apps nicht als GiroCode interpretiert
           und möglicherweise ignoriert. <code>BCD</code> ist immer der erste Eintrag und darf
           nicht verändert werden.
@@ -190,7 +191,8 @@ Rechnung RE-2024-0042`}
         <h3>Zeile 5: BIC (Bank Identifier Code)</h3>
         <p>
           Der BIC des Empfängers ist seit der vollständigen SEPA-Migration im Jahr 2016 für
-          rein innereuropäische Überweisungen <strong>optional</strong>. Die Zeile kann
+          IBANs aus dem EWR <strong>optional</strong>; für SEPA-Länder außerhalb des EWR (z.&nbsp;B.
+          Schweiz, Großbritannien) ist er Pflicht. Die Zeile kann
           leergelassen werden. Viele Generatoren lassen sie dennoch befüllen, um maximale
           Kompatibilität mit älteren Banking-Apps sicherzustellen. Ein gültiger BIC hat
           8 oder 11 Stellen.
@@ -234,8 +236,8 @@ Rechnung RE-2024-0042`}
 
         <h3>Zeile 10: Referenz (Remittance Reference)</h3>
         <p>
-          Strukturierte Zahlungsreferenz – in der Regel leer. Wird in einigen Ländern (z.&nbsp;B.
-          Belgien mit dem strukturierten BBA-Format) intensiv genutzt. In Deutschland ist es
+          Strukturierte Gläubigerreferenz (RF-Referenz nach ISO 11649, max. 35 Zeichen) –
+          Alternative zu Zeile 11, in der Regel leer. In Deutschland ist es
           üblich, dieses Feld freizulassen und stattdessen Zeile 11 für den Verwendungszweck
           zu nutzen.
         </p>
@@ -299,7 +301,7 @@ Rechnung RE-2024-0042`}
         </div>
         <p>
           Unser GiroCode Generator verwendet standardmäßig <strong>Version 002</strong>, da
-          der BIC heute optional ist und die meisten Apps damit optimal umgehen können.
+          der BIC im EWR heute optional ist und die meisten Apps damit optimal umgehen können.
         </p>
       </section>
 
@@ -375,7 +377,7 @@ Rechnung RE-2024-0042`}
         <h3>Deutschland – GiroCode</h3>
         <p>
           In Deutschland wird der Standard als „GiroCode" bezeichnet. Er ist weit verbreitet,
-          wird von allen großen Banken unterstützt und seit 2018 aktiv durch die Deutsche
+          wird von den meisten großen Banken unterstützt und seit 2018 aktiv durch die Deutsche
           Kreditwirtschaft beworben. Die Implementierung folgt dem EPC-Standard ohne wesentliche
           Abweichungen.
         </p>
@@ -426,7 +428,7 @@ Rechnung RE-2024-0042`}
 {`function generateEpcPayload({
   name,        // Empfängername, max. 70 Zeichen
   iban,        // IBAN, z.B. DE89370400440532013000
-  bic = '',    // BIC optional
+  bic = '',    // BIC (optional im EWR)
   amount = '', // z.B. "EUR12.34" oder leer
   reference = '', // Verwendungszweck
   version = '002',
@@ -436,7 +438,7 @@ Rechnung RE-2024-0042`}
     version,        // Version
     '1',            // UTF-8 Encoding
     'SCT',          // SEPA Credit Transfer
-    bic,            // BIC (optional)
+    bic,            // BIC (optional im EWR)
     name,           // Empfängername
     iban,           // IBAN
     amount,         // Betrag (optional)
@@ -444,6 +446,7 @@ Rechnung RE-2024-0042`}
     '',             // Structured Reference (leer)
     reference,      // Verwendungszweck
   ];
+  while (lines.at(-1) === '') lines.pop(); // leere Zeilen am Ende entfernen
   return lines.join('\\n');
 }`}
         </pre>

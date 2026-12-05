@@ -26,7 +26,7 @@ export default function CodeQrEpcSuissePage() {
           { value: 'CHF / EUR', label: 'Devises selon le système' },
           { value: 'EPC069-12', label: 'Standard code QR EPC' },
           { value: 'ISO 20022', label: 'Standard QR-facture' },
-          { value: '36', label: 'Pays zone SEPA' },
+          { value: '41', label: 'Pays zone SEPA' },
         ],
         introSection: {
           title: 'QR-facture suisse vs Code QR EPC – Comparaison',
@@ -55,7 +55,7 @@ export default function CodeQrEpcSuissePage() {
                     </tr>
                     <tr className="border-b border-[#1f2431]">
                       <td className="px-4 py-3 font-medium">Zone</td>
-                      <td className="px-4 py-3 text-emerald-400">SEPA (36 pays)</td>
+                      <td className="px-4 py-3 text-emerald-400">SEPA (41 pays)</td>
                       <td className="px-4 py-3">Suisse uniquement</td>
                     </tr>
                     <tr className="border-b border-[#1f2431]">

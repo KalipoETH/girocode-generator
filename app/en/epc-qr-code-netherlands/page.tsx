@@ -98,7 +98,7 @@ export default function EpcQrCodeNetherlandsPage() {
           },
           {
             q: 'Can I use EPC QR codes in the Netherlands?',
-            a: 'Yes. EPC QR codes are fully supported in the Netherlands and widely used on invoices and donation materials. They follow the EPC069-12 standard valid across all 36 SEPA countries.',
+            a: 'Yes. EPC QR codes are fully supported in the Netherlands and widely used on invoices and donation materials. They follow the EPC069-12 standard valid across all 41 SEPA countries.',
           },
           {
             q: 'What is iDEAL vs EPC QR code?',

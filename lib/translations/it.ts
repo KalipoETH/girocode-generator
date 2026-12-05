@@ -17,7 +17,6 @@ export const it = {
     paymentData: 'Dati di pagamento',
     recipient: 'Beneficiario (Nome)',
     iban: 'IBAN',
-    bic: 'BIC (opzionale)',
     amount: 'Importo (EUR)',
     purpose: 'Causale',
     generate: 'Genera GiroCode',

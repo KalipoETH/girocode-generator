@@ -105,7 +105,7 @@ export default function HandwerkerFrPage() {
           {
             question: 'Cela fonctionne-t-il aussi pour la clientèle B2B ?',
             answer:
-              "Oui. Le GiroCode est conforme à la norme EPC et reconnu par toutes les banques SEPA – particuliers comme professionnels. Les services comptables apprécient les données sans erreur.",
+              "Oui. Le GiroCode est conforme à la norme EPC et reconnu par les banques SEPA – particuliers comme professionnels. Les services comptables apprécient les données sans erreur.",
           },
           {
             question: 'Les données clients et chantiers sont-elles sécurisées ?',

@@ -6,7 +6,7 @@ const SLUG = 'creer-code-qr-epc';
 export const metadata: Metadata = {
   title: 'Créer un Code QR EPC Gratuit – En Ligne 2026',
   description:
-    'Créer un code QR EPC pour virement SEPA gratuitement. Sans inscription, 100% local, téléchargement instantané. Compatible avec toutes les apps bancaires européennes.',
+    'Créer un code QR EPC pour virement SEPA gratuitement. Sans inscription, 100% local, téléchargement instantané. Compatible avec la plupart des apps bancaires européennes.',
   alternates: seoAlternates(SLUG, 'fr'),
 };
 
@@ -25,7 +25,7 @@ export default function CreerCodeQrEpcPage() {
           { value: '10 sec.', label: 'Temps de création' },
           { value: 'Gratuit', label: 'Sans abonnement' },
           { value: 'EPC069-12', label: 'Norme officielle' },
-          { value: '36 pays', label: 'Couverture SEPA' },
+          { value: '41 pays', label: 'Couverture SEPA' },
         ],
         body: (
           <>

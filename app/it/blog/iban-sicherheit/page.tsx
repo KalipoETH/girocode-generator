@@ -149,7 +149,7 @@ export default function IbanSicurezzaItPage() {
                 { title: 'Nessun addebito possibile', text: 'Un GiroCode è una richiesta di pagamento, non un mandato di addebito diretto. Non contiene informazioni che consentirebbero un prelievo dal conto.' },
                 { title: 'Conferma richiesta dal pagatore', text: 'Anche se qualcuno scansiona un GiroCode, deve confermare attivamente il bonifico con TAN, Face ID o impronta digitale. Nessun addebito automatico è possibile.' },
                 { title: 'Nessun dato segreto nel codice', text: 'Un GiroCode contiene solo dati che pubblichi comunque su una fattura: nome, IBAN, importo, causale. Niente PIN, niente password.' },
-                { title: 'Standard EPC con correzione errori', text: 'Il codice QR utilizza il livello di correzione errori M, il che significa che resta leggibile in modo affidabile anche con piccoli danni.' },
+                { title: 'Standard EPC con correzione errori', text: 'Il codice QR utilizza il livello di correzione errori H, il che significa che resta leggibile in modo affidabile anche con piccoli danni.' },
               ].map((item) => (
                 <div key={item.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
                   <h3 className="font-semibold text-slate-100">{item.title}</h3>

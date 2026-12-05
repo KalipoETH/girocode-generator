@@ -25,7 +25,7 @@ export default function GeneratoreQrEpcPage() {
           { value: '10 sec.', label: 'Tempo di creazione' },
           { value: 'Gratis', label: 'Senza abbonamento' },
           { value: 'EPC069-12', label: 'Standard ufficiale' },
-          { value: '36 paesi', label: 'Copertura SEPA' },
+          { value: '41 paesi', label: 'Copertura SEPA' },
         ],
         body: (
           <>

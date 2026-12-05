@@ -57,7 +57,7 @@ export default function WissenGirocodePage() {
       shortAnswer="Ein GiroCode ist ein standardisierter QR-Code für SEPA-Überweisungen nach dem EPC069-12 Standard des European Payments Council. Er enthält alle notwendigen Zahlungsdaten – IBAN, Betrag und Verwendungszweck – und ermöglicht es Banking-App-Nutzern, eine Überweisung durch einfaches Scannen auszulösen. Freelancer, Vereine und Unternehmen nutzen GiroCodes auf Rechnungen um schneller bezahlt zu werden und Tippfehler zu vermeiden."
       statsData={[
         { value: '2018', label: 'Einführung in Deutschland' },
-        { value: '36', label: 'SEPA-Länder unterstützen den Standard' },
+        { value: '41', label: 'SEPA-Länder unterstützen den Standard' },
         { value: '10 Sek.', label: 'Durchschnittliche Scan-Zeit' },
         { value: 'EPC069-12', label: 'Offizieller Standard-Dokumentname' },
       ]}
@@ -79,10 +79,11 @@ export default function WissenGirocodePage() {
         </p>
         <p>
           Neben diesen beiden Hauptbezeichnungen gibt es weitere Namen, die je nach Kontext
-          verwendet werden: <strong>Bezahlcode</strong>, <strong>Giro-QR</strong> oder schlicht
+          verwendet werden: <strong>Giro-QR</strong> oder schlicht
           „Überweisungs-QR". All diese Begriffe beschreiben im Wesentlichen dasselbe Konzept –
           einen QR-Code, der beim Scannen mit einer Banking-App automatisch eine
-          Überweisungsmaske ausfüllt.
+          Überweisungsmaske ausfüllt. Nicht zu verwechseln mit dem älteren <strong>BezahlCode</strong>,
+          einem eigenen Format (bank://-Links).
         </p>
 
         <h3>Geschichte: Wann wurde der GiroCode eingeführt?</h3>
@@ -192,7 +193,7 @@ export default function WissenGirocodePage() {
           <li><strong>Version:</strong> meist 002</li>
           <li><strong>Zeichenkodierung:</strong> UTF-8</li>
           <li><strong>Überweisungsart:</strong> SCT (SEPA Credit Transfer)</li>
-          <li><strong>BIC:</strong> optional seit 2016</li>
+          <li><strong>BIC:</strong> im EWR optional seit 2016</li>
           <li><strong>Name des Empfängers:</strong> bis zu 70 Zeichen</li>
           <li><strong>IBAN:</strong> vollständige Kontonummer des Empfängers</li>
           <li><strong>Betrag:</strong> optional, z.&nbsp;B. EUR49.90</li>
@@ -444,7 +445,7 @@ export default function WissenGirocodePage() {
             </h3>
             <p className="text-sm text-slate-300">
               Pflicht sind der <strong>Name des Empfängers</strong> und die <strong>IBAN</strong>.
-              Alle anderen Felder wie BIC, Betrag oder Verwendungszweck sind optional, auch wenn
+              Alle anderen Felder wie BIC (im EWR), Betrag oder Verwendungszweck sind optional, auch wenn
               ein aussagekräftiger Verwendungszweck für eine saubere Buchhaltung dringend
               empfohlen wird.
             </p>
@@ -527,7 +528,7 @@ export default function WissenGirocodePage() {
         </p>
         <div className="not-prose grid gap-3 sm:grid-cols-3">
           {[
-            { href: '/bezahlcode', name: 'BezahlCode', desc: 'Älterer Begriff aus Deutschland (vor 2018)' },
+            { href: '/bezahlcode', name: 'BezahlCode', desc: 'Älteres Format aus Deutschland (bank://)' },
             { href: '/sepa-qr-code', name: 'SEPA QR Code', desc: 'Funktionaler Begriff für SEPA-Überweisungen' },
             { href: '/epc-qr-code', name: 'EPC QR Code', desc: 'Technischer Begriff nach EPC069-12 Standard' },
           ].map((item) => (

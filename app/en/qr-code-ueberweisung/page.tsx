@@ -60,7 +60,7 @@ const faqJsonLd = {
 const stats = [
   { value: '30 sec.', label: 'Time until transfer' },
   { value: '€0', label: 'Cost for creator & payer' },
-  { value: '36', label: 'SEPA countries compatible' },
+  { value: '41', label: 'SEPA countries compatible' },
   { value: '100%', label: 'Local in browser' },
 ];
 

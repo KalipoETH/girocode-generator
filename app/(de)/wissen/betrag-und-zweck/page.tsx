@@ -55,7 +55,7 @@ export default function WissenBetragUndZweckPage() {
       statsData={[
         { value: '140', label: 'Max. Zeichen Verwendungszweck' },
         { value: 'EUR', label: 'Pflicht-Präfix beim Betrag' },
-        { value: '0', label: 'Mindestbetrag (komplett optional)' },
+        { value: '0,01 €', label: 'Mindestbetrag (Feld optional)' },
         { value: '2', label: 'Dezimalstellen beim Betrag (z.B. 49.90)' },
       ]}
     >
@@ -252,8 +252,8 @@ export default function WissenBetragUndZweckPage() {
         <p>
           Wenn der Verwendungszweck mehr als 140 Zeichen enthält, reagieren unterschiedliche
           Systeme unterschiedlich: Manche Generator schneiden den Text stillschweigend ab,
-          andere zeigen einen Fehler. Unser Generator zeigt einen Warnhinweis, wenn du dich
-          der Grenze näherst.
+          andere zeigen einen Fehler. Unser Generator begrenzt das Feld auf 140 Zeichen und
+          zeigt einen Zeichenzähler.
         </p>
 
         <h3>Sonderzeichen mit Problemen</h3>

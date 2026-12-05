@@ -19,9 +19,9 @@ export default function SepaCreditTransferQrPage() {
         badge: 'SEPA · EPC069-12 · SCT',
         h1: 'SEPA Credit Transfer QR Code Generator',
         shortAnswer:
-          'A SEPA Credit Transfer QR code (technically an EPC QR code) encodes all data needed for a SEPA Credit Transfer (SCT): beneficiary name, IBAN, optional BIC, amount in EUR, and payment reference. The code follows the EPC069-12 standard and is supported by banking apps across all 36 SEPA countries.',
+          'A SEPA Credit Transfer QR code (technically an EPC QR code) encodes all data needed for a SEPA Credit Transfer (SCT): beneficiary name, IBAN, BIC (optional in the EEA), amount in EUR, and payment reference. The code follows the EPC069-12 standard and is supported by banking apps across all 41 SEPA countries.',
         stats: [
-          { value: '36', label: 'SEPA countries' },
+          { value: '41', label: 'SEPA countries' },
           { value: 'EPC069-12', label: 'Official standard' },
           { value: 'SCT', label: 'SEPA Credit Transfer' },
           { value: '100%', label: 'Free & local' },
@@ -38,21 +38,21 @@ export default function SepaCreditTransferQrPage() {
             </p>
             <p>
               When scanned with a SEPA-capable banking app, the QR code pre-fills the transfer form
-              with the beneficiary name, IBAN, optional BIC, amount in EUR and payment reference. The
+              with the beneficiary name, IBAN, BIC (optional in the EEA), amount in EUR and payment reference. The
               payer verifies the details and confirms – the transfer is initiated without manual data
               entry.
             </p>
 
             <h2>SEPA Credit Transfer QR Code Payload</h2>
             <p>
-              The EPC069-12 payload contains exactly 11 lines of plain text, encoded as a QR code:
+              The EPC069-12 payload contains up to 12 lines of plain text, encoded as a QR code:
             </p>
             <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-4 text-xs text-slate-200 sm:text-sm">
               <code>{`BCD                      ← Service Tag
-002                      ← Version (002 = BIC optional)
+002                      ← Version (002 = BIC optional in the EEA)
 1                        ← Character Set (UTF-8)
 SCT                      ← SEPA Credit Transfer
-                         ← BIC (optional)
+                         ← BIC (optional in the EEA)
 Max Mustermann           ← Beneficiary name (max 70 chars)
 DE89370400440532013000   ← IBAN
 EUR99.99                 ← Amount (EUR + amount)
@@ -92,7 +92,7 @@ Invoice 2026-001         ← Payment reference (max 140 chars)`}</code>
 
             <h2>Countries Using SEPA Credit Transfer QR Codes</h2>
             <p>
-              The EPC069-12 standard is valid across all 36 SEPA countries. Active adoption is highest
+              The EPC069-12 standard is valid across all 41 SEPA countries. Active adoption is highest
               in Germany (GiroCode), Austria (Stuzza QR), Belgium, the Netherlands and Finland. Any
               European bank account can receive payments via SEPA Credit Transfer QR code.
             </p>
@@ -105,7 +105,7 @@ Invoice 2026-001         ← Payment reference (max 140 chars)`}</code>
             {
               title: 'Enter beneficiary IBAN and name',
               description:
-                'Open the free generator and enter the recipient IBAN (any SEPA country) and beneficiary name. BIC is optional since SEPA migration 2016.',
+                'Open the free generator and enter the recipient IBAN (any SEPA country) and beneficiary name. BIC is optional for EEA IBANs since SEPA migration 2016 (required e.g. for Switzerland/UK).',
             },
             {
               title: 'Add amount and payment reference',
@@ -126,7 +126,7 @@ Invoice 2026-001         ← Payment reference (max 140 chars)`}</code>
           },
           {
             q: 'Which countries support SEPA Credit Transfer QR codes?',
-            a: 'All 36 SEPA countries support the EPC069-12 standard. Active use is highest in Germany, Austria, Belgium, Netherlands and Finland.',
+            a: 'All 41 SEPA countries support the EPC069-12 standard. Active use is highest in Germany, Austria, Belgium, Netherlands and Finland.',
           },
           {
             q: 'Is the SEPA Credit Transfer QR generator free?',
@@ -134,7 +134,7 @@ Invoice 2026-001         ← Payment reference (max 140 chars)`}</code>
           },
           {
             q: 'What is the difference between SCT and SCT Inst QR codes?',
-            a: 'Standard SCT QR codes initiate regular SEPA credit transfers (1–2 business days). SCT Inst (instant) QR codes exist but are less common. Our generator creates standard SCT QR codes compatible with all banking apps.',
+            a: 'Standard SCT QR codes initiate regular SEPA credit transfers (1–2 business days). SCT Inst (instant) QR codes exist but are less common. Our generator creates standard SCT QR codes compatible with common banking apps.',
           },
         ],
         ctas: [{ href: '/en', label: 'Generate SEPA Credit Transfer QR Code →' }],

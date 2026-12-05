@@ -8,7 +8,7 @@ const SLUG = 'privatverkauf';
 export const metadata: Metadata = {
   title: 'GiroCode für Privatverkäufe – eBay Kleinanzeigen & Co.',
   description:
-    'Privatverkäufe sicher abwickeln: GiroCode statt PayPal-Gebühren – Käufer scannen mit Banking-App, du erhältst die Überweisung garantiert. Kostenlos & ohne Registrierung.',
+    'Privatverkäufe sicher abwickeln: GiroCode statt PayPal-Gebühren – Käufer scannen mit Banking-App, du erhältst die Überweisung direkt aufs Konto. Kostenlos & ohne Registrierung.',
   keywords:
     'girocode privatverkauf, ebay kleinanzeigen qr code, sepa qr verkauf, kleinanzeigen sicher zahlen',
   alternates: {

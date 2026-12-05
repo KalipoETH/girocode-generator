@@ -110,7 +110,7 @@ export default function CodeQrSepaFreelancePage() {
         faqs: [
           {
             q: 'Le code QR EPC fonctionne-t-il pour les clients internationaux?',
-            a: 'Oui, dans les 36 pays SEPA: France, Belgique, Allemagne, Espagne, Luxembourg et tous les autres membres SEPA.',
+            a: 'Oui, dans les 41 pays SEPA: France, Belgique, Allemagne, Espagne, Luxembourg et tous les autres membres SEPA.',
           },
           {
             q: 'Le générateur est-il gratuit pour les freelances?',

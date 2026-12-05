@@ -3,7 +3,7 @@ import { LazyCodeBlock } from '../../../../../components/LazyCodeBlock';
 const JS_CODE = `function generateEpcPayload({
   name,       // Recipient name (max 70 chars)
   iban,       // Recipient IBAN
-  bic = '',   // BIC (optional)
+  bic = '',   // BIC (optional in the EEA)
   amount = 0, // Amount in EUR (0 = no amount)
   reference = '', // Payment reference (max 140 chars)
   version = '002',
@@ -17,7 +17,7 @@ const JS_CODE = `function generateEpcPayload({
     version,       // Version
     '1',           // UTF-8 encoding
     'SCT',         // SEPA Credit Transfer
-    bic,           // BIC (optional)
+    bic,           // BIC (optional in the EEA)
     name.slice(0, 70),   // Recipient name
     iban,          // IBAN
     amountStr,     // Amount (optional)
@@ -25,6 +25,7 @@ const JS_CODE = `function generateEpcPayload({
     '',            // Creditor reference (leave empty)
     reference.slice(0, 140), // Payment reference
   ];
+  while (lines.at(-1) === '') lines.pop(); // drop trailing empty lines
 
   return lines.join('\\n');
 }`;

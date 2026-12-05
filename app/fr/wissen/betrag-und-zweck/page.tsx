@@ -293,8 +293,8 @@ export default function WissenBetragUndZweckPageFr() {
         <p>
           La limite de 140 caractères est suffisante pour la plupart des usages, mais certains
           utilisateurs tentent d&apos;inclure des descriptions très longues. Si la référence
-          dépasse 140 caractères, le GiroCode sera invalide. Notre générateur tronque
-          automatiquement la référence à 140 caractères avec un avertissement.
+          dépasse 140 caractères, le GiroCode sera invalide. Notre générateur limite
+          la saisie à 140 caractères (compteur visible).
         </p>
 
         <h3>2. Référence vide</h3>
@@ -430,6 +430,7 @@ Marie Martin Développement
 FR7612345678901234567890185
 EUR2850.00
 
+
 Facture 2025-042 – Développement application mobile`}
         </pre>
 
@@ -442,6 +443,7 @@ SCT
 
 Association Sportive Les Aigles
 FR7698765432100987654321012
+
 
 
 Cotisation 2025 – Membre 247 – Pierre Durand`}
@@ -457,6 +459,7 @@ BNPAFRPPXXX
 Cabinet Architecture Renard
 FR7630004000031234567890143
 EUR5000.00
+
 
 Acompte 50% – Devis 2025-018 – Rénovation bureau Paris 11e`}
         </pre>

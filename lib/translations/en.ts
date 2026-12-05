@@ -20,7 +20,6 @@ export const en = {
     paymentData: 'Payment Data',
     recipient: 'Recipient (Name)',
     iban: 'IBAN',
-    bic: 'BIC (optional)',
     amount: 'Amount (EUR)',
     purpose: 'Payment Reference',
     generate: 'Generate GiroCode',
@@ -97,7 +96,7 @@ export const en = {
       },
       {
         q: 'What data is stored in a GiroCode?',
-        a: "A GiroCode contains: recipient's name, IBAN, optional BIC, optional amount (e.g. EUR49.90) and an optional payment reference (max. 140 characters). No personal data of the payer is stored.",
+        a: "A GiroCode contains: recipient's name, IBAN, optional BIC (in the EEA), optional amount (e.g. EUR49.90) and an optional payment reference (max. 140 characters). No personal data of the payer is stored.",
       },
       {
         q: "Why doesn't my banking app recognise the GiroCode?",
@@ -117,7 +116,7 @@ export const en = {
       },
       {
         q: 'Which countries use EPC QR codes?',
-        a: 'EPC QR codes are actively used in Germany (called GiroCode), Austria (called Stuzza QR), Belgium, the Netherlands, and Finland. The EPC069-12 standard is valid across all 36 SEPA countries, meaning any European bank account can receive payments via EPC QR code.',
+        a: 'EPC QR codes are actively used in Germany (called GiroCode), Austria (called Stuzza QR), Belgium, the Netherlands, and Finland. The EPC069-12 standard is valid across all 41 SEPA countries, meaning any European bank account can receive payments via EPC QR code.',
       },
       {
         q: 'Is EPC QR code the same as GiroCode?',
@@ -125,7 +124,7 @@ export const en = {
       },
       {
         q: 'Can I use EPC QR codes outside Germany?',
-        a: 'Yes. EPC QR codes work across all 36 SEPA countries. They are particularly common in Austria, Belgium, Netherlands, and Finland. Any banking app that supports SEPA Credit Transfers can scan EPC QR codes.',
+        a: 'Yes. EPC QR codes work across all 41 SEPA countries. They are particularly common in Austria, Belgium, Netherlands, and Finland. Any banking app that supports SEPA Credit Transfers can scan EPC QR codes.',
       },
       {
         q: 'What is the difference between EPC QR code and iDEAL?',

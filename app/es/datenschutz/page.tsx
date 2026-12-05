@@ -117,7 +117,7 @@ export default function PrivacyPageEs() {
             <h2 className="mb-1 text-base font-semibold text-slate-50">9. Cambios</h2>
             <p>
               Podemos adaptar esta política de privacidad si cambian las funcionalidades o el marco
-              legal.
+              legal. Última actualización: 4 de diciembre de 2026.
             </p>
           </div>
         </section>

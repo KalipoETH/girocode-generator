@@ -139,7 +139,7 @@ export default function PrivacyPageIt() {
             <h2 className="mb-1 text-base font-semibold text-slate-50">11. Modifiche</h2>
             <p>
               Possiamo aggiornare questa informativa sulla privacy se cambiano funzionalità o
-              requisiti legali.
+              requisiti legali. Ultimo aggiornamento: 4 dicembre 2026.
             </p>
           </div>
         </section>

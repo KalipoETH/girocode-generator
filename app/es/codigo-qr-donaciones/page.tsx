@@ -26,7 +26,7 @@ export default function CodigoQrDonacionesPage() {
           { value: '0 €', label: 'Comisiones de transacción' },
           { value: 'EPC069-12', label: 'Estándar oficial' },
           { value: 'Libre', label: 'Importe opcional' },
-          { value: '36', label: 'Países zona SEPA' },
+          { value: '41', label: 'Países zona SEPA' },
         ],
         body: (
           <>

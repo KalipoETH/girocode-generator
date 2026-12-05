@@ -49,8 +49,8 @@ export default function EpcQrCodeUkPage() {
         howToJsonLdName: 'Create a UK EPC QR Code',
         howToSteps: [
           {
-            title: 'Enter your GB IBAN and business name',
-            description: 'Use your EUR-denominated UK IBAN (starting with GB, 22 characters).',
+            title: 'Enter your GB IBAN, BIC and business name',
+            description: 'Use your EUR-denominated UK IBAN (starting with GB, 22 characters) – the BIC is required for UK IBANs.',
           },
           {
             title: 'Add amount and reference',

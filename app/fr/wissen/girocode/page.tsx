@@ -40,7 +40,7 @@ export default function WissenGirocodePageFr() {
       shortAnswer="Un GiroCode est un code QR standardisé pour les virements SEPA selon la norme EPC069-12 du European Payments Council. Il contient toutes les données de paiement nécessaires – IBAN, montant et référence – permettant aux utilisateurs d'apps bancaires d'initier un virement par simple scan."
       statsData={[
         { value: '2018', label: "Année d'introduction en Allemagne" },
-        { value: '36', label: 'Pays SEPA supportent la norme' },
+        { value: '41', label: 'Pays SEPA supportent la norme' },
         { value: '10 sec.', label: 'Temps de scan moyen' },
         { value: 'EPC069-12', label: 'Nom du document standard officiel' },
       ]}
@@ -161,7 +161,7 @@ export default function WissenGirocodePageFr() {
             <strong>Type de virement :</strong> SCT (SEPA Credit Transfer)
           </li>
           <li>
-            <strong>BIC de la banque bénéficiaire :</strong> Optionnel depuis 2016
+            <strong>BIC de la banque bénéficiaire :</strong> Optionnel dans l&apos;EEE depuis 2016
           </li>
           <li>
             <strong>Nom du bénéficiaire :</strong> Maximum 70 caractères (obligatoire)

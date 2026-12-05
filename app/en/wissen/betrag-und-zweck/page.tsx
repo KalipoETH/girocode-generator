@@ -209,7 +209,7 @@ EUR12,34     ✗ Wrong (comma as decimal separator)`}
 
         <h3>Text too long (gets cut off)</h3>
         <p>
-          Exceeding the 140-character limit means the reference will be truncated. Always put
+          Exceeding the 140-character limit means the reference is cut off or rejected, depending on the tool. Always put
           the most critical information (invoice number) at the beginning, not the end.
         </p>
 

@@ -28,7 +28,7 @@ const howToJsonLd = {
     {
       '@type': 'HowToStep',
       name: 'Ingresar IBAN y nombre del beneficiario',
-      text: 'Ingrese el IBAN del beneficiario (con o sin espacios) y el nombre del beneficiario (máx. 70 caracteres). El BIC es opcional y ya no es necesario para las nuevas transferencias SEPA.',
+      text: 'Ingrese el IBAN del beneficiario (con o sin espacios) y el nombre del beneficiario (máx. 70 caracteres). El BIC es opcional para IBAN del EEE (obligatorio p. ej. para Suiza/Reino Unido).',
     },
     {
       '@type': 'HowToStep',
@@ -102,7 +102,7 @@ const steps = [
     bullets: [
       'Ingresar el IBAN del beneficiario (con o sin espacios)',
       'Ingresar el nombre del beneficiario (máx. 70 caracteres)',
-      'El BIC es opcional – ya no es necesario para nuevas transferencias SEPA',
+      'El BIC es opcional en el EEE – obligatorio p. ej. para Suiza/Reino Unido',
     ],
   },
   {
@@ -237,8 +237,8 @@ export default function Page() {
                 <strong>Tamaño mínimo:</strong> 3×3 cm para una buena legibilidad
               </li>
               <li>
-                <strong>Corrección de errores:</strong> Nivel M para facturas digitales, Nivel H
-                para facturas impresas
+                <strong>Corrección de errores:</strong> Nivel H (nuestro generador, por el logo);
+                norma EPC: nivel M
               </li>
               <li>
                 <strong>IBAN como texto:</strong> Añadir también como texto (alternativa para

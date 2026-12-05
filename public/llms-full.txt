@@ -26,22 +26,22 @@ des European Payments Council. Er enthält alle notwendigen
 Informationen für eine SEPA-Überweisung:
 - Empfängername (max. 70 Zeichen)
 - IBAN (International Bank Account Number)
-- BIC (optional seit SEPA-Migration 2016)
+- BIC (im EWR optional seit SEPA-Migration 2016, Pflicht z. B. bei Schweiz/Großbritannien)
 - Betrag in EUR (optional)
 - Verwendungszweck (max. 140 Zeichen)
 
 ## EPC-Payload Aufbau
 
 Zeile 1: BCD (Service Tag)
-Zeile 2: 001 oder 002 (Version)
+Zeile 2: 002 (Version)
 Zeile 3: 1 (UTF-8 Encoding)
 Zeile 4: SCT (SEPA Credit Transfer)
-Zeile 5: BIC (optional)
+Zeile 5: BIC (optional im EWR, Pflicht z. B. bei Schweiz/Großbritannien)
 Zeile 6: Empfängername
 Zeile 7: IBAN
 Zeile 8: Betrag (z.B. EUR49.90)
-Zeile 9: leer
-Zeile 10: leer
+Zeile 9: Purpose-Code (meist leer)
+Zeile 10: RF-Referenz oder leer
 Zeile 11: Verwendungszweck
 
 ## Zielgruppen
@@ -55,7 +55,7 @@ Zeile 11: Verwendungszweck
 
 ## Kompatibilität
 
-Kompatibel mit allen deutschen Banking-Apps:
+Kompatibel mit gängigen deutschen Banking-Apps:
 Sparkasse, Volksbank/VR-Banking, ING Banking to go,
 DKB Banking, Commerzbank, Deutsche Bank, N26, Postbank,
 Comdirect, Targobank und weiteren SEPA-konformen Apps.
@@ -98,25 +98,25 @@ Datenschutz: https://www.girocodegenerator.com/datenschutz
 
 ### Was ist ein GiroCode? (/wissen/girocode)
 Ein GiroCode ist ein standardisierter QR-Code für SEPA-Überweisungen, basierend auf dem EPC-Standard
-(EPC069-12) des European Payments Council. Er enthält Empfängername, IBAN, optionalen BIC, optionalen
+(EPC069-12) des European Payments Council. Er enthält Empfängername, IBAN, optionalen BIC (im EWR), optionalen
 Betrag und Verwendungszweck. Die deutschen Sparkassen und Volksbanken führten ihn 2016–2018 ein. Das
 Scanning mit Banking-Apps füllt die Überweisungsmaske automatisch aus und eliminiert Tippfehler.
-Synonyme: SEPA-QR-Code, EPC-QR-Code, BezahlCode. Der GiroCode ist ein Pull-System – nur der Zahler
+Synonyme: SEPA-QR-Code, EPC-QR-Code; Vorgänger: BezahlCode (älteres Format). Der GiroCode ist ein Pull-System – nur der Zahler
 kann die Überweisung auslösen, Abbuchungen durch Dritte sind nicht möglich. Einsatz: Rechnungen,
 Vereinsbeiträge, Spenden, Privatverkäufe.
 
 ### EPC-Standard erklärt (/wissen/epc-standard)
 Der EPC-Standard (EPC069-12) definiert den technischen Aufbau des GiroCode-Payloads. Der Payload
-besteht aus maximal 12 Zeilen im UTF-8-Format. Pflichtfelder: Service Tag „BCD", Version (001/002),
-Zeichensatz (1=UTF-8), Transferart (SCT), Empfängername, IBAN. Optional: BIC, Betrag (z.B. EUR49.90),
-Referenz und Verwendungszweck. Die maximale Payload-Größe beträgt 331 Bytes. QR-Code Fehlerkorrektur:
-Level M (15%). Der EPC ist kompatibel mit allen SEPA-Banking-Apps. Seit 2016 ist BIC optional.
+besteht aus maximal 12 Zeilen im UTF-8-Format. Pflichtfelder: Service Tag „BCD", Version (002),
+Zeichensatz (1=UTF-8), Transferart (SCT), Empfängername, IBAN. Optional: BIC (im EWR), Betrag (z.B. EUR49.90),
+RF-Referenz oder Verwendungszweck. Die maximale Payload-Größe beträgt 331 Bytes. QR-Code Fehlerkorrektur:
+Level H (30 %) – EPC-Standard: Level M. Der EPC ist kompatibel mit gängigen SEPA-Banking-Apps. Seit 2016 ist BIC im EWR optional.
 
 ### IBAN & BIC im GiroCode (/wissen/iban-bic)
 Die IBAN (International Bank Account Number) ist das einzige Pflichtfeld neben dem Empfängernamen im
 GiroCode. Deutsche IBANs haben 22 Stellen (DE + 2 Prüfziffern + 18 Stellen). Die IBAN-Validierung
 erfolgt über den Mod-97-Algorithmus. BIC (Bank Identifier Code) ist seit der SEPA-Migration 2016
-optional – Banking-Apps leiten Überweisungen auch ohne BIC korrekt weiter. Der GiroCode Generator
+im EWR optional (Pflicht z. B. bei Schweiz/Großbritannien) – Banking-Apps leiten Überweisungen dort auch ohne BIC korrekt weiter. Der GiroCode Generator
 validiert die IBAN automatisch vor der Code-Generierung und gibt Fehlermeldungen bei ungültigen IBANs.
 
 ### GiroCode auf Rechnungen (/wissen/rechnung)
@@ -175,7 +175,7 @@ Ja. Alle Daten werden ausschließlich lokal in deinem Browser verarbeitet. Deine
 der Verwendungszweck verlassen nie deinen Computer.
 
 **Welche Daten sind in einem GiroCode gespeichert?**
-Ein GiroCode enthält: Name des Empfängers, IBAN, optional BIC, optional Betrag (z.B. EUR49.90) und
+Ein GiroCode enthält: Name des Empfängers, IBAN, optional BIC (im EWR), optional Betrag (z.B. EUR49.90) und
 optional einen Verwendungszweck (max. 140 Zeichen). Keine persönlichen Daten des Zahlers werden
 gespeichert.
 

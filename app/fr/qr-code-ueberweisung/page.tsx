@@ -60,7 +60,7 @@ const faqJsonLd = {
 const stats = [
   { value: '30 sec.', label: 'Temps jusqu\'au virement' },
   { value: '0 €', label: 'Coût créateur & payeur' },
-  { value: '36', label: 'Pays SEPA compatibles' },
+  { value: '41', label: 'Pays SEPA compatibles' },
   { value: '100%', label: 'Local dans le navigateur' },
 ];
 

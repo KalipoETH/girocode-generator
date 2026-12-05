@@ -51,7 +51,7 @@ function getTexts(locale: Locale) {
       logoErrorRead: 'Logo could not be read.',
       vatInvalid: 'Invalid VAT rate (0–100 %, max. 2 decimal places).',
       infoUsesQr:
-        'The invoice PDF uses the currently generated GiroCode QR code and places it in the bottom right corner.',
+        'The invoice PDF creates a QR code with the invoice total from the GiroCode data and places it in the bottom right corner.',
       infoNoQr:
         'Note: no QR code is available yet. Please first generate a QR code in the GiroCode generator.',
       currencySuffix: (v: number) => `${v.toFixed(2)} €`,
@@ -80,7 +80,7 @@ function getTexts(locale: Locale) {
       logoErrorRead: "Le logo n'a pas pu être lu.",
       vatInvalid: 'Taux de TVA invalide (0–100 %, 2 décimales max.).',
       infoUsesQr:
-        'La facture PDF utilise le code QR GiroCode actuellement généré et l’intègre en bas à droite.',
+        'La facture PDF crée à partir des données du GiroCode un code QR avec le montant de la facture et l’intègre en bas à droite.',
       infoNoQr:
         'Remarque : aucun code QR n’est encore disponible. Veuillez d’abord générer un code dans le générateur GiroCode.',
       currencySuffix: (v: number) => `${v.toFixed(2)} €`,
@@ -109,7 +109,7 @@ function getTexts(locale: Locale) {
       logoErrorRead: 'No se ha podido leer el logo.',
       vatInvalid: 'Tipo de IVA no válido (0–100 %, máx. 2 decimales).',
       infoUsesQr:
-        'El PDF de la factura utiliza el código QR GiroCode generado y lo coloca en la esquina inferior derecha.',
+        'El PDF de la factura crea con los datos del GiroCode un código QR con el importe de la factura y lo coloca en la esquina inferior derecha.',
       infoNoQr:
         'Nota: todavía no hay ningún código QR disponible. Primero genera un código en el generador GiroCode.',
       currencySuffix: (v: number) => `${v.toFixed(2)} €`,
@@ -138,7 +138,7 @@ function getTexts(locale: Locale) {
       logoErrorRead: 'Impossibile leggere il logo.',
       vatInvalid: 'Aliquota IVA non valida (0–100 %, max. 2 decimali).',
       infoUsesQr:
-        'Il PDF della fattura utilizza il codice QR GiroCode generato e lo posiziona in basso a destra.',
+        'Il PDF della fattura crea dai dati del GiroCode un codice QR con l’importo della fattura e lo posiziona in basso a destra.',
       infoNoQr:
         'Nota: nessun codice QR disponibile. Genera prima un codice nel generatore GiroCode.',
       currencySuffix: (v: number) => `${v.toFixed(2)} €`,
@@ -167,7 +167,7 @@ function getTexts(locale: Locale) {
     logoErrorRead: 'Logo konnte nicht gelesen werden.',
     vatInvalid: 'Ungültiger USt-Satz (0–100 %, max. 2 Nachkommastellen).',
     infoUsesQr:
-      'Die Rechnungs-PDF nutzt den aktuell erzeugten GiroCode-QR-Code und bettet ihn unten rechts ein.',
+      'Die Rechnungs-PDF erzeugt aus den GiroCode-Daten einen QR-Code mit dem Rechnungsbetrag und bettet ihn unten rechts ein.',
     infoNoQr:
       'Hinweis: Aktuell ist noch kein QR-Code vorhanden. Bitte zuerst im GiroCode-Generator einen QR-Code erzeugen.',
     currencySuffix: (v: number) => `${v.toFixed(2).replace('.', ',')} €`,

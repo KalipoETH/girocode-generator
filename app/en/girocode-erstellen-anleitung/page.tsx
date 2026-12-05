@@ -28,7 +28,7 @@ const howToJsonLd = {
     {
       '@type': 'HowToStep',
       name: 'Enter IBAN and recipient name',
-      text: 'Enter the recipient\'s IBAN (with or without spaces) and the recipient name (max. 70 characters). The BIC is optional and is no longer required for new SEPA transfers.',
+      text: 'Enter the recipient\'s IBAN (with or without spaces) and the recipient name (max. 70 characters). The BIC is optional for EEA IBANs (required e.g. for Switzerland/UK).',
     },
     {
       '@type': 'HowToStep',
@@ -102,7 +102,7 @@ const steps = [
     bullets: [
       'Enter recipient\'s IBAN (with or without spaces)',
       'Enter recipient name (max. 70 characters)',
-      'BIC is optional – no longer required for new SEPA transfers',
+      'BIC is optional in the EEA – required e.g. for Switzerland/UK',
     ],
   },
   {
@@ -237,8 +237,8 @@ export default function Page() {
                 <strong>Minimum size:</strong> 3×3 cm for good readability
               </li>
               <li>
-                <strong>Error correction:</strong> Level M for digital, Level H for printed
-                invoices
+                <strong>Error correction:</strong> Level H (our generator, because of the logo);
+                EPC standard: Level M
               </li>
               <li>
                 <strong>IBAN as text:</strong> Also add as text (fallback for users without

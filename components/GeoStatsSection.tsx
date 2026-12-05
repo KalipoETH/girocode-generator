@@ -4,34 +4,34 @@ type Locale = 'de' | 'en' | 'fr' | 'es' | 'it';
 
 const stats: Record<Locale, { value: string; label: string }[]> = {
   de: [
-    { value: 'EPC069-12', label: 'Offizieller EPC-Standard seit 2018' },
-    { value: '22 Stellen', label: 'Maximale IBAN-Länge in Deutschland' },
+    { value: 'EPC069-12', label: 'Offizieller EPC-Standard seit 2012' },
+    { value: '22 Stellen', label: 'IBAN-Länge in Deutschland' },
     { value: '140 Zeichen', label: 'Maximale Länge des Verwendungszwecks' },
-    { value: 'Level M', label: 'QR-Code Fehlerkorrekturlevel' },
+    { value: 'Level M', label: 'QR-Fehlerkorrektur laut EPC-Standard' },
   ],
   en: [
-    { value: 'EPC069-12', label: 'Official EPC Standard since 2018' },
-    { value: '22 digits', label: 'Maximum IBAN length in Germany' },
+    { value: 'EPC069-12', label: 'Official EPC Standard since 2012' },
+    { value: '22 digits', label: 'IBAN length in Germany' },
     { value: '140 chars', label: 'Maximum payment reference length' },
-    { value: 'Level M', label: 'QR code error correction level' },
+    { value: 'Level M', label: 'QR error correction per EPC standard' },
   ],
   fr: [
-    { value: 'EPC069-12', label: 'Norme EPC officielle depuis 2018' },
-    { value: '22 chiffres', label: "Longueur maximale de l'IBAN en Allemagne" },
+    { value: 'EPC069-12', label: 'Norme EPC officielle depuis 2012' },
+    { value: '22 chiffres', label: "Longueur de l'IBAN en Allemagne" },
     { value: '140 caractères', label: 'Longueur maximale de la référence de paiement' },
-    { value: 'Niveau M', label: "Niveau de correction d'erreur QR" },
+    { value: 'Niveau M', label: "Correction d'erreur QR selon la norme EPC" },
   ],
   es: [
-    { value: 'EPC069-12', label: 'Norma EPC oficial desde 2018' },
-    { value: '22 dígitos', label: 'Longitud máxima del IBAN en Alemania' },
+    { value: 'EPC069-12', label: 'Norma EPC oficial desde 2012' },
+    { value: '22 dígitos', label: 'Longitud del IBAN en Alemania' },
     { value: '140 caracteres', label: 'Longitud máxima de la referencia de pago' },
-    { value: 'Nivel M', label: 'Nivel de corrección de errores QR' },
+    { value: 'Nivel M', label: 'Corrección de errores QR según la norma EPC' },
   ],
   it: [
-    { value: 'EPC069-12', label: 'Standard EPC ufficiale dal 2018' },
+    { value: 'EPC069-12', label: 'Standard EPC ufficiale dal 2012' },
     { value: '27 car.', label: 'Lunghezza IBAN italiano' },
     { value: '140 car.', label: 'Lunghezza massima causale' },
-    { value: 'Livello M', label: 'Correzione errori QR' },
+    { value: 'Livello M', label: 'Correzione errori QR secondo lo standard EPC' },
   ],
 };
 

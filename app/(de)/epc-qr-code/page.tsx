@@ -35,7 +35,7 @@ const faqJsonLd = {
       name: 'Welche Version des EPC069-12 Standards sollte ich verwenden?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Version 002 (BIC optional), da neuere Banken keine BIC mehr benötigen. Version 002 ist rückwärtskompatibel und wird von allen modernen Banking-Apps unterstützt.',
+        text: 'Version 002 (BIC optional bei IBANs aus dem EWR, Pflicht z. B. bei Schweiz/Großbritannien). Version 002 ist rückwärtskompatibel und wird von den meisten modernen Banking-Apps unterstützt.',
       },
     },
     {
@@ -43,7 +43,7 @@ const faqJsonLd = {
       name: 'Was ist der maximale Betrag in einem EPC QR Code?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Es gibt keine technische Begrenzung im EPC069-12 Standard selbst. SEPA-Überweisungen haben jedoch ein Maximum von 999.999.999,99 EUR.',
+        text: 'Der EPC069-12 Standard selbst begrenzt den Betrag auf 0,01 bis 999.999.999,99 EUR.',
       },
     },
     {
@@ -72,11 +72,11 @@ export default function EpcQrCodePage() {
     },
     {
       q: 'Welche Version des EPC069-12 Standards sollte ich verwenden?',
-      a: 'Version 002 (BIC optional), da neuere Banken keine BIC mehr benötigen. Version 002 ist rückwärtskompatibel und wird von allen modernen Banking-Apps unterstützt.',
+      a: 'Version 002 (BIC optional bei IBANs aus dem EWR, Pflicht z. B. bei Schweiz/Großbritannien). Version 002 ist rückwärtskompatibel und wird von den meisten modernen Banking-Apps unterstützt.',
     },
     {
       q: 'Was ist der maximale Betrag in einem EPC QR Code?',
-      a: 'Es gibt keine technische Begrenzung im EPC069-12 Standard selbst. SEPA-Überweisungen haben jedoch ein Maximum von 999.999.999,99 EUR.',
+      a: 'Der EPC069-12 Standard selbst begrenzt den Betrag auf 0,01 bis 999.999.999,99 EUR.',
     },
     {
       q: 'Wie integriere ich den EPC QR Code Generator in meine Website?',
@@ -143,7 +143,7 @@ export default function EpcQrCodePage() {
               >
                 EPC069-12
               </a>{' '}
-              definiert den genauen Aufbau des Payloads: 11
+              definiert den genauen Aufbau des Payloads: bis zu 12
               Zeilen mit Service Tag, Version, Encoding, SCT-Identifikation, BIC, Empfängername,
               IBAN, Betrag und Verwendungszweck.
             </p>
@@ -165,7 +165,7 @@ export default function EpcQrCodePage() {
           <article className="prose prose-invert prose-lg max-w-none">
             <h2>EPC069-12 Payload Aufbau</h2>
             <p>
-              Der EPC069-12 Payload ist ein zeilenbasiertes Textformat mit exakt 11 Zeilen. Jede
+              Der EPC069-12 Payload ist ein zeilenbasiertes Textformat mit bis zu 12 Zeilen. Jede
               Zeile hat eine feste Bedeutung – Leerzeilen sind erlaubt, wenn das Feld optional ist:
             </p>
             <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-4 text-xs text-slate-200 sm:text-sm">
@@ -173,7 +173,7 @@ export default function EpcQrCodePage() {
 002                      ← Version
 1                        ← Character Set (1=UTF-8)
 SCT                      ← Identification Code (SEPA Credit Transfer)
-                         ← BIC (optional, leer lassen)
+                         ← BIC (im EWR optional)
 Max Mustermann           ← Name (max 70 Zeichen)
 DE89370400440532013000   ← IBAN
 EUR99.99                 ← Betrag (EUR + Betrag, z.B. EUR99.99)
@@ -184,17 +184,17 @@ Rechnung 2026-001        ← Verwendungszweck (max 140 Zeichen)`}</code>
 
             <h2>Versionen 001 vs. 002</h2>
             <p>
-              Version 001 unterstützt BIC-Pflicht, Version 002 macht BIC optional. Empfohlen:
+              Version 001 unterstützt BIC-Pflicht, Version 002 macht BIC im EWR optional. Empfohlen:
               Version 002 für neue Implementierungen. Die meisten Banking-Apps akzeptieren beide
-              Versionen. Bei Version 002 kann die BIC-Zeile leer bleiben, da das SEPA-Netzwerk die
+              Versionen. Bei Version 002 kann die BIC-Zeile bei IBANs aus dem EWR leer bleiben, da das SEPA-Netzwerk die
               Bank anhand der IBAN identifiziert.
             </p>
 
             <h2>Fehlerkorrekturlevel</h2>
             <p>
-              EPC069-12 empfiehlt Level M (15 % Wiederherstellung) für digitale Anzeige auf
-              Bildschirmen. Für Druck auf Rechnungen oder Plakaten empfiehlt sich Level H (30 %
-              Wiederherstellung) für bessere Lesbarkeit – auch wenn der QR-Code leicht beschädigt
+              EPC069-12 schreibt Level M (15 % Wiederherstellung) vor. Unser Generator nutzt wegen des
+              Logos Level H (30 %
+              Wiederherstellung) – das verbessert auch die Lesbarkeit – auch wenn der QR-Code leicht beschädigt
               oder verschmutzt ist.
             </p>
 
@@ -207,19 +207,21 @@ Rechnung 2026-001        ← Verwendungszweck (max 140 Zeichen)`}</code>
             <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-4 text-xs text-slate-200 sm:text-sm">
               <code>{`function buildEPCPayload({ name, iban, bic = '', amount, purpose = '' }) {
   const amountStr = amount ? 'EUR' + Number(amount).toFixed(2) : '';
-  return [
+  const lines = [
     'BCD',       // Service Tag
     '002',       // Version
     '1',         // Character Set (UTF-8)
     'SCT',       // SEPA Credit Transfer
-    bic.trim(),  // BIC (optional)
+    bic.trim(),  // BIC (optional im EWR)
     name.trim().slice(0, 70),
     iban.replace(/\\s+/g, '').toUpperCase(),
     amountStr,   // EUR + amount or empty
     '',          // Purpose Code (leer)
     '',          // Structured Remittance Info (leer)
     purpose.trim().slice(0, 140)
-  ].join('\\n');
+  ];
+  while (lines.at(-1) === '') lines.pop(); // leere Zeilen am Ende entfernen
+  return lines.join('\\n');
 }`}</code>
             </pre>
 

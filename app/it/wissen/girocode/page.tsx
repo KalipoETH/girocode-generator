@@ -27,7 +27,7 @@ const faqSchema = {
       name: 'Quali dati contiene un GiroCode?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Un GiroCode contiene: nome del beneficiario (max 70 car.), IBAN, BIC opzionale, importo in EUR opzionale, causale opzionale (max 140 car.).',
+        text: 'Un GiroCode contiene: nome del beneficiario (max 70 car.), IBAN, BIC (opzionale nel SEE), importo in EUR opzionale, causale opzionale (max 140 car.).',
       },
     },
     {
@@ -83,7 +83,7 @@ export default function WissenGirocodePageIt() {
         shortAnswer="Un GiroCode è un QR code standardizzato per i bonifici SEPA secondo lo standard EPC069-12 del European Payments Council. Contiene tutti i dati necessari per un bonifico – IBAN, importo e causale – e permette agli utenti di app bancarie di avviare un pagamento scansionando semplicemente il codice. Freelance, associazioni e aziende usano i GiroCodes sulle fatture per essere pagati più velocemente ed eliminare gli errori di digitazione."
         statsData={[
           { value: '2018', label: 'Introduzione in Germania' },
-          { value: '36', label: 'Paesi SEPA supportati' },
+          { value: '41', label: 'Paesi SEPA supportati' },
           { value: '10 sec.', label: 'Tempo medio di scansione' },
           { value: 'EPC069-12', label: 'Nome documento standard ufficiale' },
         ]}
@@ -132,7 +132,7 @@ export default function WissenGirocodePageIt() {
               <strong>IBAN</strong> – obbligatorio, senza spazi
             </li>
             <li>
-              <strong>BIC</strong> – opzionale dal 2016
+              <strong>BIC</strong> – opzionale nel SEE dal 2016
             </li>
             <li>
               <strong>Importo</strong> – opzionale, formato <code>EUR49.90</code>

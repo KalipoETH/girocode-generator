@@ -73,7 +73,7 @@ const banks = [
 const stats = [
   { value: '30 seg.', label: 'Del escaneo a la transferencia' },
   { value: '10+', label: 'Apps bancarias compatibles' },
-  { value: '36', label: 'Países SEPA compatibles' },
+  { value: '41', label: 'Países SEPA compatibles' },
   { value: 'EPC069-12', label: 'Estándar compatible' },
 ];
 

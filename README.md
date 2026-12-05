@@ -31,9 +31,8 @@ Here's what that means, stated precisely:
 - ✅ **Cookieless, anonymized analytics** — we use Vercel Web Analytics and Speed Insights (plus a few custom events). No tracking cookies, no cross-site profiling. The only cookie the site sets at all is a session token when an administrator logs into the backend.
 - ✅ **Sensitive parameters are scrubbed** — since the PII-leak fix, IBAN, name and amount are never carried in URL query params, and any sensitive URL parameters are stripped before anything is sent to analytics.
 - ⚠️ **There is a backend** — a few server routes exist (contact form, newsletter, the beta `/api/generate`, admin). They aren't involved in generating a QR code, but they're real, so we don't claim "no server".
-- ⚠️ **Optional QR fallback** — if the local renderer is unavailable, an optional fallback can fetch the QR image from `api.qrserver.com`. When that path is used, the payload leaves your browser.
 
-For the full picture — analytics, the QR fallback, cookies and data processing — see the [privacy policy](https://girocodegenerator.com/datenschutz) (§5).
+For the full picture — analytics, cookies and data processing — see the [privacy policy](https://girocodegenerator.com/datenschutz).
 
 ---
 

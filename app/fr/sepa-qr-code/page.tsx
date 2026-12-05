@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'Générateur QR Code SEPA – Gratuit & Instantané 2026',
   description:
-    "Créer un code QR SEPA (GiroCode/EPC-QR) gratuitement: Entrez l'IBAN, générez le QR, c'est tout. Compatible avec toutes les applications bancaires. Sans inscription.",
+    "Créer un code QR SEPA (GiroCode/EPC-QR) gratuitement: Entrez l'IBAN, générez le QR, c'est tout. Compatible avec la plupart des applications bancaires. Sans inscription.",
   alternates: {
     canonical: `${SITE_URL}/fr/sepa-qr-code`,
     languages: {
@@ -27,7 +27,7 @@ const faqJsonLd = {
       name: "Qu'est-ce qu'un code QR SEPA?",
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Un code QR SEPA (également appelé GiroCode, EPC QR Code ou BezahlCode) est un code QR standardisé pour les virements SEPA suivant la norme EPC069-12 du Conseil européen des paiements. Il contient toutes les données de paiement telles que l'IBAN, le nom du bénéficiaire, le montant optionnel et la référence de paiement sous forme lisible par machine.",
+        text: "Un code QR SEPA (également appelé GiroCode ou EPC QR Code) est un code QR standardisé pour les virements SEPA suivant la norme EPC069-12 du Conseil européen des paiements. Il contient toutes les données de paiement telles que l'IBAN, le nom du bénéficiaire, le montant optionnel et la référence de paiement sous forme lisible par machine.",
       },
     },
     {
@@ -43,7 +43,7 @@ const faqJsonLd = {
       name: 'Quelles données contient un code QR SEPA?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Un code QR SEPA contient: IBAN (obligatoire), nom du bénéficiaire (obligatoire), BIC (optionnel), montant (optionnel), référence de paiement (optionnel, jusqu'à 140 caractères). Toutes les données sont formatées selon EPC069-12.",
+        text: "Un code QR SEPA contient: IBAN (obligatoire), nom du bénéficiaire (obligatoire), BIC (optionnel dans l'EEE), montant (optionnel), référence de paiement (optionnel, jusqu'à 140 caractères). Toutes les données sont formatées selon EPC069-12.",
       },
     },
     {
@@ -58,7 +58,7 @@ const faqJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'Pays SEPA' },
+  { value: '41', label: 'Pays SEPA' },
   { value: 'EPC069-12', label: 'Norme officielle' },
   { value: '10 sec.', label: 'Temps de création' },
   { value: '100%', label: 'Gratuit' },
@@ -66,8 +66,8 @@ const stats = [
 
 const tableRows = [
   { merkmal: 'Norme', wert: 'EPC069-12' },
-  { merkmal: 'Pays', wert: '36 pays SEPA' },
-  { merkmal: 'Compatibilité', wert: 'Toutes les apps bancaires' },
+  { merkmal: 'Pays', wert: '41 pays SEPA' },
+  { merkmal: 'Compatibilité', wert: 'Apps bancaires courantes' },
   { merkmal: 'Gratuit', wert: 'Oui' },
   { merkmal: 'IBAN inclus', wert: 'Oui' },
   { merkmal: 'Montant optionnel', wert: 'Oui' },
@@ -126,7 +126,7 @@ export default function SepaQrCodeFrPage() {
             <p className="text-sm leading-relaxed text-slate-300">
               Un code QR SEPA (également GiroCode ou EPC QR Code) est un code QR standardisé pour
               les virements SEPA. Il suit la norme EPC069-12 du Conseil européen des paiements et
-              est compatible avec toutes les applications bancaires allemandes et européennes.
+              est compatible avec la plupart des applications bancaires allemandes et européennes.
             </p>
           </div>
 
@@ -147,9 +147,9 @@ export default function SepaQrCodeFrPage() {
 
             <h2>Qu&apos;est-ce qu&apos;un code QR SEPA?</h2>
             <p>
-              Un <strong>code QR SEPA</strong> – également connu sous le nom de GiroCode, EPC QR
-              Code ou BezahlCode – est un code QR standardisé pour les virements SEPA au sein de
-              l&apos;espace de paiement SEPA européen couvrant 36 pays. Il suit la{' '}
+              Un <strong>code QR SEPA</strong> – également connu sous le nom de GiroCode ou EPC QR
+              Code – est un code QR standardisé pour les virements SEPA au sein de
+              l&apos;espace de paiement SEPA européen couvrant 41 pays. Il suit la{' '}
               <strong>norme EPC069-12</strong> du Conseil européen des paiements (EPC) et encode
               toutes les données de paiement pertinentes sous forme lisible par machine.
             </p>
@@ -191,7 +191,7 @@ export default function SepaQrCodeFrPage() {
               en Suisse supportent les codes QR SEPA. En Allemagne, celles-ci comprennent:
               Sparkasse, ING, DKB, Volksbank/Raiffeisenbank, Commerzbank, Deutsche Bank, N26,
               Postbank, Comdirect et Targobank. Comme la norme est valable dans toute
-              l&apos;Europe, les codes QR SEPA fonctionnent également avec les banques des 36
+              l&apos;Europe, les codes QR SEPA fonctionnent également avec les banques des 41
               pays SEPA.
             </p>
 
@@ -240,7 +240,7 @@ export default function SepaQrCodeFrPage() {
                   Qu&apos;est-ce qu&apos;un code QR SEPA?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  Un code QR SEPA (également GiroCode, EPC QR Code ou BezahlCode) est un code QR
+                  Un code QR SEPA (également GiroCode ou EPC QR Code) est un code QR
                   standardisé pour les virements SEPA suivant la norme EPC069-12. Il contient
                   toutes les données de paiement de manière structurée et est reconnu directement
                   par les applications bancaires comme un ordre de paiement.
@@ -261,7 +261,7 @@ export default function SepaQrCodeFrPage() {
                   Quelles données contient un code QR SEPA?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  IBAN (obligatoire), nom du bénéficiaire (obligatoire), BIC (optionnel), montant
+                  IBAN (obligatoire), nom du bénéficiaire (obligatoire), BIC (optionnel dans l&apos;EEE), montant
                   (optionnel), référence de paiement (optionnel, jusqu&apos;à 140 caractères).
                   Toutes les données sont formatées et encodées selon EPC069-12.
                 </p>

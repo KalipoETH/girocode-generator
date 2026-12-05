@@ -126,7 +126,7 @@ export default function DatenschutzPage() {
             <h2 className="mb-1 text-base font-semibold text-slate-50">9. Änderungen</h2>
             <p>
               Wir passen diese Datenschutzerklärung an, wenn sich Funktionalitäten oder
-              Rechtslagen ändern.
+              Rechtslagen ändern. Stand: 04.12.2026.
             </p>
           </div>
         </section>

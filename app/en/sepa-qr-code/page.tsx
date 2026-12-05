@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'SEPA QR Code Generator – Free & Instant 2026',
   description:
-    'Generate SEPA QR Code (GiroCode/EPC-QR) for free: Enter IBAN, generate QR code, done. Compatible with all banking apps. No registration required.',
+    'Generate SEPA QR Code (GiroCode/EPC-QR) for free: Enter IBAN, generate QR code, done. Compatible with common banking apps. No registration required.',
   alternates: {
     canonical: `${SITE_URL}/en/sepa-qr-code`,
     languages: {
@@ -27,7 +27,7 @@ const faqJsonLd = {
       name: 'What is a SEPA QR Code?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A SEPA QR Code (also called GiroCode, EPC QR Code or BezahlCode) is a standardised QR code for SEPA credit transfers following the EPC069-12 standard of the European Payments Council. It contains all payment data such as IBAN, recipient name, optional amount and payment reference in machine-readable form.',
+        text: 'A SEPA QR Code (also called GiroCode or EPC QR Code) is a standardised QR code for SEPA credit transfers following the EPC069-12 standard of the European Payments Council. It contains all payment data such as IBAN, recipient name, optional amount and payment reference in machine-readable form.',
       },
     },
     {
@@ -43,7 +43,7 @@ const faqJsonLd = {
       name: 'What data does a SEPA QR Code contain?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'A SEPA QR Code contains: IBAN (required), recipient name (required), BIC (optional, no longer mandatory in the SEPA area), amount (optional), payment reference (optional, up to 140 characters). All data is formatted according to EPC069-12.',
+        text: 'A SEPA QR Code contains: IBAN (required), recipient name (required), BIC (optional for EEA IBANs), amount (optional), payment reference (optional, up to 140 characters). All data is formatted according to EPC069-12.',
       },
     },
     {
@@ -58,7 +58,7 @@ const faqJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'SEPA countries' },
+  { value: '41', label: 'SEPA countries' },
   { value: 'EPC069-12', label: 'Official standard' },
   { value: '10 sec.', label: 'Creation time' },
   { value: '100%', label: 'Free' },
@@ -66,8 +66,8 @@ const stats = [
 
 const tableRows = [
   { merkmal: 'Standard', wert: 'EPC069-12' },
-  { merkmal: 'Countries', wert: '36 SEPA countries' },
-  { merkmal: 'Compatibility', wert: 'All banking apps' },
+  { merkmal: 'Countries', wert: '41 SEPA countries' },
+  { merkmal: 'Compatibility', wert: 'Common banking apps' },
   { merkmal: 'Free', wert: 'Yes' },
   { merkmal: 'IBAN included', wert: 'Yes' },
   { merkmal: 'Amount optional', wert: 'Yes' },
@@ -126,7 +126,7 @@ export default function SepaQrCodeEnPage() {
             <p className="text-sm leading-relaxed text-slate-300">
               A SEPA QR Code (also GiroCode or EPC QR Code) is a standardised QR code for SEPA
               credit transfers. It follows the EPC069-12 standard of the European Payments Council
-              and is compatible with all German and European banking apps.
+              and is compatible with most German and European banking apps.
             </p>
           </div>
 
@@ -147,9 +147,9 @@ export default function SepaQrCodeEnPage() {
 
             <h2>What is a SEPA QR Code?</h2>
             <p>
-              A <strong>SEPA QR Code</strong> – also known as GiroCode, EPC QR Code or BezahlCode
+              A <strong>SEPA QR Code</strong> – also known as GiroCode or EPC QR Code
               – is a standardised QR code for SEPA credit transfers within the European SEPA
-              payment area spanning 36 countries. It follows the{' '}
+              payment area spanning 41 countries. It follows the{' '}
               <strong>EPC069-12 standard</strong> of the European Payments Council (EPC) and
               encodes all relevant payment data in machine-readable form.
             </p>
@@ -187,7 +187,7 @@ export default function SepaQrCodeEnPage() {
               Virtually all major banking apps in Germany, Austria and Switzerland support SEPA QR
               Codes. In Germany these include: Sparkasse, ING, DKB, Volksbank/Raiffeisenbank,
               Commerzbank, Deutsche Bank, N26, Postbank, Comdirect and Targobank. Since the
-              standard is valid across Europe, SEPA QR Codes also work with banks in all 36 SEPA
+              standard is valid across Europe, SEPA QR Codes also work with banks in all 41 SEPA
               countries.
             </p>
 
@@ -234,7 +234,7 @@ export default function SepaQrCodeEnPage() {
                   What is a SEPA QR Code?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  A SEPA QR Code (also GiroCode, EPC QR Code or BezahlCode) is a standardised QR
+                  A SEPA QR Code (also GiroCode or EPC QR Code) is a standardised QR
                   code for SEPA credit transfers following the EPC069-12 standard. It contains all
                   payment data in a structured format and is recognised directly by banking apps as
                   a payment instruction.
@@ -255,7 +255,7 @@ export default function SepaQrCodeEnPage() {
                   What data does a SEPA QR Code contain?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  IBAN (required), recipient name (required), BIC (optional), amount (optional),
+                  IBAN (required), recipient name (required), BIC (optional in the EEA), amount (optional),
                   payment reference (optional, up to 140 characters). All data is formatted and
                   encoded according to EPC069-12.
                 </p>

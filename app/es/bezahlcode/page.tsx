@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-  title: 'Generador BezahlCode – Crear gratis (= GiroCode)',
+  title: 'Generador BezahlCode – Crear gratis (como GiroCode)',
   description:
-    'Crear BezahlCode (ahora GiroCode) gratis: El nombre antiguo para los códigos QR SEPA. Genera tu BezahlCode/GiroCode en 10 segundos – sin registro.',
+    'En lugar del BezahlCode, crea gratis su sucesor GiroCode: la norma EPC para los códigos QR SEPA. Genera tu GiroCode en 10 segundos – sin registro.',
   alternates: {
     canonical: `${SITE_URL}/es/bezahlcode`,
     languages: {
@@ -27,7 +27,7 @@ const faqJsonLd = {
       name: '¿Cuál es la diferencia entre BezahlCode y GiroCode?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'No hay ninguna diferencia técnica. BezahlCode es el nombre alemán más antiguo para el mismo código QR SEPA. Desde 2018, el término GiroCode se utiliza como denominación oficial del Consejo Europeo de Pagos (EPC). Ambos términos describen exactamente el mismo formato siguiendo la norma EPC069-12.',
+        text: 'BezahlCode y GiroCode son formatos distintos. El BezahlCode es un formato alemán más antiguo que codifica los datos de pago como enlace bank://. El GiroCode se basa en la norma EPC069-12 del Consejo Europeo de Pagos, publicada por primera vez en 2012, y ha sustituido en gran medida al BezahlCode.',
       },
     },
     {
@@ -35,7 +35,7 @@ const faqJsonLd = {
       name: '¿Puedo seguir usando un BezahlCode?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Sí, absolutamente. Como BezahlCode y GiroCode son técnicamente idénticos y ambos siguen la norma EPC069-12, un BezahlCode funciona exactamente como un GiroCode. Todas las aplicaciones bancarias que soportan GiroCodes también reconocen BezahlCodes.',
+        text: 'Solo de forma limitada. El BezahlCode usa su propio formato bank://, que no todas las aplicaciones bancarias leen. Para códigos QR nuevos se recomienda el GiroCode según la norma EPC069-12, compatible con la mayoría de las aplicaciones bancarias.',
       },
     },
     {
@@ -43,15 +43,15 @@ const faqJsonLd = {
       name: '¿Qué aplicaciones soportan BezahlCode/GiroCode?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Todas las principales aplicaciones bancarias alemanas soportan BezahlCode/GiroCode: Sparkasse, ING, DKB, Volksbank, Commerzbank, Deutsche Bank, N26, Postbank, Comdirect y Targobank. Como el código QR se basa en la norma europea EPC, funciona en los 36 países SEPA.',
+        text: 'La mayoría de las principales aplicaciones bancarias alemanas soportan el GiroCode: Sparkasse, ING, DKB, Volksbank, Commerzbank, Deutsche Bank, N26, Postbank, Comdirect y Targobank. Como el GiroCode se basa en la norma europea EPC, funciona en los 41 países SEPA.',
       },
     },
   ],
 };
 
 const stats = [
-  { value: '2018', label: 'BezahlCode se convirtió en GiroCode' },
-  { value: 'EPC069-12', label: 'Norma común' },
+  { value: '2012', label: 'EPC069-12 publicada' },
+  { value: 'EPC069-12', label: 'Norma del GiroCode' },
   { value: '10 seg.', label: 'Tiempo de creación' },
   { value: '100%', label: 'Gratuito' },
 ];
@@ -111,10 +111,9 @@ export default function BezahlcodeEsPage() {
               💡 Respuesta corta
             </p>
             <p className="text-sm leading-relaxed text-slate-300">
-              BezahlCode es el nombre alemán más antiguo de lo que ahora se llama oficialmente
-              GiroCode (código QR SEPA). Desde 2018, el término BezahlCode fue reemplazado por el
-              término oficial EPC GiroCode. Ambos se refieren a la misma norma: EPC069-12 del
-              Consejo Europeo de Pagos.
+              BezahlCode es un formato alemán más antiguo e independiente (enlaces bank://). Ha sido
+              sustituido en gran medida por el GiroCode (código QR SEPA), basado en la norma
+              EPC069-12 del Consejo Europeo de Pagos.
             </p>
           </div>
 
@@ -133,44 +132,44 @@ export default function BezahlcodeEsPage() {
 
           <article className="prose prose-invert prose-lg max-w-none">
 
-            <h2>BezahlCode = GiroCode: Misma norma, nombre diferente</h2>
+            <h2>BezahlCode vs. GiroCode: predecesor y sucesor</h2>
             <p>
-              Cualquiera que busque un generador BezahlCode está buscando esencialmente lo mismo
-              que un generador GiroCode, porque BezahlCode y GiroCode son técnicamente idénticos.
-              Ambos se refieren a un código QR estandarizado para transferencias SEPA, construido
-              según la <strong>norma EPC069-12</strong> del Consejo Europeo de Pagos.
+              Cualquiera que busque un generador BezahlCode hoy suele estar mejor servido
+              con un generador GiroCode, porque el GiroCode ha sustituido al BezahlCode. El BezahlCode
+              usa su propio formato bank://; el GiroCode es un código QR estandarizado para
+              transferencias SEPA, construido según la <strong>norma EPC069-12</strong> del Consejo Europeo de Pagos.
             </p>
             <p>
-              El término <em>BezahlCode</em> surgió en Alemania como un nombre de marketing
-              temprano para este tipo de código QR. Los bancos y los proveedores de servicios de
+              El término <em>BezahlCode</em> surgió en Alemania como un formato propio
+              temprano para códigos QR de pago. Los bancos y los proveedores de servicios de
               pago lo utilizaban para ofrecer a sus clientes una forma sencilla de compartir datos
               de transferencia mediante código QR. Con la creciente estandarización a nivel europeo,
-              el término <em>GiroCode</em> se estableció como nombre oficial.
+              se impuso el <em>GiroCode</em> basado en la norma EPC.
             </p>
 
-            <h2>¿Cuándo BezahlCode se convirtió en GiroCode?</h2>
+            <h2>¿Cuándo sustituyó el GiroCode al BezahlCode?</h2>
             <p>
-              En <strong>2018</strong>, el Consejo Europeo de Pagos (EPC) estandarizó oficialmente
-              el formato bajo el nombre <em>GiroCode</em>. La especificación técnica EPC069-12
+              En <strong>2012</strong>, el Consejo Europeo de Pagos (EPC) publicó la directriz
+              EPC069-12, en la que se basa el <em>GiroCode</em>. La especificación técnica
               definió cómo se deben codificar los datos de pago SEPA en un código QR, incluyendo
               el IBAN, el nombre del beneficiario, el importe opcional y la referencia de pago.
             </p>
             <p>
-              El cambio de nombre formó parte de la iniciativa más amplia de armonización de los
+              El paso a la norma EPC formó parte de la iniciativa más amplia de armonización de los
               pagos SEPA en Europa. Desde entonces, GiroCode es el término oficial en toda la UE
-              y en los 36 países SEPA. Sin embargo, en las aplicaciones bancarias alemanas, el
+              y en los 41 países SEPA. Sin embargo, en las aplicaciones bancarias alemanas, el
               término BezahlCode todavía aparece frecuentemente en la documentación de ayuda por
               razones históricas.
             </p>
             <p>
-              Un código QR generado con este generador cumple al 100% con la norma EPC069-12 y
-              funciona independientemente de si se llama BezahlCode o GiroCode.
+              Un código QR generado con este generador cumple al 100% con la norma EPC069-12: es
+              un GiroCode, no un BezahlCode en el antiguo formato bank://.
             </p>
 
             <h2>Aplicaciones bancarias que soportan BezahlCode/GiroCode</h2>
             <p>
-              Todos los grandes bancos alemanes soportan la norma BezahlCode/GiroCode en sus
-              aplicaciones móviles. Como es el mismo código QR, un código QR generado funciona con
+              La mayoría de los grandes bancos alemanes soportan la norma GiroCode en sus
+              aplicaciones móviles. Un GiroCode generado aquí funciona con
               todas las siguientes aplicaciones:
             </p>
             <ul>
@@ -180,8 +179,8 @@ export default function BezahlcodeEsPage() {
             </ul>
             <p>
               Los bancos austriacos (p. ej. Erste Bank, Raiffeisen, BAWAG), los bancos suizos y
-              todos los demás bancos del espacio SEPA también soportan esta norma. En total, más de
-              36 países europeos son compatibles.
+              la mayoría de los demás bancos del espacio SEPA también soportan esta norma. En total,
+              41 países europeos son compatibles.
             </p>
 
             {/* CTA */}
@@ -202,10 +201,10 @@ export default function BezahlcodeEsPage() {
                   ¿Cuál es la diferencia entre BezahlCode y GiroCode?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  No hay ninguna diferencia técnica. BezahlCode es el nombre alemán más antiguo
-                  para el mismo código QR SEPA. Desde 2018, el término GiroCode se utiliza como
-                  denominación oficial del Consejo Europeo de Pagos (EPC). Ambos términos
-                  describen exactamente el mismo formato siguiendo la norma EPC069-12.
+                  BezahlCode y GiroCode son formatos distintos. El BezahlCode es un formato alemán
+                  más antiguo que codifica los datos de pago como enlace bank://. El GiroCode se
+                  basa en la norma EPC069-12 del Consejo Europeo de Pagos, publicada por primera vez
+                  en 2012, y ha sustituido en gran medida al BezahlCode.
                 </p>
               </div>
               <div>
@@ -213,10 +212,9 @@ export default function BezahlcodeEsPage() {
                   ¿Puedo seguir usando un BezahlCode?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  Sí, absolutamente. Como BezahlCode y GiroCode son técnicamente idénticos y ambos
-                  siguen la norma EPC069-12, un BezahlCode funciona exactamente como un GiroCode.
-                  Todas las aplicaciones bancarias que soportan GiroCodes también reconocen
-                  BezahlCodes; el código QR en sí no contiene ninguna etiqueta.
+                  Solo de forma limitada. El BezahlCode usa su propio formato bank://, que no todas
+                  las aplicaciones bancarias leen. Para códigos QR nuevos se recomienda el GiroCode
+                  según la norma EPC069-12, compatible con la mayoría de las aplicaciones bancarias.
                 </p>
               </div>
               <div>
@@ -224,10 +222,10 @@ export default function BezahlcodeEsPage() {
                   ¿Qué aplicaciones soportan BezahlCode/GiroCode?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  Todas las principales aplicaciones bancarias alemanas soportan
-                  BezahlCode/GiroCode: Sparkasse, ING, DKB, Volksbank, Commerzbank, Deutsche Bank,
-                  N26, Postbank, Comdirect y Targobank. Como el código QR se basa en la norma
-                  europea EPC, funciona en los 36 países SEPA.
+                  La mayoría de las principales aplicaciones bancarias alemanas soportan el
+                  GiroCode: Sparkasse, ING, DKB, Volksbank, Commerzbank, Deutsche Bank, N26,
+                  Postbank, Comdirect y Targobank. Como el GiroCode se basa en la norma europea EPC,
+                  funciona en los 41 países SEPA.
                 </p>
               </div>
             </div>

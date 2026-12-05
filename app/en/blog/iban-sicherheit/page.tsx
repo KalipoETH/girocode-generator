@@ -114,7 +114,7 @@ export default function IbanSecurityEnPage() {
                 { title: 'No debit possible', text: 'A GiroCode is a payment request, not a direct debit mandate. It contains no information that would allow a debit.' },
                 { title: 'Confirmation required by the payer', text: 'Even if someone scans a GiroCode, they must actively confirm the transfer with a TAN, Face ID or fingerprint. No automatic debit is possible.' },
                 { title: 'No secret data in the code', text: 'A GiroCode contains only data you already publish on an invoice: name, IBAN, amount, payment reference. No PINs, no passwords.' },
-                { title: 'EPC standard with error correction', text: 'The QR code uses error correction level M, meaning it remains reliably readable even with minor damage.' },
+                { title: 'EPC standard with error correction', text: 'The QR code uses error correction level H, meaning it remains reliably readable even with minor damage.' },
               ].map((item) => (
                 <div key={item.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
                   <h3 className="font-semibold text-slate-100">{item.title}</h3>

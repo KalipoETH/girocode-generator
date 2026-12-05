@@ -81,7 +81,7 @@ const problems = [
   },
   {
     title: 'El código QR está dañado o borroso',
-    solution: 'Volver a crear el código. Usar nivel de corrección de errores H para códigos impresos.',
+    solution: 'Volver a crear el código (nuestro generador ya usa el nivel H).',
   },
   {
     title: 'Configuración incorrecta de la app',

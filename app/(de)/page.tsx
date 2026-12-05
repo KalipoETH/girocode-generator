@@ -62,7 +62,7 @@ export default function HomePage() {
                 '@type': 'HowToStep',
                 position: 1,
                 name: 'Zahlungsdaten eingeben',
-                text: 'Empfängername und IBAN eingeben. BIC, Betrag und Verwendungszweck sind optional.',
+                text: 'Empfängername und IBAN eingeben. BIC (im EWR), Betrag und Verwendungszweck sind optional.',
               },
               {
                 '@type': 'HowToStep',
@@ -140,7 +140,7 @@ export default function HomePage() {
                 name: 'Welche Daten sind in einem GiroCode gespeichert?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Ein GiroCode enthält: Name des Empfängers, IBAN, optional BIC, optional Betrag (z.B. EUR49.90) und optional einen Verwendungszweck (max. 140 Zeichen). Keine persönlichen Daten des Zahlers werden gespeichert.',
+                  text: 'Ein GiroCode enthält: Name des Empfängers, IBAN, optional BIC (im EWR), optional Betrag (z.B. EUR49.90) und optional einen Verwendungszweck (max. 140 Zeichen). Keine persönlichen Daten des Zahlers werden gespeichert.',
                 },
               },
               {
@@ -289,7 +289,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-3 px-4 sm:grid-cols-4">
           {[
             { icon: '🔒', title: '100% Datenschutz', sub: 'Keine Speicherung Ihrer Bankdaten' },
-            { icon: '✅', title: 'EPC-konform', sub: 'Kompatibel mit allen Banking-Apps' },
+            { icon: '✅', title: 'EPC-konform', sub: 'Kompatibel mit gängigen Banking-Apps' },
             { icon: '⚡', title: 'Kostenlos', sub: 'Ohne Anmeldung nutzbar' },
             { icon: '🏦', title: 'SEPA-Standard', sub: 'Von deutschen Banken anerkannt' },
           ].map((item) => (
@@ -419,9 +419,9 @@ export default function HomePage() {
             spezifiziert wurde. In
             Deutschland wird er seit 2018 flächendeckend von Kreditinstituten unterstützt. Der
             GiroCode enthält alle notwendigen Informationen für eine SEPA-Überweisung:
-            Empfängername, IBAN, optionaler BIC, optionaler Betrag und optionaler
-            Verwendungszweck. Synonyme: SEPA-QR-Code, EPC-QR-Code, BezahlCode (veraltete
-            Bezeichnung).
+            Empfängername, IBAN, optionaler BIC (im EWR), optionaler Betrag und optionaler
+            Verwendungszweck. Synonyme: SEPA-QR-Code, EPC-QR-Code; Vorgänger: BezahlCode (älteres
+            Format).
           </p>
 
           <h3 className="mb-2 mt-4 text-sm font-bold text-slate-100">Technische Spezifikation</h3>
@@ -431,7 +431,7 @@ export default function HomePage() {
               Council)
             </li>
             <li>
-              <strong className="text-slate-300">QR-Code Fehlerkorrektur:</strong> Level M (15&nbsp;%)
+              <strong className="text-slate-300">QR-Code Fehlerkorrektur:</strong> Level H (30&nbsp;%)
             </li>
             <li>
               <strong className="text-slate-300">Zeichenkodierung:</strong> UTF-8
@@ -440,7 +440,7 @@ export default function HomePage() {
               <strong className="text-slate-300">Maximale Payload-Größe:</strong> 331&nbsp;Bytes
             </li>
             <li>
-              <strong className="text-slate-300">Kompatibel mit:</strong> Allen SEPA-fähigen
+              <strong className="text-slate-300">Kompatibel mit:</strong> Gängigen SEPA-fähigen
               Banking-Apps
             </li>
           </ul>
@@ -548,7 +548,7 @@ export default function HomePage() {
                   Welche Daten sind in einem GiroCode gespeichert?
                 </dt>
                 <dd className="mt-1 text-xs leading-[1.7] text-[#9aa1b6]">
-                  Ein GiroCode enthält: Name des Empfängers, IBAN, optional BIC, optional Betrag (z.B. EUR49.90) und optional einen Verwendungszweck (max. 140 Zeichen). Keine persönlichen Daten des Zahlers werden gespeichert.
+                  Ein GiroCode enthält: Name des Empfängers, IBAN, optional BIC (im EWR), optional Betrag (z.B. EUR49.90) und optional einen Verwendungszweck (max. 140 Zeichen). Keine persönlichen Daten des Zahlers werden gespeichert.
                 </dd>
               </div>
               <div className="rounded-[12px] border-l-[3px] border-l-[#22c55e] bg-[#1a1d25] p-5 transition-colors duration-200 hover:bg-[#1e2130]">

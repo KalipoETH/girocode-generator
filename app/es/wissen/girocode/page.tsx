@@ -39,7 +39,7 @@ export default function WissenGirocodePageEs() {
       shortAnswer="Un GiroCode es un código QR estandarizado para transferencias SEPA según la norma EPC069-12 del European Payments Council. Contiene todos los datos de pago necesarios – IBAN, importe y referencia – permitiendo a los usuarios de apps bancarias iniciar una transferencia con un simple escaneo."
       statsData={[
         { value: '2018', label: 'Año de introducción en Alemania' },
-        { value: '36', label: 'Países SEPA apoyan la norma' },
+        { value: '41', label: 'Países SEPA apoyan la norma' },
         { value: '10 seg.', label: 'Tiempo promedio de escaneo' },
         { value: 'EPC069-12', label: 'Nombre del documento estándar oficial' },
       ]}
@@ -88,7 +88,7 @@ export default function WissenGirocodePageEs() {
           El <strong>European Payments Council (EPC)</strong> es el organismo responsable del
           desarrollo y mantenimiento del estándar EPC para los códigos QR de pago SEPA. El EPC
           es la organización del sector bancario europeo encargada de armonizar los pagos en
-          euros dentro de la zona SEPA, que comprende 36 países, incluidos todos los estados
+          euros dentro de la zona SEPA, que comprende 41 países, incluidos todos los estados
           miembros de la Unión Europea, Suiza, Noruega, Islandia y Liechtenstein.
         </p>
         <p>
@@ -147,7 +147,7 @@ export default function WissenGirocodePageEs() {
         <ul>
           <li><strong>Nombre del beneficiario</strong> (máximo 70 caracteres)</li>
           <li><strong>IBAN</strong> del beneficiario</li>
-          <li><strong>BIC</strong> del banco del beneficiario (opcional desde 2016)</li>
+          <li><strong>BIC</strong> del banco del beneficiario (opcional en el EEE desde 2016)</li>
           <li><strong>Importe</strong> en euros (opcional, formato: EUR12.34)</li>
           <li><strong>Concepto de pago</strong> (máximo 140 caracteres)</li>
         </ul>
@@ -526,7 +526,7 @@ export default function WissenGirocodePageEs() {
           o con bajo contraste), o a que el código contiene caracteres no soportados.
           El GiroCode debe tener al menos 2 × 2 cm en impresión y un contraste nítido
           entre el módulo oscuro y el fondo claro. Nuestro generador utiliza corrección
-          de errores nivel M, que permite recuperar hasta un 15 % de información dañada.
+          de errores nivel H, que permite recuperar hasta un 30 % de información dañada.
         </p>
 
         <h3>10. ¿El GiroCode expira?</h3>

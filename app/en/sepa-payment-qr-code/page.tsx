@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'SEPA Payment QR Code Generator – Free 2026',
   description:
-    'Generate SEPA payment QR codes instantly. EPC069-12 compliant, compatible with all EU banking apps. Free, no registration required.',
+    'Generate SEPA payment QR codes instantly. EPC069-12 compliant, compatible with most EU banking apps. Free, no registration required.',
   alternates: {
     canonical: `${SITE_URL}/en/sepa-payment-qr-code`,
     languages: {
@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: 'Which apps can scan SEPA payment QR codes?',
-    a: 'All major European banking apps support SEPA payment QR codes: Sparkasse, ING, N26, Revolut, George, BNP Paribas, CaixaBank and hundreds more across 36 SEPA countries.',
+    a: 'Most major European banking apps support SEPA payment QR codes: Sparkasse, ING, N26, Revolut, George, BNP Paribas, CaixaBank and hundreds more across 41 SEPA countries.',
   },
   {
     q: 'Is the SEPA payment QR code generator free?',
@@ -46,7 +46,7 @@ const faqJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'SEPA countries' },
+  { value: '41', label: 'SEPA countries' },
   { value: 'EPC069-12', label: 'Compliant standard' },
   { value: '10 sec.', label: 'Generation time' },
   { value: '100%', label: 'Free & local' },
@@ -100,7 +100,7 @@ export default function SepaPaymentQrCodeEnPage() {
             <p className="text-sm leading-relaxed text-slate-300">
               A SEPA payment QR code is a scannable code that pre-fills a bank transfer in any
               SEPA banking app. Also known as EPC QR code or GiroCode, it follows the EPC069-12
-              standard and works in all 36 SEPA countries.
+              standard and works in all 41 SEPA countries.
             </p>
           </div>
 
@@ -127,7 +127,7 @@ export default function SepaPaymentQrCodeEnPage() {
             </p>
             <p>
               SEPA payment QR codes follow the <strong>EPC069-12 standard</strong> of the European
-              Payments Council and are recognised by banking apps across all 36 SEPA member
+              Payments Council and are recognised by banking apps across all 41 SEPA member
               countries. They are also known as EPC QR codes or GiroCodes (in Germany).
             </p>
 
@@ -135,7 +135,7 @@ export default function SepaPaymentQrCodeEnPage() {
             <ul>
               <li>Faster payments – no IBAN typos or copy-paste errors</li>
               <li>Professional invoices with embedded payment QR codes</li>
-              <li>Works with all European banking apps</li>
+              <li>Works with most European banking apps</li>
               <li>Free to create – no registration or subscription</li>
               <li>100% privacy – data stays in your browser</li>
             </ul>

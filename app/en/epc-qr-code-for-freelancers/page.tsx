@@ -74,7 +74,7 @@ export default function EpcQrCodeForFreelancersPage() {
               They verify and confirm – payment done in under 10 seconds.
             </p>
             <p>
-              EPC QR codes work across all 36 SEPA countries. Whether your client uses ING,
+              EPC QR codes work across all 41 SEPA countries. Whether your client uses ING,
               Sparkasse, Revolut or any other SEPA banking app – the QR code works. No subscription,
               no integration, no transaction fees.
             </p>
@@ -112,7 +112,7 @@ export default function EpcQrCodeForFreelancersPage() {
         faqs: [
           {
             q: 'Do EPC QR codes work for international freelancer clients?',
-            a: 'EPC QR codes work across all 36 SEPA countries. Clients in Germany, Austria, Belgium, Netherlands, France, Spain and all other SEPA members can scan and pay.',
+            a: 'EPC QR codes work across all 41 SEPA countries. Clients in Germany, Austria, Belgium, Netherlands, France, Spain and all other SEPA members can scan and pay.',
           },
           {
             q: 'Is the EPC QR code generator free for freelancers?',

@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'Generador QR Code IBAN – Crear gratis 2026',
   description:
-    'Codificar IBAN como QR Code: Generar GiroCode/SEPA-QR gratis. IBAN, importe y referencia de pago en el QR Code – compatible con todas las apps bancarias.',
+    'Codificar IBAN como QR Code: Generar GiroCode/SEPA-QR gratis. IBAN, importe y referencia de pago en el QR Code – compatible con las apps bancarias habituales.',
   alternates: {
     canonical: `${SITE_URL}/es/iban-qr-code`,
     languages: {
@@ -180,7 +180,7 @@ export default function IbanQrCodeEsPage() {
 
             <h2>¿Qué IBAN se admiten?</h2>
             <p>
-              Todos los IBAN de los 36 países SEPA: alemanes (DE), austriacos (AT), suizos (CH) y
+              Todos los IBAN de los 41 países SEPA: alemanes (DE), austriacos (AT), suizos (CH) y
               todos los demás países UE/EEE. Nuestro generador valida automáticamente los IBAN
               mediante la suma de comprobación Mod-97.
             </p>

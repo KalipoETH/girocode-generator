@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'Generador QR Code SEPA – Gratis & Al Instante 2026',
   description:
-    'Crea códigos QR SEPA (EPC/GiroCode) gratis. Compatible con todas las apps bancarias europeas. Sin registro.',
+    'Crea códigos QR SEPA (EPC/GiroCode) gratis. Compatible con la mayoría de las apps bancarias europeas. Sin registro.',
   alternates: {
     canonical: `${SITE_URL}/es/generador-qr-sepa`,
     languages: {
@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: '¿Qué apps bancarias lo soportan?',
-    a: 'Todas las principales apps bancarias europeas: CaixaBank, BBVA, Santander, Revolut, N26, ING y cientos más en los 36 países SEPA.',
+    a: 'La mayoría de las principales apps bancarias europeas: CaixaBank, BBVA, Santander, Revolut, N26, ING y cientos más en los 41 países SEPA.',
   },
   {
     q: '¿El generador es gratuito?',
@@ -46,7 +46,7 @@ const faqJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'Países SEPA' },
+  { value: '41', label: 'Países SEPA' },
   { value: 'EPC069-12', label: 'Norma oficial' },
   { value: '10 seg.', label: 'Tiempo de creación' },
   { value: '100%', label: 'Gratis' },

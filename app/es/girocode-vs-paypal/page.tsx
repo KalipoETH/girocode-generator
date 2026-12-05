@@ -34,7 +34,7 @@ const faqJsonLd = {
     { '@type': 'Question', name: '¿Cuánto cuesta GiroCode en comparación con PayPal?', acceptedAnswer: { '@type': 'Answer', text: 'GiroCode es completamente gratuito para el remitente y el beneficiario. PayPal cobra al beneficiario entre 1,2 y 3,4 % más una tarifa fija por transacción.' } },
     { '@type': 'Question', name: '¿Es GiroCode conforme al RGPD?', acceptedAnswer: { '@type': 'Answer', text: 'Sí. GiroCode no procesa datos personales a través de terceros. La transferencia va directamente a través de tu propio banco sin servidores estadounidenses.' } },
     { '@type': 'Question', name: '¿Cuándo debería usar PayPal en lugar de GiroCode?', acceptedAnswer: { '@type': 'Answer', text: 'PayPal es mejor para pagos internacionales fuera de la zona SEPA, tiendas en línea con protección al comprador y pagos espontáneos a personas sin IBAN conocido.' } },
-    { '@type': 'Question', name: '¿Puedo usar GiroCode en el extranjero?', acceptedAnswer: { '@type': 'Answer', text: 'GiroCode funciona en toda la zona SEPA (36 países). Para pagos fuera de SEPA, PayPal o SWIFT es la mejor opción.' } },
+    { '@type': 'Question', name: '¿Puedo usar GiroCode en el extranjero?', acceptedAnswer: { '@type': 'Answer', text: 'GiroCode funciona en toda la zona SEPA (41 países). Para pagos fuera de SEPA, PayPal o SWIFT es la mejor opción.' } },
   ],
 };
 
@@ -66,7 +66,7 @@ export default function GirocodeVsPaypalPageEs() {
             {[
               { value: '0 €', label: 'Coste GiroCode para el beneficiario' },
               { value: '1,2–3,4%', label: 'Comisiones PayPal para el beneficiario' },
-              { value: '36', label: 'Países SEPA con GiroCode' },
+              { value: '41', label: 'Países SEPA con GiroCode' },
               { value: '100%', label: 'Conformidad RGPD GiroCode' },
             ].map((stat, i) => (
               <div key={i} className="rounded-lg border border-[#1f2431] bg-[#0f1117] p-4 text-center">
@@ -92,7 +92,7 @@ export default function GirocodeVsPaypalPageEs() {
                     ['Coste pagador', 'Gratuito', 'Gratuito (pago estándar)'],
                     ['Privacidad', 'Conforme RGPD, local', 'Empresa EE.UU., compartición datos'],
                     ['Registro requerido', 'Ninguno', 'Cuenta PayPal obligatoria'],
-                    ['Alcance en Alemania', 'Todos los bancos SEPA', 'Muy extendido'],
+                    ['Alcance en Alemania', 'La mayoría de los bancos SEPA', 'Muy extendido'],
                     ['Tipo de pago', 'Transferencia SEPA', 'Saldo PayPal / tarjeta'],
                     ['Protección comprador', 'No', 'Disponible'],
                     ['Ideal para', 'Facturas, B2B', 'Tiendas en línea, internacional'],

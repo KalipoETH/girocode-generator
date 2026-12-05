@@ -74,7 +74,7 @@ export default function FreelancerInvoicesEnPage() {
             <p>
               A GiroCode – officially an EPC-QR-Code as defined by the European Payments
               Council – is a QR code containing all the relevant transfer details: recipient
-              name, IBAN, BIC (optional), amount, and payment reference. The payer simply
+              name, IBAN, BIC (optional in the EEA), amount, and payment reference. The payer simply
               scans the code with their banking app and confirms the transfer with one tap.
               No typing, no errors.
             </p>
@@ -106,7 +106,7 @@ export default function FreelancerInvoicesEnPage() {
               <li className="list-decimal">
                 <strong className="text-slate-100">Enter your details:</strong>{' '}
                 Enter your name or business name, IBAN, invoice amount, and payment reference
-                (e.g. "Invoice 2026-042"). BIC is optional.
+                (e.g. "Invoice 2026-042"). BIC is optional in the EEA.
               </li>
               <li className="list-decimal">
                 <strong className="text-slate-100">Generate the QR code:</strong>{' '}

@@ -33,6 +33,7 @@ Max Mustermann GmbH
 DE02120300000000202051
 EUR1250.00
 
+
 Invoice 2024-0042`;
 
 export default function WissenEpcStandardPageEn() {
@@ -41,7 +42,7 @@ export default function WissenEpcStandardPageEn() {
       breadcrumbCurrent="EPC Standard & SEPA-QR"
       badge="Technical · EPC Standard & SEPA-QR"
       title="EPC Standard & SEPA-QR – Technical Structure Explained"
-      lead="The EPC standard (document EPC069-12) defines the technical structure of SEPA QR codes. A valid EPC payload consists of 11 lines: Service Tag (BCD), Version (001/002), UTF-8 encoding, Identification (SCT), optional BIC, recipient name (max. 70 characters), IBAN, amount in EUR49.90 format, and payment reference (max. 140 characters). The standard is maintained by the European Payments Council and is valid in all 36 SEPA countries."
+      lead="The EPC standard (document EPC069-12) defines the technical structure of SEPA QR codes. A valid EPC payload consists of up to 12 lines: Service Tag (BCD), Version (001/002), UTF-8 encoding, Identification (SCT), BIC (optional in the EEA), recipient name (max. 70 characters), IBAN, amount in EUR49.90 format, and payment reference (max. 140 characters). The standard is maintained by the European Payments Council and is valid in all 41 SEPA countries."
       relatedArticles={[
         { href: '/en/wissen/girocode', label: 'What is a GiroCode? – Everything You Need to Know' },
         { href: '/en/wissen/iban-bic', label: 'IBAN & BIC for GiroCode – Complete Guide' },
@@ -52,7 +53,7 @@ export default function WissenEpcStandardPageEn() {
       ]}
       locale="en"
       lastUpdated="2026-06-01"
-      shortAnswer="The EPC standard (document EPC069-12) defines the technical structure of SEPA QR codes. A valid EPC payload consists of 11 lines: Service Tag (BCD), Version (001/002), UTF-8 encoding, Identification (SCT), optional BIC, recipient name (max. 70 characters), IBAN, amount in EUR49.90 format, and payment reference (max. 140 characters). The standard is maintained by the European Payments Council and is valid in all 36 SEPA countries."
+      shortAnswer="The EPC standard (document EPC069-12) defines the technical structure of SEPA QR codes. A valid EPC payload consists of up to 12 lines: Service Tag (BCD), Version (001/002), UTF-8 encoding, Identification (SCT), BIC (optional in the EEA), recipient name (max. 70 characters), IBAN, amount in EUR49.90 format, and payment reference (max. 140 characters). The standard is maintained by the European Payments Council and is valid in all 41 SEPA countries."
       statsData={[
         { value: '11', label: 'Lines in EPC payload' },
         { value: '70', label: 'Max. characters recipient name' },
@@ -67,7 +68,7 @@ export default function WissenEpcStandardPageEn() {
           The <strong>European Payments Council (EPC)</strong> is the decision-making and
           coordination body of the European banking industry for payment schemes. Established
           in 2002, it develops and maintains the rules and standards for SEPA (Single Euro
-          Payments Area) payments, which cover all 36 SEPA countries.
+          Payments Area) payments, which cover all 41 SEPA countries.
         </p>
         <p>
           Among its many standards, the EPC published the{' '}
@@ -80,7 +81,7 @@ export default function WissenEpcStandardPageEn() {
         <h3>History and development</h3>
         <ul>
           <li><strong>2012:</strong> First EPC QR Code Guideline published</li>
-          <li><strong>2016:</strong> BIC made optional for domestic SEPA transfers</li>
+          <li><strong>2016:</strong> BIC made optional for SEPA transfers in the EEA</li>
           <li><strong>2018:</strong> GiroCode launched in Germany by Deutsche Kreditwirtschaft</li>
           <li><strong>2020:</strong> Widespread adoption across European banking apps</li>
           <li><strong>2022:</strong> Updated guideline (version 3.0) with clarifications</li>
@@ -157,11 +158,11 @@ export default function WissenEpcStandardPageEn() {
           Transfers, this is always <code>SCT</code> (SEPA Credit Transfer).
         </p>
 
-        <h3>Line 5: BIC (optional since 2016)</h3>
+        <h3>Line 5: BIC (optional in the EEA since 2016)</h3>
         <p>
           The fifth line contains the BIC (Bank Identifier Code) of the recipient&apos;s
           bank. Since the completion of the SEPA migration in 2016, the BIC is no longer
-          mandatory for domestic transfers within SEPA countries. Leaving this line empty
+          mandatory for EEA IBANs (it remains required e.g. for Switzerland/UK). Leaving this line empty
           is valid and widely supported.
         </p>
 

@@ -19,7 +19,7 @@ const faqSchema = {
       name: 'Qual è il formato del file CSV?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Il file CSV deve contenere le colonne: nome, iban, bic (opzionale), importo (opzionale), causale (opzionale).',
+        text: 'Il file CSV deve contenere le colonne: nome, iban, bic (opzionale per IBAN del SEE), importo (opzionale), causale (opzionale).',
       },
     },
   ],

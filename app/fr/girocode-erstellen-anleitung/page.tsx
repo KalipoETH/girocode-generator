@@ -28,7 +28,7 @@ const howToJsonLd = {
     {
       '@type': 'HowToStep',
       name: 'Saisir l\'IBAN et le nom du bénéficiaire',
-      text: 'Saisissez l\'IBAN du bénéficiaire (avec ou sans espaces) et le nom du bénéficiaire (max. 70 caractères). Le BIC est optionnel et n\'est plus nécessaire pour les nouveaux virements SEPA.',
+      text: 'Saisissez l\'IBAN du bénéficiaire (avec ou sans espaces) et le nom du bénéficiaire (max. 70 caractères). Le BIC est optionnel pour les IBAN de l\'EEE (obligatoire p. ex. pour la Suisse/le Royaume-Uni).',
     },
     {
       '@type': 'HowToStep',
@@ -102,7 +102,7 @@ const steps = [
     bullets: [
       'Saisir l\'IBAN du bénéficiaire (avec ou sans espaces)',
       'Saisir le nom du bénéficiaire (max. 70 caractères)',
-      'Le BIC est optionnel – plus nécessaire pour les nouveaux virements SEPA',
+      'Le BIC est optionnel dans l\'EEE – obligatoire p. ex. pour la Suisse/le Royaume-Uni',
     ],
   },
   {
@@ -238,8 +238,8 @@ export default function Page() {
                 <strong>Taille minimale:</strong> 3×3 cm pour une bonne lisibilité
               </li>
               <li>
-                <strong>Correction d&apos;erreur:</strong> Niveau M pour les factures numériques, Niveau H
-                pour les factures imprimées
+                <strong>Correction d&apos;erreur:</strong> Niveau H (notre générateur, à cause du logo) ;
+                norme EPC : niveau M
               </li>
               <li>
                 <strong>IBAN en texte:</strong> Ajouter également en texte (solution de repli pour

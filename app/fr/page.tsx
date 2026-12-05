@@ -126,9 +126,9 @@ export default function HomePageFr() {
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-3 px-4 sm:grid-cols-4">
           {[
             { icon: '🔒', title: '100% Confidentialité', sub: 'Aucune donnée bancaire stockée' },
-            { icon: '✅', title: 'Conforme EPC', sub: 'Compatible avec toutes les apps bancaires' },
+            { icon: '✅', title: 'Conforme EPC', sub: 'Compatible avec les apps bancaires courantes' },
             { icon: '⚡', title: 'Gratuit', sub: 'Sans inscription' },
-            { icon: '🏦', title: 'Standard SEPA', sub: 'Reconnu par toutes les banques' },
+            { icon: '🏦', title: 'Standard SEPA', sub: 'Reconnu par les banques SEPA' },
           ].map((item) => (
             <div
               key={item.title}
@@ -213,8 +213,8 @@ export default function HomePageFr() {
             spécifié par le Conseil européen des paiements (EPC) dans le document EPC069-12. En
             Allemagne, il est largement pris en charge par les établissements financiers depuis
             2018. Le GiroCode contient toutes les informations nécessaires à un virement SEPA :
-            nom du bénéficiaire, IBAN, BIC optionnel, montant optionnel et référence de paiement
-            optionnelle. Synonymes : code QR SEPA, code QR EPC, BezahlCode (terme obsolète).
+            nom du bénéficiaire, IBAN, BIC optionnel (dans l&apos;EEE), montant optionnel et référence de paiement
+            optionnelle. Synonymes : code QR SEPA, code QR EPC ; prédécesseur : BezahlCode (ancien format).
           </p>
 
           <h3 className="mb-2 mt-4 text-sm font-bold text-slate-100">Spécification technique</h3>
@@ -224,7 +224,7 @@ export default function HomePageFr() {
               des paiements)
             </li>
             <li>
-              <strong className="text-slate-300">Correction d&apos;erreur QR :</strong> Niveau M (15&nbsp;%)
+              <strong className="text-slate-300">Correction d&apos;erreur QR :</strong> Niveau H (30&nbsp;%)
             </li>
             <li>
               <strong className="text-slate-300">Encodage des caractères :</strong> UTF-8
@@ -233,7 +233,7 @@ export default function HomePageFr() {
               <strong className="text-slate-300">Taille maximale du payload :</strong> 331&nbsp;octets
             </li>
             <li>
-              <strong className="text-slate-300">Compatible avec :</strong> Toutes les applications
+              <strong className="text-slate-300">Compatible avec :</strong> La plupart des applications
               bancaires SEPA
             </li>
           </ul>

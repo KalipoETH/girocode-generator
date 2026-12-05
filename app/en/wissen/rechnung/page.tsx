@@ -98,7 +98,7 @@ export default function WissenRechnungPageEn() {
           <li><strong>Net amount</strong> per line item and total</li>
           <li><strong>Applicable VAT rate(s)</strong> and <strong>VAT amount</strong></li>
           <li><strong>Gross amount</strong> (total including VAT)</li>
-          <li><strong>Bank details</strong> (IBAN, optionally BIC) for payment</li>
+          <li><strong>Bank details</strong> (IBAN, BIC optional in the EEA) for payment</li>
           <li><strong>Payment terms</strong> (payment deadline)</li>
         </ul>
         <p>
@@ -228,7 +228,7 @@ export default function WissenRechnungPageEn() {
             <Link href="/en" className="text-sky-400 underline hover:text-sky-300">
               GiroCode Generator
             </Link>{' '}
-            and fill in your recipient name, IBAN, optionally BIC, invoice amount and
+            and fill in your recipient name, IBAN, BIC (optional in the EEA), invoice amount and
             payment reference (e.g. &ldquo;Invoice 2024-0042&rdquo;).
           </li>
           <li>

@@ -537,7 +537,7 @@ export default function WissenScannenPage() {
             <p className="text-sm text-slate-300">
               Manche Banking-Apps unterstützen nur bestimmte Versionen des EPC-Standards oder
               haben Kompatibilitätsprobleme mit bestimmten QR-Code-Generatoren. Unser Generator
-              erzeugt EPC-konforme Codes (Version 002), die von allen gängigen Apps unterstützt
+              erzeugt EPC-konforme Codes (Version 002), die von den meisten gängigen Apps unterstützt
               werden sollten.
             </p>
           </div>

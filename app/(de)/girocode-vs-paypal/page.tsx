@@ -76,7 +76,7 @@ const faqJsonLd = {
       name: 'Kann ich GiroCode auch im Ausland verwenden?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'GiroCode funktioniert im gesamten SEPA-Raum (36 Länder). Für Zahlungen außerhalb des SEPA-Raums (z.B. USA, Asien) ist PayPal oder SWIFT die bessere Wahl.',
+        text: 'GiroCode funktioniert im gesamten SEPA-Raum (41 Länder). Für Zahlungen außerhalb des SEPA-Raums (z.B. USA, Asien) ist PayPal oder SWIFT die bessere Wahl.',
       },
     },
   ],
@@ -139,7 +139,7 @@ export default function GirocodeVsPaypalPage() {
             {[
               { value: '0 €', label: 'Kosten GiroCode für Empfänger' },
               { value: '1,2–3,4%', label: 'PayPal-Gebühren für Empfänger' },
-              { value: '36', label: 'SEPA-Länder mit GiroCode' },
+              { value: '41', label: 'SEPA-Länder mit GiroCode' },
               { value: '100%', label: 'DSGVO-Konformität GiroCode' },
             ].map((stat, i) => (
               <div key={i} className="rounded-lg border border-[#1f2431] bg-[#0f1117] p-4 text-center">
@@ -290,7 +290,7 @@ export default function GirocodeVsPaypalPage() {
                   Kann ich GiroCode auch im Ausland verwenden?
                 </h3>
                 <p className="text-sm text-slate-300">
-                  GiroCode funktioniert im gesamten SEPA-Raum (36 Länder inkl. Deutschland,
+                  GiroCode funktioniert im gesamten SEPA-Raum (41 Länder inkl. Deutschland,
                   Österreich, Schweiz, Frankreich, Spanien und allen EU-Staaten). Für
                   Zahlungen außerhalb des SEPA-Raums (z.&nbsp;B. USA, Asien) ist PayPal oder
                   SWIFT die bessere Wahl.

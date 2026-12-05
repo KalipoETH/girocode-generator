@@ -25,7 +25,7 @@ export default function WissenIbanBicPageEs() {
       breadcrumbCurrent="IBAN & BIC"
       badge="Bases · IBAN & BIC"
       title="IBAN & BIC para GiroCode – Guía completa"
-      lead="El IBAN (International Bank Account Number) es un número de cuenta internacional de hasta 34 caracteres según la norma ISO 13616. Los IBAN alemanes tienen exactamente 22 caracteres. El BIC es opcional para los GiroCodes desde la migración SEPA en 2016."
+      lead="El IBAN (International Bank Account Number) es un número de cuenta internacional de hasta 34 caracteres según la norma ISO 13616. Los IBAN alemanes tienen exactamente 22 caracteres. El BIC es opcional para los GiroCodes en el EEE desde la migración SEPA en 2016 (obligatorio p. ej. para Suiza/Reino Unido)."
       relatedArticles={[
         { href: '/es/wissen/girocode', label: '¿Qué es un GiroCode? – Todo lo que necesitas saber' },
         { href: '/es/wissen/epc-standard', label: 'Norma EPC & SEPA-QR – Estructura técnica explicada' },
@@ -35,11 +35,11 @@ export default function WissenIbanBicPageEs() {
       ]}
       locale="es"
       lastUpdated="2026-06-01"
-      shortAnswer="El IBAN (International Bank Account Number) es un número de cuenta internacional de hasta 34 caracteres según la norma ISO 13616. Los IBAN alemanes tienen exactamente 22 caracteres. El BIC es opcional para los GiroCodes desde la migración SEPA en 2016."
+      shortAnswer="El IBAN (International Bank Account Number) es un número de cuenta internacional de hasta 34 caracteres según la norma ISO 13616. Los IBAN alemanes tienen exactamente 22 caracteres. El BIC es opcional para los GiroCodes en el EEE desde la migración SEPA en 2016 (obligatorio p. ej. para Suiza/Reino Unido)."
       statsData={[
         { value: '22', label: 'Dígitos en un IBAN alemán' },
         { value: '34', label: 'Máx. dígitos en un IBAN mundial' },
-        { value: '2016', label: 'BIC se volvió opcional (migración SEPA)' },
+        { value: '2016', label: 'BIC se volvió opcional en el EEE (migración SEPA)' },
         { value: '97', label: 'Módulo verificación (algoritmo Mod-97)' },
       ]}
     >
@@ -201,7 +201,7 @@ export default function WissenIbanBicPageEs() {
       <section aria-labelledby="bic-obligatorio" className="mt-10">
         <h2 id="bic-obligatorio">¿Es obligatorio el BIC para GiroCode?</h2>
         <p>
-          La respuesta corta es: <strong>no, el BIC es opcional en la versión 002 del
+          La respuesta corta es: <strong>no, el BIC es opcional para IBAN del EEE en la versión 002 del
           estándar EPC</strong>, que es la versión recomendada actualmente para todos los
           GiroCodes nuevos.
         </p>
@@ -224,9 +224,8 @@ export default function WissenIbanBicPageEs() {
         </p>
         <ul>
           <li>
-            <strong>Transferencias a países fuera de la zona SEPA:</strong> Para pagos
-            internacionales fuera del área SEPA (por ejemplo a Suiza, para cuentas no
-            SEPA), el BIC puede seguir siendo necesario.
+            <strong>IBAN de países SEPA fuera del EEE:</strong> Para IBAN de, por ejemplo,
+            Suiza o Reino Unido, el BIC es obligatorio.
           </li>
           <li>
             <strong>Bancos con sistemas heredados:</strong> Algunos bancos más pequeños o
@@ -245,9 +244,9 @@ export default function WissenIbanBicPageEs() {
           Para transferencias dentro del mismo país SEPA (por ejemplo, de un banco alemán
           a otro banco alemán, o de un banco español a otro banco español), el BIC nunca
           es necesario hoy en día. Para transferencias entre países SEPA (por ejemplo, de
-          Alemania a España), el BIC tampoco es necesario desde 2016. La única excepción
-          son los pagos a instituciones bancarias que operan exclusivamente fuera del área
-          SEPA.
+          Alemania a España), el BIC tampoco es necesario desde 2016. La excepción
+          son las IBAN de países SEPA fuera del EEE (p. ej. Suiza o Reino Unido), para las que el
+          BIC es obligatorio.
         </p>
       </section>
 

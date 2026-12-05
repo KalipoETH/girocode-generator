@@ -24,7 +24,7 @@ export function EpcVersionsSection() {
             <tr>
               <td className="py-2 pr-4 font-medium text-slate-300">BIC required</td>
               <td className="py-2 pr-4">Yes (mandatory)</td>
-              <td className="py-2">No (optional)</td>
+              <td className="py-2">No (optional in the EEA)</td>
             </tr>
             <tr>
               <td className="py-2 pr-4 font-medium text-slate-300">Max payload size</td>
@@ -46,7 +46,7 @@ export function EpcVersionsSection() {
       </div>
       <p>
         For new implementations, version 002 with UTF-8 encoding is the recommended choice.
-        It is forward-compatible with version 001 readers and does not require a BIC.
+        It is forward-compatible with version 001 readers and does not require a BIC for EEA IBANs.
       </p>
     </section>
   );

@@ -65,7 +65,7 @@ const faqJsonLd = {
       name: 'Posso usare GiroCode per pagamenti internazionali?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'GiroCode funziona nella zona SEPA (36 paesi). Per pagamenti fuori SEPA servono PayPal, SWIFT o altri metodi internazionali.',
+        text: 'GiroCode funziona nella zona SEPA (41 paesi). Per pagamenti fuori SEPA servono PayPal, SWIFT o altri metodi internazionali.',
       },
     },
     {

@@ -89,7 +89,7 @@ export default function IbanSeguridadEsPage() {
                 { title: 'Ningún cargo posible', text: 'Un GiroCode es una solicitud de pago, no una autorización de adeudo. No contiene información que permita realizar un cargo.' },
                 { title: 'Confirmación requerida por el pagador', text: 'Aunque alguien escanee un GiroCode, debe confirmar activamente la transferencia con un TAN, Face ID o huella dactilar. No es posible ningún cargo automático.' },
                 { title: 'No hay datos secretos en el código', text: 'Un GiroCode solo contiene datos que ya publicas en una factura: nombre, IBAN, importe, concepto. Sin PIN, sin contraseñas.' },
-                { title: 'Norma EPC con corrección de errores', text: 'El código QR utiliza el nivel de corrección de errores M, lo que significa que sigue siendo legible de forma fiable incluso con pequeños daños.' },
+                { title: 'Norma EPC con corrección de errores', text: 'El código QR utiliza el nivel de corrección de errores H, lo que significa que sigue siendo legible de forma fiable incluso con pequeños daños.' },
               ].map((item) => (
                 <div key={item.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
                   <h3 className="font-semibold text-slate-100">{item.title}</h3>

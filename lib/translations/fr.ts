@@ -17,7 +17,6 @@ export const fr = {
     paymentData: 'Données de paiement',
     recipient: 'Bénéficiaire (Nom)',
     iban: 'IBAN',
-    bic: 'BIC (optionnel)',
     amount: 'Montant (EUR)',
     purpose: 'Référence de paiement',
     generate: 'Générer GiroCode',
@@ -99,7 +98,7 @@ export const fr = {
       },
       {
         q: 'Quelles données sont stockées dans un GiroCode ?',
-        a: 'Un GiroCode contient : le nom du bénéficiaire, l\'IBAN, le BIC (optionnel), le montant (optionnel, ex. EUR49.90) et une référence de paiement (optionnelle, max. 140 caractères). Aucune donnée personnelle du payeur n\'est stockée.',
+        a: 'Un GiroCode contient : le nom du bénéficiaire, l\'IBAN, le BIC (optionnel dans l\'EEE), le montant (optionnel, ex. EUR49.90) et une référence de paiement (optionnelle, max. 140 caractères). Aucune donnée personnelle du payeur n\'est stockée.',
       },
       {
         q: 'Pourquoi mon application bancaire ne reconnaît-elle pas le GiroCode ?',

@@ -42,7 +42,7 @@ const faqJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'Pays SEPA' },
+  { value: '41', label: 'Pays SEPA' },
   { value: 'EPC069-12', label: 'Norme EPC' },
   { value: '10 sec.', label: 'Création' },
   { value: '100%', label: 'Gratuit' },
@@ -96,7 +96,7 @@ export default function QrCodeVirementBancaireFrPage() {
             <p className="text-sm leading-relaxed text-slate-300">
               Un QR code virement bancaire permet de pré-remplir un virement SEPA par simple scan
               avec votre app bancaire. Compatible avec BNP Paribas, Crédit Agricole, Société
-              Générale et toutes les banques SEPA.
+              Générale et la plupart des banques SEPA.
             </p>
           </div>
 
@@ -120,7 +120,7 @@ export default function QrCodeVirementBancaireFrPage() {
               ouvre un formulaire de virement pré-rempli – il ne reste qu&apos;à confirmer.
             </p>
             <p>
-              Ce QR code suit la norme <strong>EPC069-12</strong> et fonctionne dans les 36 pays
+              Ce QR code suit la norme <strong>EPC069-12</strong> et fonctionne dans les 41 pays
               SEPA. Idéal pour les factures, les dons, les ventes entre particuliers et les
               associations.
             </p>
@@ -129,7 +129,7 @@ export default function QrCodeVirementBancaireFrPage() {
             <ul>
               <li>Paiements plus rapides – fini les erreurs de saisie d&apos;IBAN</li>
               <li>Factures professionnelles avec QR code intégré</li>
-              <li>Compatible avec toutes les apps bancaires européennes</li>
+              <li>Compatible avec la plupart des apps bancaires européennes</li>
               <li>Gratuit, sans inscription, 100% local</li>
             </ul>
 

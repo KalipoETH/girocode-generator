@@ -25,7 +25,7 @@ export default function WissenIbanBicPageEn() {
       breadcrumbCurrent="IBAN & BIC for GiroCode"
       badge="Basics · IBAN & BIC"
       title="IBAN & BIC for GiroCode – Complete Guide"
-      lead="The IBAN (International Bank Account Number) is an international account number of up to 34 characters following ISO 13616 standard. German IBANs have exactly 22 characters: 2-letter country code (DE), 2 check digits, and 18 digits for bank code and account number. The BIC (Bank Identifier Code) has been optional for GiroCodes since the SEPA migration in 2016."
+      lead="The IBAN (International Bank Account Number) is an international account number of up to 34 characters following ISO 13616 standard. German IBANs have exactly 22 characters: 2-letter country code (DE), 2 check digits, and 18 digits for bank code and account number. The BIC (Bank Identifier Code) has been optional for GiroCodes in the EEA since the SEPA migration in 2016 (required e.g. for Switzerland/UK)."
       relatedArticles={[
         { href: '/en/wissen/girocode', label: 'What is a GiroCode? – Everything You Need to Know' },
         { href: '/en/wissen/epc-standard', label: 'EPC Standard & SEPA-QR – Technical Structure' },
@@ -36,11 +36,11 @@ export default function WissenIbanBicPageEn() {
       ]}
       locale="en"
       lastUpdated="2026-06-01"
-      shortAnswer="The IBAN (International Bank Account Number) is an international account number of up to 34 characters following ISO 13616 standard. German IBANs have exactly 22 characters: 2-letter country code (DE), 2 check digits, and 18 digits for bank code and account number. The BIC (Bank Identifier Code) has been optional for GiroCodes since the SEPA migration in 2016."
+      shortAnswer="The IBAN (International Bank Account Number) is an international account number of up to 34 characters following ISO 13616 standard. German IBANs have exactly 22 characters: 2-letter country code (DE), 2 check digits, and 18 digits for bank code and account number. The BIC (Bank Identifier Code) has been optional for GiroCodes in the EEA since the SEPA migration in 2016 (required e.g. for Switzerland/UK)."
       statsData={[
         { value: '22', label: 'Digits in a German IBAN' },
         { value: '34', label: 'Max. digits in an IBAN worldwide' },
-        { value: '2016', label: 'BIC became optional (SEPA migration)' },
+        { value: '2016', label: 'BIC became optional in the EEA (SEPA migration)' },
         { value: '97', label: 'Modulo check digit (Mod-97 algorithm)' },
       ]}
     >
@@ -155,15 +155,15 @@ Bank  CC  Loc  Branch
       <section aria-labelledby="bic-required" className="mt-10">
         <h2 id="bic-required">Is BIC Required for GiroCode?</h2>
 
-        <h3>Optional since SEPA migration 2016</h3>
+        <h3>Optional in the EEA since SEPA migration 2016</h3>
         <p>
           Since the completion of the SEPA migration in 2016, the BIC is <strong>no longer
-          required</strong> for domestic and cross-border SEPA transfers within the SEPA zone.
+          required</strong> for domestic and cross-border SEPA transfers within the EEA.
           The IBAN alone is sufficient to route the payment to the correct bank and account.
         </p>
         <p>
           In the EPC QR standard (version 002), the BIC field (line 5 of the payload) is
-          therefore optional. We recommend leaving the BIC empty for simplicity – it keeps
+          therefore optional for EEA IBANs. We recommend leaving the BIC empty for simplicity – it keeps
           the payload shorter and the QR code less dense.
         </p>
 
@@ -178,8 +178,8 @@ Bank  CC  Loc  Branch
             that only support EPC version 001 expect a BIC in the payload.
           </li>
           <li>
-            <strong>Bank-specific requirements:</strong> A small number of banks in certain
-            SEPA countries still require a BIC for incoming transfers.
+            <strong>Non-EEA SEPA countries:</strong> For IBANs from e.g. Switzerland, the UK or
+            Monaco the BIC is required in the GiroCode.
           </li>
         </ul>
       </section>

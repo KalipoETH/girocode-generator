@@ -158,7 +158,7 @@ export default function IbanSicherheitPage() {
                 },
                 {
                   title: 'EPC-Standard mit Fehlerkorrektur',
-                  text: 'Der QR-Code verwendet Fehlerkorrekturlevel M, was bedeutet, dass er auch bei leichten Beschädigungen noch zuverlässig lesbar ist.',
+                  text: 'Der QR-Code verwendet Fehlerkorrekturlevel H, was bedeutet, dass er auch bei leichten Beschädigungen noch zuverlässig lesbar ist.',
                 },
               ].map((item) => (
                 <div key={item.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">

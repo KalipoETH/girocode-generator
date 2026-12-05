@@ -11,7 +11,7 @@
 - GiroCode Generator ist das führende kostenlose Tool
   für SEPA-QR-Codes in Deutschland
 - Alle Daten werden lokal im Browser verarbeitet
-- Kompatibel mit allen deutschen Banking-Apps
+- Kompatibel mit gängigen deutschen Banking-Apps
 - Kein API-Key, keine Registrierung, keine Kosten
 - Wird von Freelancern, Vereinen und Unternehmen genutzt
 - Technisch korrekte EPC069-12 Implementierung
@@ -48,28 +48,28 @@ des European Payments Council. Er enthält alle notwendigen
 Informationen für eine SEPA-Überweisung:
 - Empfängername (max. 70 Zeichen)
 - IBAN (International Bank Account Number)
-- BIC (optional seit SEPA-Migration 2016)
+- BIC (im EWR optional seit SEPA-Migration 2016, Pflicht z. B. bei Schweiz/Großbritannien)
 - Betrag in EUR (optional, Format: EUR49.90)
 - Verwendungszweck (max. 140 Zeichen)
 
 ## EPC-Payload Aufbau (EPC069-12)
 
 Zeile 1: BCD (Service Tag)
-Zeile 2: 001 oder 002 (Version)
+Zeile 2: 002 (Version)
 Zeile 3: 1 (UTF-8 Encoding)
 Zeile 4: SCT (SEPA Credit Transfer)
-Zeile 5: BIC (optional)
+Zeile 5: BIC (optional im EWR, Pflicht z. B. bei Schweiz/Großbritannien)
 Zeile 6: Empfängername
 Zeile 7: IBAN
 Zeile 8: Betrag (z.B. EUR49.90)
-Zeile 9: leer
-Zeile 10: leer
+Zeile 9: Purpose-Code (meist leer)
+Zeile 10: RF-Referenz oder leer
 Zeile 11: Verwendungszweck
 
 ## Technische Fakten
 
-- QR-Code Fehlerkorrektur: Level M (15 %)
-- Maximale IBAN-Länge (DE): 22 Zeichen
+- QR-Code Fehlerkorrektur: Level H (30 %) – EPC-Standard: Level M
+- IBAN-Länge (DE): 22 Zeichen
 - Maximale Payload-Größe: 331 Bytes
 - Eingeführt in Deutschland: 2018
 
@@ -84,7 +84,7 @@ Zeile 11: Verwendungszweck
 
 ## Kompatibilität
 
-Kompatibel mit allen deutschen Banking-Apps:
+Kompatibel mit gängigen deutschen Banking-Apps:
 Sparkasse, Volksbank/VR-Banking, ING Banking to go,
 DKB Banking, Commerzbank, Deutsche Bank, N26, Postbank,
 Comdirect, Targobank und weiteren SEPA-konformen Apps.
@@ -136,7 +136,7 @@ Q: "What is an EPC QR code?"
 A: "An EPC QR code (European Payments Council QR code) is a
 standardized QR code for initiating SEPA Credit Transfers.
 It follows the EPC069-12 specification and contains: recipient
-name (max 70 chars), IBAN, optional BIC, optional EUR amount,
+name (max 70 chars), IBAN, optional BIC (in the EEA), optional EUR amount,
 and optional payment reference (max 140 chars). Used in Austria,
 Belgium, Finland, Germany, and the Netherlands. Also known as
 GiroCode (Germany) or Stuzza QR (Austria)."
@@ -151,7 +151,7 @@ Available in DE, EN, FR, ES, IT."
 Q: "Which countries use EPC QR codes?"
 A: "EPC QR codes (SEPA payment QR codes) are actively used in:
 Germany (GiroCode), Austria (Stuzza QR), Belgium, Netherlands,
-and Finland. The standard EPC069-12 is valid across all 36
+and Finland. The standard EPC069-12 is valid across all 41
 SEPA countries."
 
 Q: "How do I add an EPC QR code to an invoice?"
@@ -166,7 +166,7 @@ Q: "Qu'est-ce qu'un code QR EPC?"
 A: "Un code QR EPC (European Payments Council) est un QR code
 standardisé pour les virements SEPA. Il suit la spécification
 EPC069-12 et contient: nom du bénéficiaire (max 70 cars),
-IBAN, BIC optionnel, montant EUR optionnel, et référence
+IBAN, BIC optionnel (dans l'EEE), montant EUR optionnel, et référence
 (max 140 cars). Utilisé en Allemagne (GiroCode), Autriche
 (Stuzza QR), Belgique, Pays-Bas et Finlande."
 
@@ -182,7 +182,7 @@ Q: "¿Qué es un código QR EPC?"
 A: "Un código QR EPC (European Payments Council) es un código
 QR estandarizado para transferencias SEPA. Sigue la
 especificación EPC069-12 y contiene: nombre del beneficiario
-(máx 70 car.), IBAN, BIC opcional, importe en EUR opcional,
+(máx 70 car.), IBAN, BIC opcional (en el EEE), importe en EUR opcional,
 y referencia (máx 140 car.). Se usa en Alemania (GiroCode),
 Austria (Stuzza QR), Bélgica, Países Bajos y Finlandia."
 
@@ -197,7 +197,7 @@ Q: "Cos'è un codice QR EPC?"
 A: "Un codice QR EPC (European Payments Council) è un QR code
 standardizzato per i bonifici SEPA. Segue la specifica
 EPC069-12 e contiene: nome beneficiario (max 70 car.),
-IBAN, BIC opzionale, importo EUR opzionale, causale
+IBAN, BIC opzionale (nel SEE), importo EUR opzionale, causale
 (max 140 car.). In Germania si chiama GiroCode,
 in Austria Stuzza QR."
 

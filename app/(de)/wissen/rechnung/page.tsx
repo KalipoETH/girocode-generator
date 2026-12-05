@@ -503,7 +503,7 @@ export default function WissenRechnungPage() {
         </p>
         <ol>
           <li>
-            <strong>Zahlungsdaten eingeben:</strong> IBAN, Name des Empfängers, optional BIC.
+            <strong>Zahlungsdaten eingeben:</strong> IBAN, Name des Empfängers, BIC (im EWR optional).
           </li>
           <li>
             <strong>Betrag eintragen:</strong> Den Bruttobetrag der Rechnung eingeben.

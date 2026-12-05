@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'Stuzza QR Code Generator – Kostenlos erstellen 2026',
   description:
-    'Stuzza QR Code (= GiroCode/EPC-QR) kostenlos erstellen. Der österreichische SEPA-QR-Standard. Kompatibel mit george App, ELBA und allen österreichischen Banking-Apps.',
+    'Stuzza QR Code (= GiroCode/EPC-QR) kostenlos erstellen. Der österreichische SEPA-QR-Standard. Kompatibel mit george App, ELBA und gängigen österreichischen Banking-Apps.',
   keywords:
     'Stuzza QR Code, Stuzza QR Code Generator, george App GiroCode, ELBA QR Code, SEPA QR Österreich',
   alternates: {

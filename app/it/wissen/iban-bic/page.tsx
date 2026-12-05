@@ -19,7 +19,7 @@ const faqJsonLd = {
       name: 'Il BIC è obbligatorio nel GiroCode?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "No. Nella versione 002 dello standard EPC il BIC è opzionale. Dal 2016 i bonifici SEPA non richiedono più il BIC: le banche possono derivarlo dall'IBAN. Per massima compatibilità con app meno aggiornate, puoi comunque includerlo.",
+        text: "No. Nella versione 002 dello standard EPC il BIC è opzionale per gli IBAN del SEE (obbligatorio p. es. per Svizzera e Regno Unito). Dal 2016 i bonifici SEPA non richiedono più il BIC: le banche possono derivarlo dall'IBAN. Per massima compatibilità con app meno aggiornate, puoi comunque includerlo.",
       },
     },
     {
@@ -61,7 +61,7 @@ export default function WissenIbanBicPageIt() {
         breadcrumbCurrent="IBAN & BIC"
         badge="Basi · IBAN & BIC"
         title="IBAN & BIC per GiroCode – Guida completa"
-        lead="L'IBAN (International Bank Account Number) è un numero di conto internazionale fino a 34 caratteri (ISO 13616). Gli IBAN italiani hanno esattamente 27 caratteri. Il BIC è opzionale nei GiroCode dalla migrazione SEPA del 2016."
+        lead="L'IBAN (International Bank Account Number) è un numero di conto internazionale fino a 34 caratteri (ISO 13616). Gli IBAN italiani hanno esattamente 27 caratteri. Il BIC è opzionale nei GiroCode per gli IBAN del SEE dalla migrazione SEPA del 2016 (obbligatorio p. es. per Svizzera e Regno Unito)."
         relatedArticles={[
           { href: '/it/wissen/girocode', label: "Cos'è un GiroCode? – Tutto quello che devi sapere" },
           { href: '/it/wissen/epc-standard', label: 'Standard EPC & SEPA-QR – Struttura tecnica' },
@@ -71,11 +71,11 @@ export default function WissenIbanBicPageIt() {
         ]}
         locale="it"
         lastUpdated="2026-06-01"
-        shortAnswer="L'IBAN (International Bank Account Number) è un numero di conto internazionale fino a 34 caratteri (ISO 13616). Gli IBAN italiani hanno esattamente 27 caratteri. Il BIC è opzionale nei GiroCode dalla migrazione SEPA del 2016."
+        shortAnswer="L'IBAN (International Bank Account Number) è un numero di conto internazionale fino a 34 caratteri (ISO 13616). Gli IBAN italiani hanno esattamente 27 caratteri. Il BIC è opzionale nei GiroCode per gli IBAN del SEE dalla migrazione SEPA del 2016 (obbligatorio p. es. per Svizzera e Regno Unito)."
         statsData={[
           { value: '27', label: 'Caratteri IBAN italiano (IT)' },
           { value: '34', label: 'Max. caratteri IBAN mondiale' },
-          { value: '2016', label: 'BIC diventato opzionale (SEPA)' },
+          { value: '2016', label: 'BIC diventato opzionale nel SEE (SEPA)' },
           { value: '97', label: 'Modulo verifica (algoritmo Mod-97)' },
         ]}
       >
@@ -128,7 +128,8 @@ export default function WissenIbanBicPageIt() {
         <section aria-labelledby="bic-obbligatorio" className="mt-10">
           <h2 id="bic-obbligatorio">Il BIC è obbligatorio per il GiroCode?</h2>
           <p>
-            <strong>No</strong> – nella versione 002 dello standard EPC il BIC è opzionale. Dal 1°
+            <strong>No</strong> – nella versione 002 dello standard EPC il BIC è opzionale per gli IBAN del SEE
+            (obbligatorio p. es. per Svizzera e Regno Unito). Dal 1°
             febbraio 2016 il regolamento UE 260/2012 ha eliminato l&apos;obbligo del BIC per i
             bonifici SEPA. Le banche derivano il BIC dall&apos;IBAN tramite tabelle di routing
             interne.

@@ -6,7 +6,7 @@ const SLUG = 'create-epc-qr-code';
 export const metadata: Metadata = {
   title: 'Create EPC QR Code Free – Online Generator 2026',
   description:
-    'Create an EPC QR code for SEPA payments free online. No registration, 100% local, instant download. Compatible with all European banking apps.',
+    'Create an EPC QR code for SEPA payments free online. No registration, 100% local, instant download. Compatible with most European banking apps.',
   alternates: seoAlternates(SLUG),
 };
 
@@ -24,7 +24,7 @@ export default function CreateEpcQrCodePage() {
           { value: '10 sec.', label: 'Time to create' },
           { value: 'Free', label: 'No subscription' },
           { value: 'EPC069-12', label: 'Official standard' },
-          { value: '36 countries', label: 'SEPA coverage' },
+          { value: '41 countries', label: 'SEPA coverage' },
         ],
         body: (
           <>

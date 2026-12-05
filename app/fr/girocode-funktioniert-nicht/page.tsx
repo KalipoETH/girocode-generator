@@ -81,7 +81,7 @@ const problems = [
   },
   {
     title: 'Le QR Code est endommagé ou flou',
-    solution: 'Recréer le code. Utiliser le niveau de correction d\'erreur H pour les codes imprimés.',
+    solution: 'Recréer le code (notre générateur utilise déjà le niveau H).',
   },
   {
     title: 'Mauvais réglage de l\'application',

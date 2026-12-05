@@ -38,7 +38,7 @@ const faqJsonLd = {
     { '@type': 'Question', name: 'How much does GiroCode cost compared to PayPal?', acceptedAnswer: { '@type': 'Answer', text: 'GiroCode is completely free for both sender and recipient. PayPal charges the recipient 1.2–3.4% plus a fixed fee per transaction.' } },
     { '@type': 'Question', name: 'Is GiroCode GDPR compliant?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. GiroCode processes no personal data through third parties. The transfer goes directly through your own bank without US servers or third-party registration.' } },
     { '@type': 'Question', name: 'When should I use PayPal instead of GiroCode?', acceptedAnswer: { '@type': 'Answer', text: 'PayPal is better for international payments outside the SEPA zone, online shops with buyer protection, and spontaneous payments to people without a known IBAN.' } },
-    { '@type': 'Question', name: 'Can I use GiroCode abroad?', acceptedAnswer: { '@type': 'Answer', text: 'GiroCode works across the entire SEPA zone (36 countries). For payments outside SEPA (e.g. USA, Asia), PayPal or SWIFT is the better choice.' } },
+    { '@type': 'Question', name: 'Can I use GiroCode abroad?', acceptedAnswer: { '@type': 'Answer', text: 'GiroCode works across the entire SEPA zone (41 countries). For payments outside SEPA (e.g. USA, Asia), PayPal or SWIFT is the better choice.' } },
   ],
 };
 
@@ -71,7 +71,7 @@ export default function GirocodeVsPaypalPageEn() {
             {[
               { value: '€0', label: 'GiroCode cost for recipient' },
               { value: '1.2–3.4%', label: 'PayPal fees for recipient' },
-              { value: '36', label: 'SEPA countries with GiroCode' },
+              { value: '41', label: 'SEPA countries with GiroCode' },
               { value: '100%', label: 'GDPR compliance GiroCode' },
             ].map((stat, i) => (
               <div key={i} className="rounded-lg border border-[#1f2431] bg-[#0f1117] p-4 text-center">
@@ -97,7 +97,7 @@ export default function GirocodeVsPaypalPageEn() {
                     ['Cost for payer', 'Free', 'Free (standard payment)'],
                     ['Data privacy', 'GDPR-compliant, local', 'US company, data sharing'],
                     ['Registration required', 'None', 'PayPal account required'],
-                    ['Reach in Germany', 'All SEPA banks', 'Very widespread'],
+                    ['Reach in Germany', 'Most SEPA banks', 'Very widespread'],
                     ['Payment type', 'SEPA bank transfer', 'PayPal balance / card'],
                     ['Buyer protection', 'No', 'Available'],
                     ['Best for', 'Invoices, B2B', 'Online shops, international'],
@@ -140,7 +140,7 @@ export default function GirocodeVsPaypalPageEn() {
                 { q: 'How much does GiroCode cost compared to PayPal?', a: 'GiroCode is completely free. PayPal charges the recipient 1.2–3.4% plus a fixed fee. On a €1,000 invoice, PayPal costs €12–34; GiroCode costs €0.' },
                 { q: 'Is GiroCode GDPR compliant?', a: 'Yes. GiroCode processes no personal data through third parties. The transfer goes directly through your own bank.' },
                 { q: 'When should I use PayPal instead of GiroCode?', a: 'PayPal is better for international payments outside SEPA, online shops with buyer protection, and payments to people without a known IBAN.' },
-                { q: 'Can I use GiroCode abroad?', a: 'GiroCode works across the entire SEPA zone (36 countries including all EU states). For payments outside SEPA, PayPal or SWIFT is the better choice.' },
+                { q: 'Can I use GiroCode abroad?', a: 'GiroCode works across the entire SEPA zone (41 countries including all EU states). For payments outside SEPA, PayPal or SWIFT is the better choice.' },
               ].map((item, i) => (
                 <div key={i}>
                   <h3 className="text-sm font-semibold text-slate-50">{item.q}</h3>

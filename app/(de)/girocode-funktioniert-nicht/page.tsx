@@ -82,7 +82,7 @@ const problems = [
   },
   {
     title: 'QR Code ist beschädigt oder unscharf',
-    solution: 'Code neu erstellen. Fehlerkorrektur Level H für gedruckte Codes verwenden.',
+    solution: 'Code neu erstellen (unser Generator nutzt bereits Level H).',
   },
   {
     title: 'Falsche App-Einstellung',

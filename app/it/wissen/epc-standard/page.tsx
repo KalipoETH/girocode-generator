@@ -11,7 +11,7 @@ const faqJsonLd = {
       name: "Cos'è lo standard EPC069-12?",
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "EPC069-12 è il documento ufficiale del European Payments Council che definisce la struttura tecnica dei codici QR SEPA per l'iniziazione di bonifici SCT. Un payload EPC valido consta di 11 righe: Service Tag (BCD), versione, codifica UTF-8, identificazione (SCT), BIC opzionale, nome beneficiario (max. 70 caratteri), IBAN, importo in formato EUR49.90 e causale (max. 140 caratteri).",
+        text: "EPC069-12 è il documento ufficiale del European Payments Council che definisce la struttura tecnica dei codici QR SEPA per l'iniziazione di bonifici SCT. Un payload EPC valido consta di un massimo di 12 righe: Service Tag (BCD), versione, codifica UTF-8, identificazione (SCT), BIC (opzionale nel SEE), nome beneficiario (max. 70 caratteri), IBAN, importo in formato EUR49.90 e causale (max. 140 caratteri).",
       },
     },
     {
@@ -19,7 +19,7 @@ const faqJsonLd = {
       name: 'Qual è la differenza tra versione 001 e 002?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'La versione 001 dello standard EPC richiedeva il BIC obbligatoriamente. La versione 002, introdotta dopo la migrazione SEPA del 2016, rende il BIC opzionale: la riga può restare vuota. Oggi si raccomanda sempre la versione 002 per massima compatibilità.',
+        text: 'La versione 001 dello standard EPC richiedeva il BIC obbligatoriamente. La versione 002, introdotta dopo la migrazione SEPA del 2016, rende il BIC opzionale per gli IBAN del SEE: la riga può restare vuota. Oggi si raccomanda sempre la versione 002 per massima compatibilità.',
       },
     },
     {
@@ -61,7 +61,7 @@ export default function WissenEpcStandardPageIt() {
         breadcrumbCurrent="Standard EPC & SEPA-QR"
         badge="Tecnica · Standard EPC"
         title="Standard EPC & SEPA-QR – Struttura tecnica spiegata"
-        lead="Lo standard EPC (documento EPC069-12) definisce la struttura tecnica dei codici QR SEPA. Un payload EPC valido consta di 11 righe: Service Tag (BCD), versione, codifica UTF-8, identificazione (SCT), BIC opzionale, nome beneficiario (max. 70 caratteri), IBAN, importo in formato EUR49.90 e causale (max. 140 caratteri)."
+        lead="Lo standard EPC (documento EPC069-12) definisce la struttura tecnica dei codici QR SEPA. Un payload EPC valido consta di un massimo di 12 righe: Service Tag (BCD), versione, codifica UTF-8, identificazione (SCT), BIC (opzionale nel SEE), nome beneficiario (max. 70 caratteri), IBAN, importo in formato EUR49.90 e causale (max. 140 caratteri)."
         relatedArticles={[
           { href: '/it/wissen/girocode', label: "Cos'è un GiroCode? – Tutto quello che devi sapere" },
           { href: '/it/wissen/iban-bic', label: 'IBAN & BIC per GiroCode – Guida completa' },
@@ -71,7 +71,7 @@ export default function WissenEpcStandardPageIt() {
         ]}
         locale="it"
         lastUpdated="2026-06-01"
-        shortAnswer="Lo standard EPC (documento EPC069-12) definisce la struttura tecnica dei codici QR SEPA. Un payload EPC valido consta di 11 righe: Service Tag (BCD), versione, codifica UTF-8, identificazione (SCT), BIC opzionale, nome beneficiario (max. 70 caratteri), IBAN, importo in formato EUR49.90 e causale (max. 140 caratteri)."
+        shortAnswer="Lo standard EPC (documento EPC069-12) definisce la struttura tecnica dei codici QR SEPA. Un payload EPC valido consta di un massimo di 12 righe: Service Tag (BCD), versione, codifica UTF-8, identificazione (SCT), BIC (opzionale nel SEE), nome beneficiario (max. 70 caratteri), IBAN, importo in formato EUR49.90 e causale (max. 140 caratteri)."
         statsData={[
           { value: '11', label: 'Righe nel payload EPC' },
           { value: '70', label: 'Max. caratteri nome beneficiario' },
@@ -117,6 +117,7 @@ Rossi S.r.l.
 IT60X0542811101000000123456
 EUR199.99
 
+
 Fattura FA-2024-015`}
             </pre>
           </div>
@@ -153,10 +154,10 @@ Fattura FA-2024-015`}
             SCT significa «SEPA Credit Transfer». È l&apos;unico valore definito per i GiroCode.
           </p>
 
-          <h3>Riga 5: BIC (opzionale in versione 002)</h3>
+          <h3>Riga 5: BIC (opzionale nel SEE in versione 002)</h3>
           <p>
             8 o 11 caratteri alfanumerici, oppure vuoto. Dal 2016 i banche SEPA possono derivare
-            il BIC dall&apos;IBAN.
+            il BIC dall&apos;IBAN. Obbligatorio p. es. per Svizzera e Regno Unito.
           </p>
 
           <h3>Riga 6: Nome beneficiario (max. 70 caratteri)</h3>

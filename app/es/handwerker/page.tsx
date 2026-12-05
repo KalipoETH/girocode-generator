@@ -105,7 +105,7 @@ export default function HandwerkerEsPage() {
           {
             question: '¿Funciona también para clientes B2B / empresariales?',
             answer:
-              'Sí. El GiroCode es conforme EPC y reconocido por todos los bancos SEPA – tanto particulares como empresas. Los departamentos de contabilidad agradecen los datos sin errores.',
+              'Sí. El GiroCode es conforme EPC y reconocido por los bancos SEPA – tanto particulares como empresas. Los departamentos de contabilidad agradecen los datos sin errores.',
           },
           {
             question: '¿Son seguros los datos de cliente y trabajo?',

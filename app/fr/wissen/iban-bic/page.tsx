@@ -26,7 +26,7 @@ export default function WissenIbanBicPageFr() {
       breadcrumbCurrent="IBAN & BIC"
       badge="Bases · IBAN & BIC"
       title="IBAN & BIC pour GiroCode – Guide complet"
-      lead="L'IBAN (International Bank Account Number) est un numéro de compte international de 34 caractères maximum selon la norme ISO 13616. Les IBAN allemands ont exactement 22 caractères. Le BIC est optionnel pour les GiroCodes depuis la migration SEPA en 2016."
+      lead="L'IBAN (International Bank Account Number) est un numéro de compte international de 34 caractères maximum selon la norme ISO 13616. Les IBAN allemands ont exactement 22 caractères. Le BIC est optionnel pour les GiroCodes dans l'EEE depuis la migration SEPA en 2016 (obligatoire p. ex. pour la Suisse/le Royaume-Uni)."
       relatedArticles={[
         { href: '/fr/wissen/girocode', label: "Qu'est-ce qu'un GiroCode ?" },
         { href: '/fr/wissen/epc-standard', label: 'Norme EPC & SEPA-QR – Structure technique' },
@@ -35,11 +35,11 @@ export default function WissenIbanBicPageFr() {
       ]}
       locale="fr"
       lastUpdated="2026-06-01"
-      shortAnswer="L'IBAN (International Bank Account Number) est un numéro de compte international de 34 caractères maximum selon la norme ISO 13616. Les IBAN allemands ont exactement 22 caractères. Le BIC est optionnel pour les GiroCodes depuis la migration SEPA en 2016."
+      shortAnswer="L'IBAN (International Bank Account Number) est un numéro de compte international de 34 caractères maximum selon la norme ISO 13616. Les IBAN allemands ont exactement 22 caractères. Le BIC est optionnel pour les GiroCodes dans l'EEE depuis la migration SEPA en 2016 (obligatoire p. ex. pour la Suisse/le Royaume-Uni)."
       statsData={[
         { value: '22', label: "Chiffres d'un IBAN allemand" },
         { value: '34', label: "Nb max. de chiffres d'un IBAN mondial" },
-        { value: '2016', label: 'BIC est devenu facultatif (migration SEPA)' },
+        { value: '2016', label: 'BIC est devenu facultatif dans l\'EEE (migration SEPA)' },
         { value: '97', label: 'Modulo clé de contrôle (algorithme Mod-97)' },
       ]}
     >
@@ -197,20 +197,20 @@ export default function WissenIbanBicPageFr() {
       <section aria-labelledby="bic-girocode-fr" className="mt-10">
         <h2 id="bic-girocode-fr">Le BIC est-il obligatoire pour un GiroCode ?</h2>
 
-        <h3>Optionnel depuis la migration SEPA 2016</h3>
+        <h3>Optionnel dans l&apos;EEE depuis la migration SEPA 2016</h3>
         <p>
           La réponse courte est : <strong>non, pas pour la plupart des cas d&apos;usage.</strong>
         </p>
         <p>
           Depuis le 1er février 2016, date de la migration SEPA complète en Europe, le BIC
-          n&apos;est plus obligatoire pour les virements SEPA intra-européens. Les banques sont
+          n&apos;est plus obligatoire pour les virements SEPA au sein de l&apos;EEE. Les banques sont
           désormais capables d&apos;identifier l&apos;établissement financier du bénéficiaire
           uniquement à partir de l&apos;IBAN, en utilisant des bases de données centralisées
           de correspondance IBAN-BIC.
         </p>
         <p>
           Dans la norme EPC v002 (la version actuelle), le champ BIC (ligne 5 du payload) est
-          donc optionnel. Notre{' '}
+          donc optionnel pour les IBAN de l&apos;EEE. Notre{' '}
           <Link href="/fr" className="text-sky-400 hover:text-sky-300">
             générateur de GiroCode
           </Link>{' '}

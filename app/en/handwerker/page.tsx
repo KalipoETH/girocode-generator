@@ -105,7 +105,7 @@ export default function HandwerkerEnPage() {
           {
             question: 'Does this work for B2B / commercial customers too?',
             answer:
-              'Yes. The GiroCode is EPC compliant and recognised by all SEPA banks – whether private or business customer. Accounting departments love the error-free data input.',
+              'Yes. The GiroCode is EPC compliant and recognised by SEPA banks – whether private or business customer. Accounting departments love the error-free data input.',
           },
           {
             question: 'Are customer and job data safe?',

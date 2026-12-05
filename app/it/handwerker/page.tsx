@@ -64,7 +64,7 @@ export default function HandwerkerItPage() {
             icon: '📱',
             title: 'Il cliente paga con il cellulare subito',
             description:
-              'Tutte le app bancarie SEPA supportano la scansione – nessuna app speciale necessaria.',
+              'La maggior parte delle app bancarie SEPA supporta la scansione – nessuna app speciale necessaria.',
           },
         ],
         stepsHeadline: 'Fattura con GiroCode in 3 passi',

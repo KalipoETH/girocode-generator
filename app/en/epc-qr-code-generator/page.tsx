@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'EPC QR Code Generator – Free & Instant 2026',
   description:
-    'Create EPC QR codes for SEPA payments free. Compatible with all European banking apps. No registration, 100% local.',
+    'Create EPC QR codes for SEPA payments free. Compatible with most European banking apps. No registration, 100% local.',
   alternates: {
     canonical: `${SITE_URL}/en/epc-qr-code-generator`,
     languages: {
@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: 'Which banking apps support EPC QR codes?',
-    a: 'Virtually all SEPA-capable banking apps in Europe support EPC QR codes, including Sparkasse, ING, Deutsche Bank, N26, Revolut, George (Erste Bank), and hundreds of others across 36 SEPA countries.',
+    a: 'Virtually all SEPA-capable banking apps in Europe support EPC QR codes, including Sparkasse, ING, Deutsche Bank, N26, Revolut, George (Erste Bank), and hundreds of others across 41 SEPA countries.',
   },
   {
     q: 'Is this EPC QR code generator free?',
@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: 'Which countries use EPC QR codes?',
-    a: 'EPC QR codes are valid in all 36 SEPA countries, including Germany, Austria, France, Spain, Italy, the Netherlands, Belgium, and all other EU/EEA SEPA members.',
+    a: 'EPC QR codes are valid in all 41 SEPA countries, including Germany, Austria, France, Spain, Italy, the Netherlands, Belgium, and all other EU/EEA SEPA members.',
   },
 ];
 
@@ -59,7 +59,7 @@ const howToJsonLd = {
     {
       '@type': 'HowToStep',
       name: 'Enter IBAN and recipient name',
-      text: 'Open the generator and enter the recipient IBAN and name (max. 70 characters). BIC is optional.',
+      text: 'Open the generator and enter the recipient IBAN and name (max. 70 characters). BIC is optional for EEA IBANs.',
     },
     {
       '@type': 'HowToStep',
@@ -80,7 +80,7 @@ const howToJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'SEPA countries' },
+  { value: '41', label: 'SEPA countries' },
   { value: 'EPC069-12', label: 'Official standard' },
   { value: '10 sec.', label: 'Creation time' },
   { value: '100%', label: 'Free' },
@@ -165,7 +165,7 @@ export default function EpcQrCodeGeneratorEnPage() {
             </p>
             <p>
               EPC QR codes are used on invoices, donation pages, event tickets and anywhere a
-              quick bank transfer is needed. They work across all 36 SEPA countries and are
+              quick bank transfer is needed. They work across all 41 SEPA countries and are
               supported by virtually every European banking app.
             </p>
 

@@ -41,15 +41,17 @@ export default function DevelopersPageIt() {
             <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-4 text-xs text-slate-200 sm:text-sm">
               <code>{`function buildEPC({ name, iban, bic = '', amount, purpose = '' }) {
   const amountStr = amount ? 'EUR' + Number(amount).toFixed(2) : '';
-  return [
-    'BCD', '001', '1', 'SCT',
+  const lines = [
+    'BCD', '002', '1', 'SCT',
     bic.trim(),
     name.trim().slice(0, 70),
     iban.replace(/\\s+/g, '').toUpperCase(),
     amountStr,
     '', '',
     purpose.trim().slice(0, 140)
-  ].join('\\n');
+  ];
+  while (lines.at(-1) === '') lines.pop(); // rimuovere le righe vuote finali
+  return lines.join('\\n');
 }`}</code>
             </pre>
           </section>

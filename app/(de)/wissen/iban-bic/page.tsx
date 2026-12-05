@@ -40,7 +40,7 @@ export default function WissenIbanBicPage() {
       breadcrumbCurrent="IBAN & BIC"
       badge="Grundlagen · IBAN & BIC"
       title="IBAN & BIC – Alles für den GiroCode erklärt"
-      lead="Die IBAN (International Bank Account Number) ist eine bis zu 34-stellige internationale Kontonummer nach ISO 13616 Standard. Deutsche IBANs haben genau 22 Zeichen: 2 Buchstaben Länderkürzel (DE), 2 Prüfziffern und 18 Stellen für Bankleitzahl und Kontonummer. Der BIC (Bank Identifier Code) ist für GiroCodes seit der SEPA-Migration 2016 optional und wird nur noch für Überweisungen außerhalb des SEPA-Raums benötigt."
+      lead="Die IBAN (International Bank Account Number) ist eine bis zu 34-stellige internationale Kontonummer nach ISO 13616 Standard. Deutsche IBANs haben genau 22 Zeichen: 2 Buchstaben Länderkürzel (DE), 2 Prüfziffern und 18 Stellen für Bankleitzahl und Kontonummer. Der BIC (Bank Identifier Code) ist für GiroCodes seit der SEPA-Migration 2016 im EWR optional – Pflicht z. B. bei Schweiz/Großbritannien."
       relatedArticles={[
         { href: '/wissen/girocode', label: 'Was ist ein GiroCode?' },
         { href: '/wissen/epc-standard', label: 'EPC-Standard erklärt' },
@@ -53,11 +53,11 @@ export default function WissenIbanBicPage() {
       ]}
       locale="de"
       lastUpdated="2026-06-01"
-      shortAnswer="Die IBAN (International Bank Account Number) ist eine bis zu 34-stellige internationale Kontonummer nach ISO 13616 Standard. Deutsche IBANs haben genau 22 Zeichen: 2 Buchstaben Länderkürzel (DE), 2 Prüfziffern und 18 Stellen für Bankleitzahl und Kontonummer. Der BIC (Bank Identifier Code) ist für GiroCodes seit der SEPA-Migration 2016 optional und wird nur noch für Überweisungen außerhalb des SEPA-Raums benötigt."
+      shortAnswer="Die IBAN (International Bank Account Number) ist eine bis zu 34-stellige internationale Kontonummer nach ISO 13616 Standard. Deutsche IBANs haben genau 22 Zeichen: 2 Buchstaben Länderkürzel (DE), 2 Prüfziffern und 18 Stellen für Bankleitzahl und Kontonummer. Der BIC (Bank Identifier Code) ist für GiroCodes seit der SEPA-Migration 2016 im EWR optional – Pflicht z. B. bei Schweiz/Großbritannien."
       statsData={[
         { value: '22', label: 'Stellen einer deutschen IBAN' },
         { value: '34', label: 'Max. Stellen einer IBAN weltweit' },
-        { value: '2016', label: 'BIC wurde optional (SEPA-Migration)' },
+        { value: '2016', label: 'BIC wurde im EWR optional (SEPA-Migration)' },
         { value: '97', label: 'Modulo-Prüfzahl (Mod-97 Algorithmus)' },
       ]}
     >
@@ -243,9 +243,9 @@ Länderkennzeichen`}
           ermitteln.
         </p>
 
-        <h3>Im GiroCode: BIC optional</h3>
+        <h3>Im GiroCode: BIC optional im EWR</h3>
         <p>
-          Der EPC-Standard Version 002 (empfohlen) erlaubt, das BIC-Feld leer zu lassen.
+          Der EPC-Standard Version 002 (empfohlen) erlaubt, das BIC-Feld bei IBANs aus dem EWR leer zu lassen.
           Trotzdem unterstützen viele Generatoren die BIC-Eingabe, da einige ältere Banking-Apps
           das Feld erwarten. Für maximale Kompatibilität ist es sinnvoll, den BIC anzugeben.
         </p>
@@ -261,8 +261,8 @@ Länderkennzeichen`}
             verwenden und den BIC als Pflichtfeld erwarten.
           </li>
           <li>
-            Bei manchen <strong>Auslandsüberweisungen</strong> innerhalb des SEPA-Raums,
-            die von spezifischen Banken verlangt werden.
+            Bei IBANs aus <strong>SEPA-Ländern außerhalb des EWR</strong> (z.&nbsp;B. Schweiz,
+            Großbritannien, Monaco) – hier ist der BIC im GiroCode Pflicht.
           </li>
         </ul>
       </section>

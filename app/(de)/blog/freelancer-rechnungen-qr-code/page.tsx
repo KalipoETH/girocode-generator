@@ -69,7 +69,7 @@ export default function FreelancerRechnungenPage() {
             <p>
               Der GiroCode – offiziell ein EPC-QR-Code nach dem Standard des European Payments
               Council – ist ein QR-Code, der alle relevanten Überweisungsdaten enthält: Empfängername,
-              IBAN, BIC (optional), Betrag und Verwendungszweck. Der Zahler muss lediglich den Code
+              IBAN, BIC (im EWR optional), Betrag und Verwendungszweck. Der Zahler muss lediglich den Code
               mit seiner Banking-App scannen und die Überweisung mit einem Klick bestätigen. Keine
               Tipparbeit, keine Fehler.
             </p>
@@ -101,7 +101,7 @@ export default function FreelancerRechnungenPage() {
               <li className="list-decimal">
                 <strong className="text-slate-100">Daten eintragen:</strong>{' '}
                 Gib deinen Namen oder den Namen deines Unternehmens, deine IBAN, den Rechnungsbetrag
-                und den Verwendungszweck (z.B. „Rechnung 2026-042") ein. BIC ist optional.
+                und den Verwendungszweck (z.B. „Rechnung 2026-042") ein. BIC ist im EWR optional.
               </li>
               <li className="list-decimal">
                 <strong className="text-slate-100">QR-Code generieren:</strong>{' '}

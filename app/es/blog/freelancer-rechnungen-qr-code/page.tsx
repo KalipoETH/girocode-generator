@@ -75,7 +75,7 @@ export default function FreelancerFacturasEsPage() {
             <p>
               El GiroCode – oficialmente un código EPC-QR según la norma del Consejo Europeo
               de Pagos – es un código QR que contiene todos los datos relevantes de la
-              transferencia: nombre del beneficiario, IBAN, BIC (opcional), importe y
+              transferencia: nombre del beneficiario, IBAN, BIC (opcional en el EEE), importe y
               concepto de pago. El pagador solo tiene que escanear el código con su aplicación
               bancaria y confirmar la transferencia con un toque. Sin teclear, sin errores.
             </p>
@@ -102,7 +102,7 @@ export default function FreelancerFacturasEsPage() {
               <li className="list-decimal">
                 <strong className="text-slate-100">Introducir tus datos:</strong>{' '}
                 Escribe tu nombre o el nombre de tu empresa, tu IBAN, el importe de la factura
-                y el concepto (p. ej. «Factura 2026-042»). El BIC es opcional.
+                y el concepto (p. ej. «Factura 2026-042»). El BIC es opcional en el EEE.
               </li>
               <li className="list-decimal">
                 <strong className="text-slate-100">Generar el código QR:</strong>{' '}

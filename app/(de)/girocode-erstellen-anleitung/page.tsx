@@ -28,7 +28,7 @@ const howToJsonLd = {
     {
       '@type': 'HowToStep',
       name: 'IBAN und Empfängername eingeben',
-      text: 'Gib die IBAN des Empfängers (mit oder ohne Leerzeichen) und den Empfängernamen (max. 70 Zeichen) ein. Die BIC ist optional und wird für neue SEPA-Überweisungen nicht mehr benötigt.',
+      text: 'Gib die IBAN des Empfängers (mit oder ohne Leerzeichen) und den Empfängernamen (max. 70 Zeichen) ein. Die BIC ist für IBANs aus dem EWR optional (Pflicht z. B. bei Schweiz/Großbritannien).',
     },
     {
       '@type': 'HowToStep',
@@ -102,7 +102,7 @@ const steps = [
     bullets: [
       'IBAN des Empfängers eingeben (mit oder ohne Leerzeichen)',
       'Empfängername eingeben (max. 70 Zeichen)',
-      'BIC ist optional – wird für neue SEPA-Überweisungen nicht mehr benötigt',
+      'BIC ist im EWR optional – Pflicht z. B. bei Schweiz/Großbritannien',
     ],
   },
   {
@@ -238,8 +238,8 @@ export default function Page() {
                 <strong>Mindestgröße:</strong> 3×3 cm für gute Lesbarkeit
               </li>
               <li>
-                <strong>Fehlerkorrektur:</strong> Level M für digitale, Level H für gedruckte
-                Rechnungen
+                <strong>Fehlerkorrektur:</strong> Level H (unser Generator, wegen des Logos);
+                EPC-Standard: Level M
               </li>
               <li>
                 <strong>IBAN als Text:</strong> Zusätzlich als Text angeben (Fallback für Nutzer

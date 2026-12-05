@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'IBAN QR Code Generator – Create Free 2026',
   description:
-    'Encode IBAN as QR Code: Generate GiroCode/SEPA-QR for free. IBAN, amount and payment reference in the QR code – compatible with all banking apps.',
+    'Encode IBAN as QR Code: Generate GiroCode/SEPA-QR for free. IBAN, amount and payment reference in the QR code – compatible with common banking apps.',
   alternates: {
     canonical: `${SITE_URL}/en/iban-qr-code`,
     languages: {
@@ -179,7 +179,7 @@ export default function IbanQrCodeEnPage() {
 
             <h2>Which IBANs are supported?</h2>
             <p>
-              All IBANs from the 36 SEPA countries: German (DE), Austrian (AT), Swiss (CH) and
+              All IBANs from the 41 SEPA countries: German (DE), Austrian (AT), Swiss (CH) and
               all other EU/EEA countries. Our generator automatically validates IBANs using the
               Mod-97 checksum.
             </p>

@@ -64,7 +64,7 @@ export default function PrivatverkaufItPage() {
             icon: '📱',
             title: 'L\'acquirente scansiona con l\'app bancaria',
             description:
-              'Intesa, UniCredit, BNL, N26 e tutte le banche SEPA scansionano il GiroCode con la propria app.',
+              'Intesa, UniCredit, BNL, N26 e la maggior parte delle banche SEPA scansionano il GiroCode con la propria app.',
           },
         ],
         stepsHeadline: 'Vendita privata sicura in 3 passi',

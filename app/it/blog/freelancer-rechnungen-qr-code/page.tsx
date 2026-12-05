@@ -84,7 +84,7 @@ export default function FreelancerFattureItPage() {
             <p>
               Il GiroCode – ufficialmente un codice EPC-QR secondo lo standard del European
               Payments Council – è un codice QR che contiene tutti i dati rilevanti per il
-              bonifico: nome del beneficiario, IBAN, BIC (opzionale), importo e causale del
+              bonifico: nome del beneficiario, IBAN, BIC (opzionale nel SEE), importo e causale del
               pagamento. Chi paga deve solo scansionare il codice con l&apos;app della propria
               banca e confermare il bonifico con un tocco. Niente digitazione, niente errori
               di trascrizione.
@@ -120,7 +120,7 @@ export default function FreelancerFattureItPage() {
               <li className="list-decimal">
                 <strong className="text-slate-100">Inserire i tuoi dati:</strong>{' '}
                 Inserisci il tuo nome o la ragione sociale, il tuo IBAN, l&apos;importo della
-                fattura e la causale (es. «Fattura 2026-042»). Il BIC è opzionale.
+                fattura e la causale (es. «Fattura 2026-042»). Il BIC è opzionale nel SEE.
               </li>
               <li className="list-decimal">
                 <strong className="text-slate-100">Generare il codice QR:</strong>{' '}

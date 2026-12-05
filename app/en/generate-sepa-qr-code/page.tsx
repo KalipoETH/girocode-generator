@@ -32,7 +32,7 @@ export default function GenerateSepaQrCodePage() {
             <p>
               SEPA QR codes (EPC QR codes) let payers scan and pay with their banking app – IBAN,
               amount and reference are pre-filled automatically. Our generator creates valid
-              EPC069-12 codes for all 36 SEPA countries.
+              EPC069-12 codes for all 41 SEPA countries.
             </p>
           </>
         ),

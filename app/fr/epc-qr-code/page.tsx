@@ -35,7 +35,7 @@ const faqJsonLd = {
       name: 'Quelle version de la norme EPC069-12 dois-je utiliser ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Version 002 (BIC optionnel), car les banques récentes n'exigent plus de BIC. La version 002 est rétrocompatible et supportée par toutes les applications bancaires modernes.",
+        text: "Version 002 (BIC optionnel pour les IBAN de l'EEE, obligatoire p. ex. pour la Suisse/le Royaume-Uni). La version 002 est rétrocompatible et supportée par la plupart des applications bancaires modernes.",
       },
     },
     {
@@ -43,7 +43,7 @@ const faqJsonLd = {
       name: 'Quel est le montant maximum dans un EPC QR Code ?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: "Il n'y a pas de limite technique dans la norme EPC069-12 elle-même. Cependant, les virements SEPA ont un maximum de 999.999.999,99 EUR.",
+        text: "La norme EPC069-12 limite elle-même le montant de 0,01 à 999 999 999,99 EUR.",
       },
     },
     {
@@ -72,11 +72,11 @@ export default function EpcQrCodeFrPage() {
     },
     {
       q: 'Quelle version de la norme EPC069-12 dois-je utiliser ?',
-      a: "Version 002 (BIC optionnel), car les banques récentes n'exigent plus de BIC. La version 002 est rétrocompatible et supportée par toutes les applications bancaires modernes.",
+      a: "Version 002 (BIC optionnel pour les IBAN de l'EEE, obligatoire p. ex. pour la Suisse/le Royaume-Uni). La version 002 est rétrocompatible et supportée par la plupart des applications bancaires modernes.",
     },
     {
       q: 'Quel est le montant maximum dans un EPC QR Code ?',
-      a: "Il n'y a pas de limite technique dans la norme EPC069-12 elle-même. Cependant, les virements SEPA ont un maximum de 999.999.999,99 EUR.",
+      a: "La norme EPC069-12 limite elle-même le montant de 0,01 à 999 999 999,99 EUR.",
     },
     {
       q: 'Comment intégrer le générateur EPC QR Code dans mon site web ?',
@@ -130,7 +130,7 @@ export default function EpcQrCodeFrPage() {
             </p>
             <p className="text-sm leading-relaxed text-slate-300">
               Un EPC QR Code (European Payments Council QR Code) est la désignation technique du
-              GiroCode. La norme EPC069-12 définit la structure exacte du payload : 11 lignes avec
+              GiroCode. La norme EPC069-12 définit la structure exacte du payload : jusqu&apos;à 12 lignes avec
               service tag, version, encodage, identification SCT, BIC, nom du bénéficiaire, IBAN,
               montant et référence de paiement.
             </p>
@@ -151,7 +151,7 @@ export default function EpcQrCodeFrPage() {
           <article className="prose prose-invert prose-lg max-w-none">
             <h2>Structure du payload EPC069-12</h2>
             <p>
-              Le payload EPC069-12 est un format texte basé sur des lignes avec exactement 11 lignes.
+              Le payload EPC069-12 est un format texte basé sur des lignes avec jusqu&apos;à 12 lignes.
               Chaque ligne a une signification fixe – les lignes vides sont autorisées pour les champs
               optionnels :
             </p>
@@ -160,7 +160,7 @@ export default function EpcQrCodeFrPage() {
 002                      ← Version
 1                        ← Jeu de caractères (1=UTF-8)
 SCT                      ← Code d'identification (SEPA Credit Transfer)
-                         ← BIC (optionnel, laisser vide)
+                         ← BIC (optionnel dans l'EEE)
 Max Mustermann           ← Nom (max 70 caractères)
 DE89370400440532013000   ← IBAN
 EUR99.99                 ← Montant (EUR + montant, ex. EUR99.99)
@@ -171,17 +171,17 @@ Facture 2026-001         ← Référence de paiement (max 140 caractères)`}</co
 
             <h2>Versions 001 vs. 002</h2>
             <p>
-              La version 001 exige un BIC, la version 002 rend le BIC optionnel. Recommandé :
+              La version 001 exige un BIC, la version 002 rend le BIC optionnel dans l&apos;EEE. Recommandé :
               version 002 pour les nouvelles implémentations. La plupart des applications bancaires
-              acceptent les deux versions. Avec la version 002, la ligne BIC peut rester vide, car le
+              acceptent les deux versions. Avec la version 002, la ligne BIC peut rester vide pour les IBAN de l&apos;EEE, car le
               réseau SEPA identifie la banque à partir de l&apos;IBAN.
             </p>
 
             <h2>Niveau de correction d&apos;erreurs</h2>
             <p>
-              EPC069-12 recommande le niveau M (15 % de récupération) pour l&apos;affichage numérique
-              sur écran. Pour l&apos;impression sur factures ou affiches, le niveau H (30 % de
-              récupération) est recommandé pour une meilleure lisibilité – même si le QR Code est
+              EPC069-12 impose le niveau M (15 % de récupération). Notre générateur utilise le niveau
+              H (30 % de
+              récupération) à cause du logo – ce qui améliore aussi la lisibilité – même si le QR Code est
               légèrement endommagé ou sale.
             </p>
 
@@ -193,19 +193,21 @@ Facture 2026-001         ← Référence de paiement (max 140 caractères)`}</co
             <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-4 text-xs text-slate-200 sm:text-sm">
               <code>{`function buildEPCPayload({ name, iban, bic = '', amount, purpose = '' }) {
   const amountStr = amount ? 'EUR' + Number(amount).toFixed(2) : '';
-  return [
+  const lines = [
     'BCD',       // Service Tag
     '002',       // Version
     '1',         // Jeu de caractères (UTF-8)
     'SCT',       // SEPA Credit Transfer
-    bic.trim(),  // BIC (optionnel)
+    bic.trim(),  // BIC (optionnel dans l'EEE)
     name.trim().slice(0, 70),
     iban.replace(/\\s+/g, '').toUpperCase(),
     amountStr,   // EUR + montant ou vide
     '',          // Purpose Code (vide)
     '',          // Remittance Info structurée (vide)
     purpose.trim().slice(0, 140)
-  ].join('\\n');
+  ];
+  while (lines.at(-1) === '') lines.pop(); // supprimer les lignes vides finales
+  return lines.join('\\n');
 }`}</code>
             </pre>
 

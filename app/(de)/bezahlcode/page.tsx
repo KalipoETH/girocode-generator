@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-  title: 'BezahlCode Generator – Kostenlos erstellen (= GiroCode) 2026',
+  title: 'BezahlCode Generator – Kostenlos als GiroCode erstellen 2026',
   description:
-    'BezahlCode (jetzt GiroCode) kostenlos erstellen: Der alte Name für SEPA-QR-Codes. Jetzt BezahlCode/GiroCode in 10 Sekunden generieren – ohne Anmeldung.',
+    'Statt BezahlCode jetzt GiroCode kostenlos erstellen: der Nachfolger nach EPC-Standard für SEPA-QR-Codes. In 10 Sekunden generieren – ohne Anmeldung.',
   alternates: {
     canonical: `${SITE_URL}/bezahlcode`,
     languages: {
@@ -27,7 +27,7 @@ const faqJsonLd = {
       name: 'Was ist der Unterschied zwischen BezahlCode und GiroCode?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Es gibt keinen technischen Unterschied. BezahlCode ist der ältere, ursprünglich in Deutschland verwendete Begriff für denselben SEPA-QR-Code. Seit 2018 wird der Begriff GiroCode als offizielle Bezeichnung des European Payments Council (EPC) verwendet. Beide Begriffe beschreiben exakt dasselbe Format nach EPC069-12 Standard.',
+        text: 'BezahlCode und GiroCode sind verschiedene Formate. Der BezahlCode ist ein älteres Format aus Deutschland, das Zahlungsdaten als bank://-Link kodiert. Der GiroCode basiert auf dem EPC069-12 Standard des European Payments Council, der 2012 erstmals veröffentlicht wurde, und hat den BezahlCode weitgehend abgelöst.',
       },
     },
     {
@@ -35,7 +35,7 @@ const faqJsonLd = {
       name: 'Kann ich einen BezahlCode noch verwenden?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Ja, absolut. Da BezahlCode und GiroCode technisch identisch sind und beide dem EPC069-12 Standard folgen, funktioniert ein BezahlCode genauso wie ein GiroCode. Alle Banking-Apps, die GiroCodes unterstützen, erkennen auch BezahlCodes.',
+        text: 'Nur eingeschränkt. Der BezahlCode nutzt ein eigenes bank://-Format, das nicht jede Banking-App liest. Für neue QR-Codes empfiehlt sich der GiroCode nach EPC069-12, den die meisten Banking-Apps unterstützen.',
       },
     },
     {
@@ -43,15 +43,15 @@ const faqJsonLd = {
       name: 'Welche Apps unterstützen BezahlCode/GiroCode?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Alle großen deutschen Banking-Apps unterstützen BezahlCode/GiroCode: Sparkasse, ING, DKB, Volksbank, Commerzbank, Deutsche Bank, N26, Postbank, Comdirect und Targobank. Da der QR-Code auf dem europäischen EPC-Standard basiert, funktioniert er in allen 36 SEPA-Ländern.',
+        text: 'Die meisten großen deutschen Banking-Apps unterstützen den GiroCode: Sparkasse, ING, DKB, Volksbank, Commerzbank, Deutsche Bank, N26, Postbank, Comdirect und Targobank. Da der GiroCode auf dem europäischen EPC-Standard basiert, funktioniert er in allen 41 SEPA-Ländern.',
       },
     },
   ],
 };
 
 const stats = [
-  { value: '2018', label: 'BezahlCode wurde zu GiroCode' },
-  { value: 'EPC069-12', label: 'Gemeinsamer Standard' },
+  { value: '2012', label: 'EPC069-12 erstmals veröffentlicht' },
+  { value: 'EPC069-12', label: 'Standard des GiroCodes' },
   { value: '10 Sek.', label: 'Erstellungszeit' },
   { value: '100%', label: 'Kostenlos' },
 ];
@@ -111,9 +111,8 @@ export default function BezahlcodePage() {
               💡 Kurze Antwort
             </p>
             <p className="text-sm leading-relaxed text-slate-300">
-              Ein BezahlCode ist der frühere Name für den GiroCode (SEPA-QR-Code). Seit 2018 wurde
-              der Begriff BezahlCode durch den offiziellen EPC-Begriff GiroCode ersetzt. Beide
-              Begriffe bezeichnen denselben Standard:{' '}
+              Ein BezahlCode ist ein älteres, eigenständiges Format aus Deutschland (bank://-Links).
+              Abgelöst wurde er vom GiroCode (SEPA-QR-Code). Dieser basiert auf dem Standard{' '}
               <a
                 href="https://www.europeanpaymentscouncil.eu/document-library/guidance-documents/quick-response-code-guidelines-enable-data-capture-initiation"
                 target="_blank"
@@ -141,46 +140,47 @@ export default function BezahlcodePage() {
 
           <article className="prose prose-invert prose-lg max-w-none">
 
-            <h2>BezahlCode = GiroCode: Gleicher Standard, anderer Name</h2>
+            <h2>BezahlCode vs. GiroCode: Vorgänger und Nachfolger</h2>
             <p>
-              Wer nach einem BezahlCode-Generator sucht, sucht im Grunde genau dasselbe wie nach
-              einem GiroCode-Generator – denn BezahlCode und GiroCode sind technisch identisch.
-              Beide bezeichnen einen standardisierten QR-Code für SEPA-Überweisungen, der nach dem{' '}
+              Wer nach einem BezahlCode-Generator sucht, ist heute meist mit
+              einem GiroCode-Generator besser bedient – denn der GiroCode hat den BezahlCode abgelöst.
+              Der BezahlCode nutzt ein eigenes bank://-Format; der GiroCode ist ein standardisierter
+              QR-Code für SEPA-Überweisungen, der nach dem{' '}
               <strong>EPC069-12 Standard</strong> des European Payments Council aufgebaut ist.
             </p>
             <p>
-              Der Begriff <em>BezahlCode</em> entstand in Deutschland als früher Marketingname für
-              diese Art von QR-Codes. Banken und Zahlungsdienstleister nutzten ihn, um ihren Kunden
+              Der Begriff <em>BezahlCode</em> entstand in Deutschland als frühes, eigenes Format für
+              Zahlungs-QR-Codes. Banken und Zahlungsdienstleister nutzten ihn, um ihren Kunden
               eine einfache Möglichkeit anzubieten, Überweisungsdaten per QR-Code zu teilen. Mit
-              zunehmender europaweiter Standardisierung setzte sich der Begriff{' '}
-              <em>GiroCode</em> als offizieller Name durch.
+              zunehmender europaweiter Standardisierung setzte sich der{' '}
+              <em>GiroCode</em> nach EPC-Standard durch.
             </p>
 
-            <h2>Wann wurde BezahlCode zu GiroCode?</h2>
+            <h2>Wann löste der GiroCode den BezahlCode ab?</h2>
             <p>
-              Im Jahr <strong>2018</strong> standardisierte der European Payments Council (EPC) das
-              Format offiziell unter dem Namen <em>GiroCode</em>. Die technische Spezifikation
-              EPC069-12 legte fest, wie SEPA-Zahlungsdaten in einem QR-Code kodiert werden müssen –
+              Im Jahr <strong>2012</strong> veröffentlichte der European Payments Council (EPC) die
+              Richtlinie EPC069-12, auf der der <em>GiroCode</em> basiert. Die technische Spezifikation
+              legte fest, wie SEPA-Zahlungsdaten in einem QR-Code kodiert werden müssen –
               inklusive IBAN, Empfängername, optionalem Betrag und Verwendungszweck.
             </p>
             <p>
-              Die Umbenennung war ein Teil der breiteren Initiative zur europaweiten
+              Der Wechsel zum EPC-Standard war ein Teil der breiteren Initiative zur europaweiten
               Harmonisierung des SEPA-Zahlungsverkehrs. Seitdem ist GiroCode der offizielle Begriff
-              in der gesamten EU und den 36 SEPA-Ländern. In deutschen Banking-Apps ist jedoch
+              in der gesamten EU und den 41 SEPA-Ländern. In deutschen Banking-Apps ist jedoch
               häufig noch der Begriff BezahlCode in der Hilfedokumentation zu finden – aus
               historischen Gründen werden beide Begriffe weiterhin verwendet und erkannt.
             </p>
             <p>
               Ein mit diesem Generator erzeugter QR-Code ist zu 100 % konform mit dem EPC069-12
-              Standard und funktioniert unabhängig davon, ob er als BezahlCode oder GiroCode
-              bezeichnet wird.
+              Standard – also ein GiroCode, kein BezahlCode im älteren
+              bank://-Format.
             </p>
 
             <h2>Banking-Apps die BezahlCode/GiroCode unterstützen</h2>
             <p>
-              Alle großen deutschen Banken unterstützen den BezahlCode/GiroCode-Standard in ihren
-              mobilen Apps. Da es sich um denselben QR-Code handelt, funktioniert ein einmal
-              erzeugter QR-Code mit jeder der folgenden Apps:
+              Die meisten großen deutschen Banken unterstützen den GiroCode-Standard in ihren
+              mobilen Apps. Ein hier erzeugter GiroCode funktioniert
+              mit jeder der folgenden Apps:
             </p>
             <ul>
               {bankingApps.map((app) => (
@@ -189,8 +189,8 @@ export default function BezahlcodePage() {
             </ul>
             <p>
               Darüber hinaus unterstützen auch österreichische Banken (z. B. Erste Bank, Raiffeisen,
-              BAWAG), Schweizer Banken und alle anderen Banken im SEPA-Raum diesen Standard.
-              Insgesamt sind über 36 europäische Länder kompatibel.
+              BAWAG), Schweizer Banken und die meisten anderen Banken im SEPA-Raum diesen Standard.
+              Insgesamt sind 41 europäische Länder kompatibel.
             </p>
 
             {/* CTA */}
@@ -211,11 +211,10 @@ export default function BezahlcodePage() {
                   Was ist der Unterschied zwischen BezahlCode und GiroCode?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  Es gibt keinen technischen Unterschied. BezahlCode ist der ältere, ursprünglich
-                  in Deutschland verwendete Begriff für denselben SEPA-QR-Code. Seit 2018 wird der
-                  Begriff GiroCode als offizielle Bezeichnung des European Payments Council (EPC)
-                  verwendet. Beide Begriffe beschreiben exakt dasselbe Format nach EPC069-12
-                  Standard.
+                  BezahlCode und GiroCode sind verschiedene Formate. Der BezahlCode ist ein älteres
+                  Format aus Deutschland, das Zahlungsdaten als bank://-Link kodiert. Der GiroCode
+                  basiert auf dem EPC069-12 Standard des European Payments Council, der 2012
+                  erstmals veröffentlicht wurde, und hat den BezahlCode weitgehend abgelöst.
                 </p>
               </div>
               <div>
@@ -223,10 +222,9 @@ export default function BezahlcodePage() {
                   Kann ich einen BezahlCode noch verwenden?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  Ja, absolut. Da BezahlCode und GiroCode technisch identisch sind und beide dem
-                  EPC069-12 Standard folgen, funktioniert ein BezahlCode genauso wie ein GiroCode.
-                  Alle Banking-Apps, die GiroCodes unterstützen, erkennen auch BezahlCodes – der
-                  QR-Code selbst enthält keine Bezeichnung.
+                  Nur eingeschränkt. Der BezahlCode nutzt ein eigenes bank://-Format, das nicht jede
+                  Banking-App liest. Für neue QR-Codes empfiehlt sich der GiroCode nach EPC069-12,
+                  den die meisten Banking-Apps unterstützen.
                 </p>
               </div>
               <div>
@@ -234,10 +232,10 @@ export default function BezahlcodePage() {
                   Welche Apps unterstützen BezahlCode/GiroCode?
                 </h3>
                 <p className="mt-1 text-sm text-slate-300">
-                  Alle großen deutschen Banking-Apps unterstützen BezahlCode/GiroCode: Sparkasse,
+                  Die meisten großen deutschen Banking-Apps unterstützen den GiroCode: Sparkasse,
                   ING, DKB, Volksbank, Commerzbank, Deutsche Bank, N26, Postbank, Comdirect und
-                  Targobank. Da der QR-Code auf dem europäischen EPC-Standard basiert, funktioniert
-                  er in allen 36 SEPA-Ländern.
+                  Targobank. Da der GiroCode auf dem europäischen EPC-Standard basiert, funktioniert
+                  er in allen 41 SEPA-Ländern.
                 </p>
               </div>
             </div>

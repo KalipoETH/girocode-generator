@@ -127,9 +127,9 @@ export default function HomePageEn() {
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-3 px-4 sm:grid-cols-4">
           {[
             { icon: '🔒', title: '100% Privacy', sub: 'No banking data stored' },
-            { icon: '✅', title: 'EPC-compliant', sub: 'Compatible with all banking apps' },
+            { icon: '✅', title: 'EPC-compliant', sub: 'Compatible with common banking apps' },
             { icon: '⚡', title: 'Free', sub: 'No registration required' },
-            { icon: '🏦', title: 'SEPA Standard', sub: 'Recognized by all European banks' },
+            { icon: '🏦', title: 'SEPA Standard', sub: 'Recognized by European banks' },
           ].map((item) => (
             <div
               key={item.title}
@@ -213,9 +213,9 @@ export default function HomePageEn() {
             A <strong>GiroCode</strong> is a standardized QR code for SEPA bank transfers,
             specified by the European Payments Council (EPC) in document EPC069-12. In Germany,
             it has been widely supported by financial institutions since 2018. The GiroCode contains
-            all the information required for a SEPA transfer: recipient name, IBAN, optional BIC,
-            optional amount, and optional payment reference. Synonyms: SEPA-QR code, EPC-QR code,
-            BezahlCode (outdated term).
+            all the information required for a SEPA transfer: recipient name, IBAN, optional BIC (in the EEA),
+            optional amount, and optional payment reference. Synonyms: SEPA-QR code, EPC-QR code;
+            predecessor: BezahlCode (older format).
           </p>
 
           <h3 className="mb-2 mt-4 text-sm font-bold text-slate-100">Technical Specification</h3>
@@ -225,7 +225,7 @@ export default function HomePageEn() {
               Council)
             </li>
             <li>
-              <strong className="text-slate-300">QR code error correction:</strong> Level M (15&nbsp;%)
+              <strong className="text-slate-300">QR code error correction:</strong> Level H (30&nbsp;%)
             </li>
             <li>
               <strong className="text-slate-300">Character encoding:</strong> UTF-8
@@ -234,7 +234,7 @@ export default function HomePageEn() {
               <strong className="text-slate-300">Maximum payload size:</strong> 331&nbsp;bytes
             </li>
             <li>
-              <strong className="text-slate-300">Compatible with:</strong> All SEPA-capable banking
+              <strong className="text-slate-300">Compatible with:</strong> Common SEPA-capable banking
               apps
             </li>
           </ul>

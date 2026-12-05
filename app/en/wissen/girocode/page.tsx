@@ -40,7 +40,7 @@ export default function WissenGirocodePageEn() {
       shortAnswer="A GiroCode is a standardized QR code for SEPA bank transfers following the EPC069-12 standard by the European Payments Council. It contains all payment data – IBAN, amount, and payment reference – allowing banking app users to initiate a transfer by simply scanning the code. Freelancers, associations, and businesses use GiroCodes on invoices to get paid faster and eliminate manual entry errors."
       statsData={[
         { value: '2018', label: 'Year of introduction in Germany' },
-        { value: '36', label: 'SEPA countries support the standard' },
+        { value: '41', label: 'SEPA countries support the standard' },
         { value: '10 sec.', label: 'Average scan time' },
         { value: 'EPC069-12', label: 'Official standard document name' },
       ]}
@@ -116,12 +116,12 @@ export default function WissenGirocodePageEn() {
         <ol>
           <li>
             <strong>Enter payment details:</strong> The invoice issuer enters the recipient
-            name, IBAN, BIC (optional), amount (optional) and payment reference into a
+            name, IBAN, BIC (optional in the EEA), amount (optional) and payment reference into a
             GiroCode generator tool like ours.
           </li>
           <li>
             <strong>Generate QR code:</strong> The tool assembles a plain-text EPC payload
-            from these fields and encodes it as a QR code using error correction level M.
+            from these fields and encodes it as a QR code using error correction level H.
           </li>
           <li>
             <strong>Embed in invoice:</strong> The QR code image is placed on the invoice –
@@ -151,7 +151,7 @@ export default function WissenGirocodePageEn() {
           <li><strong>Version:</strong> Either &ldquo;001&rdquo; or &ldquo;002&rdquo;</li>
           <li><strong>Character set encoding:</strong> Typically &ldquo;1&rdquo; for UTF-8</li>
           <li><strong>Identification code:</strong> &ldquo;SCT&rdquo; for SEPA Credit Transfer</li>
-          <li><strong>BIC:</strong> Bank Identifier Code of the recipient&apos;s bank (optional since 2016)</li>
+          <li><strong>BIC:</strong> Bank Identifier Code of the recipient&apos;s bank (optional in the EEA since 2016)</li>
           <li><strong>Recipient name:</strong> Full account holder name (max. 70 characters)</li>
           <li><strong>IBAN:</strong> Full IBAN of the recipient</li>
           <li><strong>Amount:</strong> Optional, format &ldquo;EUR12.34&rdquo;</li>
@@ -314,10 +314,10 @@ export default function WissenGirocodePageEn() {
               </tr>
               <tr className="bg-slate-800/30">
                 <td className="px-4 py-3 font-medium text-slate-200">SEPA availability</td>
-                <td className="px-4 py-3" style={{color:'#22c55e', fontWeight:600}}>All 36 SEPA countries</td>
+                <td className="px-4 py-3" style={{color:'#22c55e', fontWeight:600}}>All 41 SEPA countries</td>
                 <td className="px-4 py-3" style={{color:'#9aa1b6'}}>200+ countries</td>
                 <td className="px-4 py-3" style={{color:'#9aa1b6'}}>40+ countries</td>
-                <td className="px-4 py-3" style={{color:'#9aa1b6'}}>All 36 SEPA countries</td>
+                <td className="px-4 py-3" style={{color:'#9aa1b6'}}>All 41 SEPA countries</td>
               </tr>
             </tbody>
           </table>
@@ -421,7 +421,7 @@ export default function WissenGirocodePageEn() {
           {[
             {
               q: 'Is a GiroCode only usable in Germany?',
-              a: 'No. The GiroCode is based on the EPC SEPA QR standard, which is used throughout the 36-country SEPA zone. Many banking apps in Austria, Belgium, the Netherlands and other SEPA countries can scan and process GiroCodes.',
+              a: 'No. The GiroCode is based on the EPC SEPA QR standard, which is used throughout the 41-country SEPA zone. Many banking apps in Austria, Belgium, the Netherlands and other SEPA countries can scan and process GiroCodes.',
             },
             {
               q: 'Can I create a GiroCode without specifying an amount?',
@@ -429,7 +429,7 @@ export default function WissenGirocodePageEn() {
             },
             {
               q: 'Which fields are mandatory in a GiroCode?',
-              a: 'The minimum required fields are the recipient name and the recipient IBAN. BIC, amount and payment reference are all optional. For invoicing, including both amount and invoice number as reference is strongly recommended.',
+              a: 'The minimum required fields are the recipient name and the recipient IBAN. BIC (in the EEA), amount and payment reference are all optional. For invoicing, including both amount and invoice number as reference is strongly recommended.',
             },
             {
               q: 'Is it free to create and use GiroCodes?',

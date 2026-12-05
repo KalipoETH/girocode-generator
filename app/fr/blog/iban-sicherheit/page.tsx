@@ -89,7 +89,7 @@ export default function IbanSecuriteFrPage() {
                 { title: 'Aucun prélèvement possible', text: 'Un GiroCode est une demande de paiement, pas un mandat de prélèvement. Il ne contient aucune information permettant un prélèvement.' },
                 { title: 'Confirmation requise par le payeur', text: 'Même si quelqu\'un scanne un GiroCode, il doit confirmer activement le virement avec un TAN, Face ID ou empreinte digitale. Aucun prélèvement automatique n\'est possible.' },
                 { title: 'Pas de données secrètes dans le code', text: 'Un GiroCode ne contient que des données que vous publiez déjà sur une facture : nom, IBAN, montant, référence. Pas de codes PIN, pas de mots de passe.' },
-                { title: 'Norme EPC avec correction d\'erreurs', text: 'Le code QR utilise le niveau de correction d\'erreurs M, ce qui signifie qu\'il reste lisible de manière fiable même avec de légères dommages.' },
+                { title: 'Norme EPC avec correction d\'erreurs', text: 'Le code QR utilise le niveau de correction d\'erreurs H, ce qui signifie qu\'il reste lisible de manière fiable même avec de légères dommages.' },
               ].map((item) => (
                 <div key={item.title} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
                   <h3 className="font-semibold text-slate-100">{item.title}</h3>

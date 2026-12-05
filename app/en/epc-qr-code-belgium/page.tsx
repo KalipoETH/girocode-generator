@@ -6,7 +6,7 @@ const SLUG = 'epc-qr-code-belgium';
 export const metadata: Metadata = {
   title: 'EPC QR Code Generator Belgium – Free SEPA Payment QR 2026',
   description:
-    'Create EPC QR codes for Belgian SEPA bank transfers free. Compatible with all Belgian banking apps: BNP Paribas Fortis, KBC, ING Belgium, Belfius. No registration required.',
+    'Create EPC QR codes for Belgian SEPA bank transfers free. Compatible with major Belgian banking apps: BNP Paribas Fortis, KBC, ING Belgium, Belfius. No registration required.',
   alternates: countryAlternates(SLUG),
 };
 

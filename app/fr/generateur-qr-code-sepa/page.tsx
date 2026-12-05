@@ -5,7 +5,7 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const metadata: Metadata = {
   title: 'Générateur QR Code SEPA – Gratuit & Instantané 2026',
   description:
-    'Créez des QR codes SEPA (EPC/GiroCode) gratuitement. Compatible avec toutes les apps bancaires européennes. Sans inscription.',
+    'Créez des QR codes SEPA (EPC/GiroCode) gratuitement. Compatible avec la plupart des apps bancaires européennes. Sans inscription.',
   alternates: {
     canonical: `${SITE_URL}/fr/generateur-qr-code-sepa`,
     languages: {
@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: 'Quelles apps bancaires supportent le QR code SEPA ?',
-    a: 'Toutes les principales apps bancaires européennes : BNP Paribas, Crédit Agricole, Société Générale, Revolut, N26, ING et des centaines d\'autres dans les 36 pays SEPA.',
+    a: 'Toutes les principales apps bancaires européennes : BNP Paribas, Crédit Agricole, Société Générale, Revolut, N26, ING et des centaines d\'autres dans les 41 pays SEPA.',
   },
   {
     q: 'Le générateur QR code SEPA est-il gratuit ?',
@@ -46,7 +46,7 @@ const faqJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'Pays SEPA' },
+  { value: '41', label: 'Pays SEPA' },
   { value: 'EPC069-12', label: 'Norme officielle' },
   { value: '10 sec.', label: 'Temps de création' },
   { value: '100%', label: 'Gratuit' },
@@ -122,7 +122,7 @@ export default function GenerateurQrCodeSepaFrPage() {
               Un <strong>QR code SEPA</strong> est un code QR qui contient toutes les informations
               nécessaires pour un virement SEPA : IBAN, nom du bénéficiaire, montant et référence
               de paiement. Il suit la norme <strong>EPC069-12</strong> du Conseil européen des
-              paiements et est reconnu par toutes les apps bancaires de la zone SEPA.
+              paiements et est reconnu par la plupart des apps bancaires de la zone SEPA.
             </p>
 
             <h2>QR code SEPA vs. GiroCode – même standard, noms différents</h2>

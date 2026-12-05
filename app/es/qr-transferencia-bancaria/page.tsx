@@ -42,7 +42,7 @@ const faqJsonLd = {
 };
 
 const stats = [
-  { value: '36', label: 'Países SEPA' },
+  { value: '41', label: 'Países SEPA' },
   { value: 'EPC069-12', label: 'Norma EPC' },
   { value: '10 seg.', label: 'Creación' },
   { value: '100%', label: 'Gratis' },
@@ -95,7 +95,7 @@ export default function QrTransferenciaBancariaEsPage() {
             </p>
             <p className="text-sm leading-relaxed text-slate-300">
               Un QR code de transferencia bancaria permite pre-rellenar una transferencia SEPA con
-              un simple escaneo. Compatible con CaixaBank, BBVA, Santander y todas las apps
+              un simple escaneo. Compatible con CaixaBank, BBVA, Santander y la mayoría de las apps
               bancarias SEPA en España y Europa.
             </p>
           </div>
@@ -120,7 +120,7 @@ export default function QrTransferenciaBancariaEsPage() {
               bancaria abre un formulario de transferencia pre-rellenado – solo queda confirmar.
             </p>
             <p>
-              Este QR code sigue la norma <strong>EPC069-12</strong> y funciona en los 36 países
+              Este QR code sigue la norma <strong>EPC069-12</strong> y funciona en los 41 países
               SEPA. Ideal para facturas, donaciones, ventas entre particulares y asociaciones.
             </p>
 
@@ -128,7 +128,7 @@ export default function QrTransferenciaBancariaEsPage() {
             <ul>
               <li>Pagos más rápidos – se acabaron los errores al escribir el IBAN</li>
               <li>Facturas profesionales con QR code integrado</li>
-              <li>Compatible con todas las apps bancarias europeas</li>
+              <li>Compatible con la mayoría de las apps bancarias europeas</li>
               <li>Gratis, sin registro, 100% local</li>
             </ul>
 

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: '%s | GiroCode Generator',
   },
   description:
-    '✅ Crea un código QR SEPA (GiroCode/EPC) en 10 segundos – gratis, sin registro, 100% local. Compatible con todas las apps bancarias europeas.',
+    '✅ Crea un código QR SEPA (GiroCode/EPC) en 10 segundos – gratis, sin registro, 100% local. Compatible con la mayoría de las apps bancarias europeas.',
   keywords: [
     'generador código QR SEPA',
     'crear QR SEPA gratis',

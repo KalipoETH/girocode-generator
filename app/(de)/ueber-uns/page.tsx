@@ -94,7 +94,7 @@ export default function UeberUnsPage() {
                 <h3 className="mb-1 text-sm font-semibold text-slate-50">EPC/SEPA-konform</h3>
                 <p className="text-xs text-slate-300">
                   Der Generator erstellt GiroCodes exakt nach dem EPC-Standard (European Payments
-                  Council), kompatibel mit allen gängigen Banking-Apps.
+                  Council), kompatibel mit gängigen Banking-Apps.
                 </p>
               </div>
             </div>

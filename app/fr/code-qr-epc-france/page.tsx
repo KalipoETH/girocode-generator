@@ -8,7 +8,7 @@ const LOCALE = 'fr' as const;
 export const metadata: Metadata = {
   title: 'Générateur Code QR EPC France – Virement SEPA Gratuit 2026',
   description:
-    'Créez un code QR EPC pour virements SEPA en France gratuitement. Compatible avec toutes les apps bancaires françaises: BNP Paribas, Crédit Agricole, Société Générale, LCL, La Banque Postale.',
+    'Créez un code QR EPC pour virements SEPA en France gratuitement. Compatible avec les principales apps bancaires françaises: BNP Paribas, Crédit Agricole, Société Générale, LCL, La Banque Postale.',
   alternates: countryAlternates(SLUG, LOCALE),
 };
 

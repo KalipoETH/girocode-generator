@@ -204,7 +204,7 @@ export default function CantonalBanksPage() {
             <section aria-labelledby="erstellen" className="mt-10">
               <h2 id="erstellen">Eigenen GiroCode erstellen</h2>
               <p>
-                Erstelle kostenlos einen EPC-konformen SEPA-QR-Code – kompatibel mit allen
+                Erstelle kostenlos einen EPC-konformen SEPA-QR-Code – kompatibel mit gängigen
                 Schweizer Kantonalbank-Apps und deutschen Banking-Apps.
               </p>
               <div className="not-prose mt-4">

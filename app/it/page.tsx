@@ -88,9 +88,9 @@ export default function HomePageIt() {
       <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-3 px-4 sm:grid-cols-4">
         {[
           { icon: '🔒', title: '100% Privacy', sub: 'Nessun dato condiviso' },
-          { icon: '✅', title: 'Standard EPC', sub: 'Compatibile con tutte le app bancarie' },
+          { icon: '✅', title: 'Standard EPC', sub: 'Compatibile con le app bancarie più diffuse' },
           { icon: '⚡', title: 'Gratuito', sub: 'Senza abbonamento' },
-          { icon: '🏦', title: 'Standard SEPA', sub: 'Riconosciuto da tutte le banche' },
+          { icon: '🏦', title: 'Standard SEPA', sub: 'Riconosciuto dalle banche SEPA' },
         ].map((item) => (
           <div key={item.title} className="flex items-center gap-3 rounded-lg px-2 py-1">
             <span className="text-2xl">{item.icon}</span>

@@ -24,7 +24,7 @@ export default function EpcQrCodeForDonationsPage() {
           { value: '0 €', label: 'Transaction fees' },
           { value: 'EPC069-12', label: 'Official standard' },
           { value: 'Open', label: 'Amount optional' },
-          { value: '36', label: 'SEPA countries' },
+          { value: '41', label: 'SEPA countries' },
         ],
         body: (
           <>

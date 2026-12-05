@@ -110,7 +110,7 @@ export default function CodigoQrSepaAutonomosPage() {
         faqs: [
           {
             q: '¿Funciona el código QR EPC para clientes internacionales?',
-            a: 'Sí, en los 36 países SEPA: España, Alemania, Francia, Bélgica y todos los demás miembros SEPA.',
+            a: 'Sí, en los 41 países SEPA: España, Alemania, Francia, Bélgica y todos los demás miembros SEPA.',
           },
           {
             q: '¿El generador es gratuito para autónomos?',

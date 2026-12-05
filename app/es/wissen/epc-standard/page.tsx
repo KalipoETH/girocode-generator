@@ -25,7 +25,7 @@ export default function WissenEpcStandardPageEs() {
       breadcrumbCurrent="Norma EPC & SEPA-QR"
       badge="Técnica · Norma EPC"
       title="Norma EPC & SEPA-QR – Estructura técnica explicada"
-      lead="La norma EPC (documento EPC069-12) define la estructura técnica de los códigos QR SEPA. Un payload EPC válido consta de 11 líneas: Service Tag (BCD), Versión, codificación UTF-8, Identificación (SCT), BIC opcional, nombre del beneficiario (máx. 70 caracteres), IBAN, importe en formato EUR49.90, y referencia de pago (máx. 140 caracteres)."
+      lead="La norma EPC (documento EPC069-12) define la estructura técnica de los códigos QR SEPA. Un payload EPC válido consta de hasta 12 líneas: Service Tag (BCD), Versión, codificación UTF-8, Identificación (SCT), BIC opcional en el EEE, nombre del beneficiario (máx. 70 caracteres), IBAN, importe en formato EUR49.90, y referencia de pago (máx. 140 caracteres)."
       relatedArticles={[
         { href: '/es/wissen/girocode', label: '¿Qué es un GiroCode? – Todo lo que necesitas saber' },
         { href: '/es/wissen/iban-bic', label: 'IBAN & BIC para GiroCode – Guía completa' },
@@ -35,7 +35,7 @@ export default function WissenEpcStandardPageEs() {
       ]}
       locale="es"
       lastUpdated="2026-06-01"
-      shortAnswer="La norma EPC (documento EPC069-12) define la estructura técnica de los códigos QR SEPA. Un payload EPC válido consta de 11 líneas: Service Tag (BCD), Versión, codificación UTF-8, Identificación (SCT), BIC opcional, nombre del beneficiario (máx. 70 caracteres), IBAN, importe en formato EUR49.90, y referencia de pago (máx. 140 caracteres)."
+      shortAnswer="La norma EPC (documento EPC069-12) define la estructura técnica de los códigos QR SEPA. Un payload EPC válido consta de hasta 12 líneas: Service Tag (BCD), Versión, codificación UTF-8, Identificación (SCT), BIC opcional en el EEE, nombre del beneficiario (máx. 70 caracteres), IBAN, importe en formato EUR49.90, y referencia de pago (máx. 140 caracteres)."
       statsData={[
         { value: '11', label: 'Líneas en el payload EPC' },
         { value: '70', label: 'Máx. caracteres nombre beneficiario' },
@@ -70,8 +70,7 @@ export default function WissenEpcStandardPageEs() {
           2012. A lo largo de los años se han publicado varias revisiones para adaptarse
           a nuevas necesidades técnicas y corregir ambigüedades. La versión 2 (002) del
           estándar eliminó la obligatoriedad del BIC, que desde 2016 ya no es necesario
-          para transferencias SEPA nacionales ni para la mayoría de las internacionales
-          dentro de la zona SEPA.
+          para IBAN del EEE (sí lo es p. ej. para Suiza o Reino Unido).
         </p>
 
         <h3>¿Por qué se introdujo?</h3>
@@ -115,6 +114,7 @@ Max Mustermann GmbH
 DE89370400440532013000
 EUR199.99
 
+
 Factura FA-2024-015`}
           </pre>
         </div>
@@ -133,7 +133,7 @@ Factura FA-2024-015`}
           <strong>Valores posibles:</strong> <code>001</code> o <code>002</code><br />
           Indica la versión del estándar EPC utilizada. La versión <code>001</code> fue la
           original y requería el BIC obligatoriamente. La versión <code>002</code> hace el
-          BIC opcional. En la práctica, hoy se recomienda usar siempre <code>002</code>.
+          BIC opcional en el EEE. En la práctica, hoy se recomienda usar siempre <code>002</code>.
         </p>
 
         <h3>Línea 3: Codificación de caracteres</h3>
@@ -158,11 +158,12 @@ Factura FA-2024-015`}
         <p>
           <strong>Formato:</strong> 8 u 11 caracteres alfanuméricos, o vacío en versión 002<br />
           Ejemplo: <code>SSKMDEMMXXX</code><br />
-          En la versión 002 del estándar, el BIC es opcional. Si no se incluye, esta línea
+          En la versión 002 del estándar, el BIC es opcional para IBAN del EEE (obligatorio p. ej.
+          para Suiza/Reino Unido). Si no se incluye, esta línea
           debe estar vacía (línea en blanco). Desde la migración SEPA de 2016, los bancos
           de la zona SEPA pueden derivar el BIC a partir del IBAN, por lo que ya no es
           estrictamente necesario para la mayoría de los pagos nacionales e internacionales
-          dentro de SEPA. Sin embargo, algunos implementadores todavía lo requieren para
+          dentro del EEE. Sin embargo, algunos implementadores todavía lo requieren para
           mayor compatibilidad.
         </p>
 
@@ -354,25 +355,27 @@ Factura FA-2024-015`}
   iban,       // IBAN del beneficiario
   amount,     // Importe en euros (ej: 199.99) o null
   reference,  // Concepto de pago (máx. 140 chars)
-  bic = '',   // BIC (opcional en versión 002)
+  bic = '',   // BIC (opcional en el EEE en versión 002)
 }) {
   const amountStr = amount !== null
     ? 'EUR' + amount.toFixed(2)
     : '';
 
-  return [
+  const lines = [
     'BCD',          // Línea 1: Service Tag
     '002',          // Línea 2: Versión
     '1',            // Línea 3: UTF-8
     'SCT',          // Línea 4: SEPA Credit Transfer
-    bic,            // Línea 5: BIC (opcional)
+    bic,            // Línea 5: BIC (opcional en el EEE)
     name,           // Línea 6: Nombre beneficiario
     iban,           // Línea 7: IBAN
     amountStr,      // Línea 8: Importe
     '',             // Línea 9: Purpose (vacío)
     '',             // Línea 10: Ref. estructurada (vacío)
     reference,      // Línea 11: Concepto de pago
-  ].join('\\n');
+  ];
+  while (lines.at(-1) === '') lines.pop(); // quitar líneas vacías al final
+  return lines.join('\\n');
 }
 
 // Uso:
@@ -425,7 +428,7 @@ const payload = generateEPCPayload({
           </li>
           <li>
             <strong>Nivel de corrección de errores incorrecto:</strong> Generar el código
-            QR con nivel L o H en lugar del nivel M especificado por el EPC puede reducir
+            QR con nivel L en lugar del nivel M especificado por el EPC puede reducir
             la compatibilidad con algunas apps bancarias estrictas en la validación.
           </li>
           <li>

@@ -81,7 +81,7 @@ const problems = [
   },
   {
     title: 'QR code is damaged or blurry',
-    solution: 'Re-create the code. Use error correction level H for printed codes.',
+    solution: 'Re-create the code (our generator already uses level H).',
   },
   {
     title: 'Wrong app setting',

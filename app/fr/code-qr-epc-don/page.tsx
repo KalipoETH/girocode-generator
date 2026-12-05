@@ -26,7 +26,7 @@ export default function CodeQrEpcDonPage() {
           { value: '0 €', label: 'Frais de transaction' },
           { value: 'EPC069-12', label: 'Standard officiel' },
           { value: 'Libre', label: 'Montant optionnel' },
-          { value: '36', label: 'Pays zone SEPA' },
+          { value: '41', label: 'Pays zone SEPA' },
         ],
         body: (
           <>
