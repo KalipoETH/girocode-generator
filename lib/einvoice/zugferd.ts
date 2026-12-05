@@ -1,0 +1,59 @@
+/**
+ * Orchestrierung: Modell → Validierung → Berechnung → XML + PDF/A-3b.
+ * Läuft unverändert im Browser und in Node; Fonts/ICC kommen als Bytes vom Aufrufer.
+ * Kein Netzwerkzugriff, kein Logging von Rechnungsinhalten.
+ */
+import fontkit from '@cantoo/fontkit';
+import { PDFDocument } from '@cantoo/pdf-lib';
+import { calculateInvoice } from './calc';
+import { buildCii } from './cii';
+import { KLEINUNTERNEHMER_EXEMPTION_REASON, type EInvoice, type EInvoiceAssets } from './model';
+import { renderInvoicePage } from './pdf';
+import { finalizeAsZugferd } from './pdfa';
+import { EInvoiceValidationError, validateEInvoice } from './validate';
+
+export interface BuildOptions {
+  /** Zeitstempel für PDF-Metadaten; Standard: jetzt */
+  now?: Date;
+}
+
+/** Nur die sichtbare Rechnung als PDF (ohne PDF/A, ohne XML) – z. B. als Eingabe für Vergleichstests. */
+export async function buildVisualPdf(invoice: EInvoice, assets: EInvoiceAssets): Promise<PDFDocument> {
+  const calc = calculateInvoice(invoice, KLEINUNTERNEHMER_EXEMPTION_REASON);
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  doc.registerFontkit(fontkit);
+  const regular = await doc.embedFont(assets.fontRegular, { subset: true });
+  const bold = await doc.embedFont(assets.fontBold, { subset: true });
+  renderInvoicePage(doc, invoice, calc, { regular, bold });
+  return doc;
+}
+
+/** ZUGFeRD / Factur-X EN 16931: PDF/A-3b mit eingebetteter factur-x.xml. */
+export async function buildZugferdPdf(
+  invoice: EInvoice,
+  assets: EInvoiceAssets,
+  options: BuildOptions = {},
+): Promise<{ pdf: Uint8Array; xml: string }> {
+  const issues = validateEInvoice(invoice, 'factur-x-en16931');
+  if (issues.length) throw new EInvoiceValidationError(issues);
+
+  const calc = calculateInvoice(invoice, KLEINUNTERNEHMER_EXEMPTION_REASON);
+  const xml = buildCii(invoice, 'factur-x-en16931', calc);
+  const doc = await buildVisualPdf(invoice, assets);
+  const pdf = await finalizeAsZugferd(doc, {
+    xml,
+    iccProfile: assets.iccProfile,
+    title: `Rechnung ${invoice.number}`,
+    author: invoice.seller.name,
+    subject: `Rechnung ${invoice.number} an ${invoice.buyer.name}`,
+    date: options.now ?? new Date(),
+  });
+  return { pdf, xml };
+}
+
+/** XRechnung 3.0 in CII-Syntax (reines XML). */
+export function buildXRechnungCii(invoice: EInvoice): string {
+  const issues = validateEInvoice(invoice, 'xrechnung-cii');
+  if (issues.length) throw new EInvoiceValidationError(issues);
+  return buildCii(invoice, 'xrechnung-cii');
+}
