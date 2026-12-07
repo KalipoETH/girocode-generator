@@ -14,6 +14,7 @@ import {
   type CalculatedInvoice,
 } from './calc';
 import { KLEINUNTERNEHMER_EXEMPTION_REASON, type CiiProfile, type EInvoice, type Party } from './model';
+import { normalizeInvoice } from './normalize';
 import { el, text, type Node } from './xml';
 
 export const GUIDELINE_ID: Record<CiiProfile, string> = {
@@ -66,15 +67,17 @@ function party(tag: string, p: Party, isSeller: boolean): Node {
     ]),
     el('ram:URIUniversalCommunication', [text('ram:URIID', p.electronicAddress, { schemeID: 'EM' })]),
     p.taxNumber ? el('ram:SpecifiedTaxRegistration', [text('ram:ID', p.taxNumber, { schemeID: 'FC' })]) : null,
-    p.vatId ? el('ram:SpecifiedTaxRegistration', [text('ram:ID', p.vatId.replace(/\s+/g, '').toUpperCase(), { schemeID: 'VA' })]) : null,
+    p.vatId ? el('ram:SpecifiedTaxRegistration', [text('ram:ID', p.vatId, { schemeID: 'VA' })]) : null,
   ]);
 }
 
 export function buildCii(
-  invoice: EInvoice,
+  input: EInvoice,
   profile: CiiProfile,
-  calc: CalculatedInvoice = calculateInvoice(invoice, KLEINUNTERNEHMER_EXEMPTION_REASON),
+  calc: CalculatedInvoice = calculateInvoice(input, KLEINUNTERNEHMER_EXEMPTION_REASON),
 ): string {
+  // zentrale Bereinigung (idempotent): dieselben Werte wie im sichtbaren PDF
+  const invoice = normalizeInvoice(input);
   const isXRechnung = profile === 'xrechnung-cii';
   const delivery = invoice.delivery;
 
@@ -145,11 +148,11 @@ export function buildCii(
         el('ram:SpecifiedTradeSettlementPaymentMeans', [
           text('ram:TypeCode', PAYMENT_MEANS_SEPA_CT),
           el('ram:PayeePartyCreditorFinancialAccount', [
-            text('ram:IBANID', invoice.payment.iban.replace(/\s+/g, '').toUpperCase()),
+            text('ram:IBANID', invoice.payment.iban),
             text('ram:AccountName', invoice.payment.accountName),
           ]),
           el('ram:PayeeSpecifiedCreditorFinancialInstitution', [
-            text('ram:BICID', invoice.payment.bic?.replace(/\s+/g, '').toUpperCase()),
+            text('ram:BICID', invoice.payment.bic),
           ]),
         ]),
         ...taxes,

@@ -6,6 +6,7 @@
 import { DecimalFormatError, parseScaled } from './calc';
 import { unsupportedCharacters } from './charset';
 import { UNIT_CODES, type CiiProfile, type EInvoice, type Party } from './model';
+import { normalizeInvoice } from './normalize';
 import { validateSepaIban } from '../sepa';
 
 export interface EInvoiceIssue {
@@ -13,7 +14,12 @@ export interface EInvoiceIssue {
   path: string;
   code:
     | 'required'
+    /** Menge oder Einzelpreis: keine gültige Zahl größer als 0 */
     | 'format'
+    /** Länderkürzel nicht ISO 3166-1 alpha-2 */
+    | 'country'
+    /** Steuersatz keine gültige, nicht negative Zahl */
+    | 'rate'
     | 'date'
     | 'iban'
     | 'unit'
@@ -29,7 +35,10 @@ export interface EInvoiceIssue {
     | 'characters';
   /** zugehörige Geschäftsregel, falls vorhanden */
   rule?: string;
-  /** Zusatzangabe für die Meldung, z. B. die nicht darstellbaren Zeichen */
+  /**
+   * Zusatzangabe für die Meldung. Bei `characters`: die nicht darstellbaren Zeichen,
+   * durch Leerzeichen getrennt; messages.ts ergänzt Anführungszeichen und Codepunkt.
+   */
   detail?: string;
 }
 
@@ -53,7 +62,7 @@ function isValidDate(v: string | undefined): boolean {
 function checkParty(p: Party, prefix: string, issues: EInvoiceIssue[], xr: boolean, isSeller: boolean) {
   if (blank(p.name)) issues.push({ path: `${prefix}.name`, code: 'required', rule: isSeller ? 'BR-6' : 'BR-7' });
   if (!COUNTRY.test(p.address.country ?? ''))
-    issues.push({ path: `${prefix}.address.country`, code: 'format', rule: isSeller ? 'BR-9' : 'BR-11' });
+    issues.push({ path: `${prefix}.address.country`, code: 'country', rule: isSeller ? 'BR-9' : 'BR-11' });
   // XRechnung: Ort und PLZ für Verkäufer (BR-DE-3/-4) und Käufer (BR-DE-8/-9)
   if (xr || isSeller) {
     if (blank(p.address.city)) issues.push({ path: `${prefix}.address.city`, code: 'required', rule: isSeller ? 'BR-DE-3' : 'BR-DE-8' });
@@ -62,9 +71,9 @@ function checkParty(p: Party, prefix: string, issues: EInvoiceIssue[], xr: boole
   if (xr && blank(p.electronicAddress))
     issues.push({ path: `${prefix}.electronicAddress`, code: 'required', rule: isSeller ? 'XRechnung 3.0: BT-34' : 'XRechnung 3.0: BT-49' });
   // Die elektronische Adresse wird mit schemeID="EM" ausgegeben, muss also eine E-Mail-Adresse sein
-  if (!blank(p.electronicAddress) && !EMAIL.test((p.electronicAddress as string).trim()))
+  if (!blank(p.electronicAddress) && !EMAIL.test(p.electronicAddress as string))
     issues.push({ path: `${prefix}.electronicAddress`, code: 'email' });
-  if (!blank(p.vatId) && !VAT_ID.test((p.vatId as string).replace(/\s+/g, '').toUpperCase()))
+  if (!blank(p.vatId) && !VAT_ID.test(p.vatId as string))
     issues.push({ path: `${prefix}.vatId`, code: 'vat-id', rule: 'BR-CO-09' });
 }
 
@@ -100,7 +109,9 @@ function visibleTexts(inv: EInvoice): [string, string | undefined][] {
   ];
 }
 
-export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIssue[] {
+/** Prüft die Rechnung nach der zentralen Bereinigung (normalize.ts); die Eingabe bleibt unverändert. */
+export function validateEInvoice(invoice: EInvoice, profile: CiiProfile): EInvoiceIssue[] {
+  const inv = normalizeInvoice(invoice);
   const issues: EInvoiceIssue[] = [];
   const xr = profile === 'xrechnung-cii';
 
@@ -118,7 +129,7 @@ export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIs
     if (!c || blank(c.email)) issues.push({ path: 'seller.contact.email', code: 'required', rule: 'BR-DE-7' });
   }
   const contactEmail = inv.seller.contact?.email;
-  if (!blank(contactEmail) && !EMAIL.test((contactEmail as string).trim()))
+  if (!blank(contactEmail) && !EMAIL.test(contactEmail as string))
     issues.push({ path: 'seller.contact.email', code: 'email', rule: 'BR-DE-28' });
 
   // Leistungsdatum ist nach § 14 Abs. 4 Nr. 6 UStG Pflicht (EN 16931 selbst: optional)
@@ -137,7 +148,7 @@ export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIs
     issues.push({ path: 'paymentTerms', code: 'payment-terms-or-due-date', rule: 'BR-CO-25' });
 
   if (validateSepaIban(inv.payment.iban) !== null) issues.push({ path: 'payment.iban', code: 'iban', rule: 'BR-DE-19' });
-  if (!blank(inv.payment.bic) && !BIC.test((inv.payment.bic as string).replace(/\s+/g, '').toUpperCase()))
+  if (!blank(inv.payment.bic) && !BIC.test(inv.payment.bic as string))
     issues.push({ path: 'payment.bic', code: 'bic' });
 
   if (inv.lines.length === 0) issues.push({ path: 'lines', code: 'no-lines', rule: 'BR-16' });
@@ -147,21 +158,28 @@ export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIs
     const p = `lines[${i}]`;
     if (blank(l.name)) issues.push({ path: `${p}.name`, code: 'required', rule: 'BR-25' });
     if (!(UNIT_CODES as readonly string[]).includes(l.unitCode)) issues.push({ path: `${p}.unitCode`, code: 'unit', rule: 'BR-23' });
-    for (const [field, value, scale] of [
-      ['quantity', l.quantity, 4],
-      ['unitPrice', l.unitPrice, 4],
-      ['vatRate', l.vatRate, 2],
+    for (const [field, value] of [
+      ['quantity', l.quantity],
+      ['unitPrice', l.unitPrice],
     ] as const) {
       try {
-        const v = parseScaled(value, scale);
-        if (field !== 'vatRate' && v <= BigInt(0)) issues.push({ path: `${p}.${field}`, code: 'format' });
+        if (parseScaled(value, 4) <= BigInt(0)) issues.push({ path: `${p}.${field}`, code: 'format' });
       } catch (e) {
         if (e instanceof DecimalFormatError) issues.push({ path: `${p}.${field}`, code: 'format' });
         else throw e;
       }
     }
-    const rateIsZero = /^0+(\.0+)?$/.test(l.vatRate.trim());
-    if ((l.vatCategory === 'S') === rateIsZero)
+    let rateValid = true;
+    try {
+      rateValid = parseScaled(l.vatRate, 2) >= BigInt(0);
+    } catch (e) {
+      if (e instanceof DecimalFormatError) rateValid = false;
+      else throw e;
+    }
+    if (!rateValid) issues.push({ path: `${p}.vatRate`, code: 'rate' });
+    const rateIsZero = /^0+(\.0+)?$/.test(l.vatRate);
+    // nur bei gültigem Satz prüfen, sonst stünden zwei Meldungen am selben Feld
+    if (rateValid && (l.vatCategory === 'S') === rateIsZero)
       issues.push({ path: `${p}.vatRate`, code: 'vat-category-rate', rule: l.vatCategory === 'S' ? 'BR-S-05' : `BR-${l.vatCategory}-05` });
     if (l.vatCategory === 'S' || l.vatCategory === 'E' || l.vatCategory === 'Z') needsSellerTaxId = true;
   });

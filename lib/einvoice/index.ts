@@ -8,5 +8,6 @@ export { buildCii } from './cii';
 export { validateEInvoice, EInvoiceValidationError, type EInvoiceIssue } from './validate';
 export { buildZugferdPdf, buildXRechnungCii, buildVisualPdf, type BuildOptions } from './zugferd';
 export { inspectLogo, LogoError, LOGO_MAX_BYTES, type LogoInfo, type LogoErrorCode } from './logo';
+export { normalizeInvoice } from './normalize';
 export { unsupportedCharacters } from './charset';
 export { describeIssue, fieldLabel, EINVOICE_LOCALES, type EInvoiceLocale } from './messages';

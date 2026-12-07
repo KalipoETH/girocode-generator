@@ -15,6 +15,7 @@ import { createRequire } from 'node:module';
 import { calculateInvoice, formatCents, formatPrice, formatQuantity, formatRate } from '../../lib/einvoice/calc';
 import { sellerIdentifier } from '../../lib/einvoice/cii';
 import { KLEINUNTERNEHMER_EXEMPTION_REASON, type EInvoice, type EInvoiceAssets, type Party } from '../../lib/einvoice/model';
+import { normalizeInvoice } from '../../lib/einvoice/normalize';
 import { buildVisualPdf } from '../../lib/einvoice/zugferd';
 import { fixtures } from './fixtures';
 
@@ -175,7 +176,9 @@ async function extractFacturX(pdf: Uint8Array): Promise<string> {
 const service = new InvoiceService(logger);
 const now = new Date('2026-12-05T12:00:00Z');
 
-for (const [name, f] of Object.entries(fixtures)) {
+for (const [name, fixture] of Object.entries(fixtures)) {
+  // e-invoice-eu bereinigt nicht selbst: dieselbe zentrale Normalisierung wie in Option A
+  const f = { ...fixture, invoice: normalizeInvoice(fixture.invoice) };
   const logo = f.logo ? readFileSync(join(root, 'scripts/einvoice/fixture-assets', f.logo)) : undefined;
   const visual = await buildVisualPdf(f.invoice, assets, { logo });
   visual.setTitle(`Rechnung ${f.invoice.number}`);

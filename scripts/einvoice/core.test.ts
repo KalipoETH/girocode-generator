@@ -9,8 +9,9 @@ import { PDF_CHARSET_RANGES, unsupportedCharacters } from '../../lib/einvoice/ch
 import { inspectLogo, LogoError } from '../../lib/einvoice/logo';
 import { describeIssue, EINVOICE_LOCALES, fieldLabel } from '../../lib/einvoice/messages';
 import { asKleinunternehmer, type EInvoiceAssets } from '../../lib/einvoice/model';
+import { normalizeInvoice } from '../../lib/einvoice/normalize';
 import { validateEInvoice, type EInvoiceIssue } from '../../lib/einvoice/validate';
-import { buildZugferdPdf } from '../../lib/einvoice/zugferd';
+import { buildVisualPdf, buildXRechnungCii, buildZugferdPdf } from '../../lib/einvoice/zugferd';
 import { fixtures } from './fixtures';
 
 const root = process.cwd();
@@ -107,6 +108,9 @@ test('asKleinunternehmer setzt alle Positionen auf E/0 und lässt die Eingabe un
   assert.deepEqual(validateEInvoice(ku, 'xrechnung-cii'), []);
 });
 
+// Alle Codes außer seller-tax-id/seller-identifier/no-lines, die eigene Tests haben
+const ALL_CODES = ['required', 'format', 'country', 'rate', 'date', 'iban', 'unit', 'vat-category-rate', 'payment-terms-or-due-date', 'email', 'vat-id', 'bic', 'period', 'characters'];
+
 test('Meldungen: jeder Code und jedes Feld in allen fünf Sprachen', () => {
   const inv = base();
   inv.number = '';
@@ -119,12 +123,15 @@ test('Meldungen: jeder Code und jedes Feld in allen fünf Sprachen', () => {
   inv.lines[0].name = 'Ω';
   inv.lines[1].unitCode = 'XXX' as never;
   inv.lines[1].vatRate = '0';
+  inv.lines[0].vatRate = 'x';
+  inv.buyer.address.country = 'Deutschland';
   delete inv.dueDate;
   delete inv.paymentTerms;
   delete inv.buyerReference;
   inv.delivery = { periodStart: '2026-02-01', periodEnd: '2026-01-01' };
   const issues = validateEInvoice(inv, 'xrechnung-cii');
-  assert.ok(issues.length >= 12);
+  assert.ok(issues.length >= 14);
+  assert.deepEqual([...new Set(issues.map((i) => i.code))].sort(), [...ALL_CODES].sort());
   for (const locale of EINVOICE_LOCALES) {
     for (const issue of issues) {
       const text = describeIssue(issue, locale);
@@ -136,8 +143,13 @@ test('Meldungen: jeder Code und jedes Feld in allen fünf Sprachen', () => {
   assert.equal(fieldLabel('lines[1].quantity', 'de'), 'Position 2 – Menge');
   assert.equal(
     describeIssue({ path: 'lines[0].name', code: 'characters', detail: 'Ω' }, 'en'),
-    'Line 1 – Item name: The PDF cannot display these characters: Ω',
+    'Line 1 – Item name: The PDF cannot display these characters: “Ω” (U+03A9)',
   );
+  assert.equal(
+    describeIssue({ path: 'notes[0]', code: 'characters', detail: '→ 🙂 \u0007' }, 'de'),
+    'Bemerkung 1: Diese Zeichen kann das PDF nicht darstellen: „→“ (U+2192), „🙂“ (U+1F642), „\u0007“ (U+0007)',
+  );
+  assert.equal(fieldLabel('payment.remittance', 'es'), 'Referencia de pago');
 });
 
 test('Logo: Formate erkennen, CMYK und Unbekanntes ablehnen', () => {
@@ -168,4 +180,115 @@ test('PDF-Erzeugung ist bei festem Zeitstempel reproduzierbar', async () => {
   const b = await buildZugferdPdf(base(), assets, { now, logo: image('logo-alpha.png') });
   assert.equal(a.xml, b.xml);
   assert.equal(a.pdf.length, b.pdf.length);
+});
+
+test('Fehlercodes: Länderkürzel → country, Steuersatz → rate, format nur für Menge und Einzelpreis', () => {
+  const inv = base();
+  inv.seller.address.country = 'de';
+  inv.buyer.address.country = 'DEU';
+  inv.lines[0].vatRate = '19,0';
+  inv.lines[1].vatRate = '-7';
+  inv.lines[1].quantity = 'zwei';
+  inv.lines[1].unitPrice = '0';
+  const issues = validateEInvoice(inv, 'factur-x-en16931');
+  assert.deepEqual(codesAt(issues, 'seller.address.country'), ['country']);
+  assert.deepEqual(codesAt(issues, 'buyer.address.country'), ['country']);
+  assert.deepEqual(codesAt(issues, 'lines[0].vatRate'), ['rate']);
+  assert.deepEqual(codesAt(issues, 'lines[1].vatRate'), ['rate']);
+  assert.deepEqual(codesAt(issues, 'lines[1].quantity'), ['format']);
+  assert.deepEqual(codesAt(issues, 'lines[1].unitPrice'), ['format']);
+  assert.deepEqual(issues.filter((i) => i.code === 'format').map((i) => i.path), ['lines[1].quantity', 'lines[1].unitPrice']);
+  // ungültiger Satz bei befreiter Position: nur rate, nicht zusätzlich vat-category-rate
+  const ku = base();
+  ku.lines[0].vatCategory = 'E';
+  ku.lines[0].vatRate = 'abc';
+  assert.deepEqual(codesAt(validateEInvoice(ku, 'factur-x-en16931'), 'lines[0].vatRate'), ['rate']);
+  assert.equal(describeIssue({ path: 'buyer.address.country', code: 'country' }, 'de'), 'Rechnungsempfänger – Land: Bitte ein gültiges Länderkürzel wie DE oder AT angeben.');
+  assert.equal(describeIssue({ path: 'lines[0].vatRate', code: 'rate' }, 'de'), 'Position 1 – Steuersatz: Bitte einen gültigen Steuersatz eingeben, z. B. 19 oder 7.');
+  assert.equal(describeIssue({ path: 'lines[0].quantity', code: 'format' }, 'de'), 'Position 1 – Menge: Bitte eine gültige Zahl größer als 0 eingeben.');
+});
+
+test('Normalisierung: einzeilige und mehrzeilige Felder, Null-Breite-Zeichen, Kennungen', () => {
+  const raw = structuredClone(fixtures['07-whitespace-normalization'].invoice);
+  const before = structuredClone(raw);
+  const n = normalizeInvoice(raw);
+  assert.deepEqual(raw, before, 'Eingabe bleibt unverändert');
+  assert.deepEqual(normalizeInvoice(n), n, 'idempotent');
+  assert.equal(n.number, 'RE-2026 0007');
+  assert.equal(n.buyerReference, 'Bestellung 4712 vom 01.12.');
+  assert.equal(n.seller.name, 'Muster Webdesign GmbH');
+  assert.deepEqual(n.seller.address, { line1: 'Musterstraße 1', line2: 'Hof 2. OG', postcode: '12345', city: 'Musterstadt', country: 'DE' });
+  assert.equal(n.seller.vatId, 'DE123456789');
+  assert.equal(n.seller.taxNumber, '12/345/ 67890');
+  assert.equal(n.seller.electronicAddress, 'rechnung@muster-webdesign.example.com');
+  assert.deepEqual(n.seller.contact, { name: 'Max Mustermann', phone: '+49 30 1234567', email: 'max@muster-webdesign.example.com' });
+  assert.equal(n.buyer.name, 'Beispiel AG');
+  assert.equal(n.buyer.address.line1, 'Beispielweg 2');
+  assert.equal(n.buyer.address.city, 'Beispiel stadt');
+  assert.equal(n.buyer.vatId, 'DE987654321');
+  assert.deepEqual(n.payment, { iban: 'DE02120300000000202051', bic: 'BYLADEM1001', accountName: 'Muster Webdesign GmbH', remittance: 'RE-2026 0007' });
+  // mehrzeilig: Zeilenumbrüche bleiben, Tabs werden Leerzeichen
+  assert.equal(n.paymentTerms, 'Zahlbar innerhalb von 14 Tagen.\nSkonto: 2 % bei Zahlung binnen 7 Tagen.');
+  assert.deepEqual(n.notes, ['Erste Zeile der Bemerkung.\nZweite Zeile mit Tab.']);
+  assert.equal(n.lines[0].name, 'Beratung vor Ort (Workshop)');
+  assert.equal(n.lines[0].description, 'Tag 1: Analyse\nTag 2: Umsetzung');
+  assert.doesNotMatch(JSON.stringify(n), /\\t|\\r|\\u200b|\\u2060|\\ufeff/i);
+  // keine zusätzlichen Schlüssel für nicht gesetzte optionale Felder
+  assert.ok(!('identifier' in n.buyer) && !('contact' in n.buyer) && !('vatExemptionReason' in n));
+});
+
+test('Normalisierung: Null-Breite-Zeichen lösen keine characters-Meldung aus', () => {
+  const inv = base();
+  inv.lines[0].name = 'Web​design‌ ‍Re⁠launch﻿';
+  assert.deepEqual(validateEInvoice(inv, 'xrechnung-cii'), []);
+  assert.match(buildXRechnungCii(inv), /<ram:Name>Webdesign Relaunch<\/ram:Name>/);
+});
+
+test('PDF und XML zeigen identische Werte für USt-IdNr., IBAN und BIC', async () => {
+  const inv = structuredClone(fixtures['07-whitespace-normalization'].invoice);
+  const { xml } = await buildZugferdPdf(inv, assets, { now: new Date('2026-12-05T12:00:00Z') });
+  assert.match(xml, /<ram:ID schemeID="VA">DE123456789<\/ram:ID>/);
+  assert.match(xml, /<ram:ID schemeID="VA">DE987654321<\/ram:ID>/);
+  assert.match(xml, /<ram:IBANID>DE02120300000000202051<\/ram:IBANID>/);
+  assert.match(xml, /<ram:BICID>BYLADEM1001<\/ram:BICID>/);
+  assert.match(xml, /<ram:Name>Muster Webdesign GmbH<\/ram:Name>/);
+  assert.match(xml, /<ram:LineOne>Musterstraße 1<\/ram:LineOne>/);
+  assert.match(xml, /<ram:Content>Erste Zeile der Bemerkung\.\nZweite Zeile mit Tab\.<\/ram:Content>/);
+  assert.doesNotMatch(xml, /[\t\r​-‍⁠﻿]/);
+  assert.equal(buildXRechnungCii(inv).includes('<ram:IBANID>DE02120300000000202051</ram:IBANID>'), true);
+
+  // Text des sichtbaren PDFs: jede gezeichnete Zeichenkette über PDFPage.drawText mitschneiden
+  const doc = await buildVisualPdf(inv, assets);
+  const { PDFPage } = await import('@cantoo/pdf-lib');
+  const drawn: string[] = [];
+  const original = PDFPage.prototype.drawText;
+  PDFPage.prototype.drawText = function (text: string, ...rest: unknown[]) {
+    drawn.push(text);
+    return (original as (...a: unknown[]) => void).call(this, text, ...rest);
+  };
+  try {
+    await buildVisualPdf(inv, assets);
+  } finally {
+    PDFPage.prototype.drawText = original;
+  }
+  assert.ok(doc.getPageCount() >= 1);
+  const footer = drawn.find((t) => t.includes('USt-IdNr.'));
+  assert.ok(footer?.includes('USt-IdNr. DE123456789'), footer);
+  assert.ok(drawn.includes('DE02 1203 0000 0000 2020 51'), 'IBAN in Vierergruppen');
+  assert.ok(drawn.includes('BYLADEM1001'), 'BIC wie im XML');
+  assert.ok(drawn.includes('Muster Webdesign GmbH'));
+  assert.ok(drawn.includes('Musterstraße 1'));
+  assert.ok(drawn.every((t) => !/[\t\n\r​-‍⁠﻿]/.test(t)), 'kein Steuer- oder Null-Breite-Zeichen im PDF-Text');
+});
+
+test('Logo: PNG interlaced und JPEG progressiv werden angenommen', async () => {
+  assert.deepEqual(inspectLogo(image('logo-interlaced.png')), { format: 'png', width: 400, height: 120 });
+  assert.deepEqual(inspectLogo(image('logo-progressive.jpg')), { format: 'jpeg', width: 400, height: 120 });
+  // Kennzeichen in den Dateien selbst: IHDR-Interlace-Byte = 1 (Adam7) bzw. SOF2-Marker (FF C2)
+  assert.equal(image('logo-interlaced.png')[28], 1);
+  assert.ok(image('logo-progressive.jpg').includes(Buffer.from([0xff, 0xc2])));
+  for (const name of ['logo-interlaced.png', 'logo-progressive.jpg']) {
+    const { pdf } = await buildZugferdPdf(base(), assets, { now: new Date('2026-12-05T12:00:00Z'), logo: image(name) });
+    assert.ok(pdf.length > 10_000, name);
+  }
 });

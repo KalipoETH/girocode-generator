@@ -26,6 +26,20 @@ const CODE: Record<EInvoiceIssue['code'], Texts> = {
     es: 'Introduce un número válido mayor que 0.',
     it: 'Inserisci un numero valido maggiore di 0.',
   },
+  country: {
+    de: 'Bitte ein gültiges Länderkürzel wie DE oder AT angeben.',
+    en: 'Please enter a valid country code such as DE or AT.',
+    fr: 'Veuillez indiquer un code pays valide, par exemple DE ou AT.',
+    es: 'Indica un código de país válido, por ejemplo DE o AT.',
+    it: 'Indica un codice paese valido, ad esempio DE o AT.',
+  },
+  rate: {
+    de: 'Bitte einen gültigen Steuersatz eingeben, z. B. 19 oder 7.',
+    en: 'Please enter a valid VAT rate, e.g. 19 or 7.',
+    fr: 'Veuillez saisir un taux de TVA valide, par exemple 19 ou 7.',
+    es: 'Introduce un tipo de IVA válido, por ejemplo 19 o 7.',
+    it: "Inserisci un'aliquota IVA valida, ad esempio 19 o 7.",
+  },
   date: {
     de: 'Bitte ein gültiges Datum eingeben.',
     en: 'Please enter a valid date.',
@@ -147,7 +161,7 @@ const FIELD: Record<string, Texts> = {
   'payment.iban': { de: 'IBAN', en: 'IBAN', fr: 'IBAN', es: 'IBAN', it: 'IBAN' },
   'payment.bic': { de: 'BIC', en: 'BIC', fr: 'BIC', es: 'BIC', it: 'BIC' },
   'payment.accountName': { de: 'Kontoinhaber', en: 'Account holder', fr: 'Titulaire du compte', es: 'Titular de la cuenta', it: 'Intestatario del conto' },
-  'payment.remittance': { de: 'Verwendungszweck', en: 'Payment reference', fr: 'Référence de paiement', es: 'Concepto', it: 'Causale' },
+  'payment.remittance': { de: 'Verwendungszweck', en: 'Payment reference', fr: 'Référence de paiement', es: 'Referencia de pago', it: 'Causale' },
   notes: { de: 'Bemerkung', en: 'Note', fr: 'Remarque', es: 'Observación', it: 'Nota' },
   lines: { de: 'Positionen', en: 'Line items', fr: 'Lignes', es: 'Líneas', it: 'Righe' },
   line: { de: 'Position', en: 'Line', fr: 'Ligne', es: 'Línea', it: 'Riga' },
@@ -171,8 +185,31 @@ export function fieldLabel(path: string, locale: EInvoiceLocale): string {
   return t(path) ?? path;
 }
 
+/** Anführungszeichen je Sprache für die Anzeige einzelner Zeichen. */
+const QUOTES: Record<EInvoiceLocale, readonly [string, string]> = {
+  de: ['„', '“'],
+  en: ['“', '”'],
+  fr: ['«\u00a0', '\u00a0»'],
+  es: ['«', '»'],
+  it: ['«', '»'],
+};
+
+/** Zeichen mit Codepunkt, z. B. „→“ (U+2192) – auch unsichtbare Zeichen bleiben so erkennbar. */
+function describeCharacters(detail: string, locale: EInvoiceLocale): string {
+  const [open, close] = QUOTES[locale];
+  return detail
+    .split(' ')
+    .filter(Boolean)
+    .map((ch) => {
+      const cp = (ch.codePointAt(0) as number).toString(16).toUpperCase().padStart(4, '0');
+      return `${open}${ch}${close} (U+${cp})`;
+    })
+    .join(', ');
+}
+
 /** Vollständige Meldung: „<Feld>: <Text>“. */
 export function describeIssue(issue: EInvoiceIssue, locale: EInvoiceLocale): string {
-  const message = CODE[issue.code][locale].replace('{detail}', issue.detail ?? '');
+  const detail = issue.code === 'characters' ? describeCharacters(issue.detail ?? '', locale) : (issue.detail ?? '');
+  const message = CODE[issue.code][locale].replace('{detail}', detail);
   return `${fieldLabel(issue.path, locale)}: ${message}`;
 }

@@ -5,6 +5,7 @@
 import { rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from '@cantoo/pdf-lib';
 import { formatCents, formatQuantity, formatRate, formatPrice, type CalculatedInvoice } from './calc';
 import type { EInvoice, Party, UnitCode } from './model';
+import { groupIban } from './normalize';
 
 const A4: [number, number] = [595.28, 841.89];
 const MARGIN = 50;
@@ -223,7 +224,7 @@ export function renderInvoicePage(doc: PDFDocument, inv: EInvoice, calc: Calcula
   const pay = inv.payment;
   const payLines: [string, string | undefined][] = [
     ['Kontoinhaber', pay.accountName],
-    ['IBAN', pay.iban.replace(/\s+/g, '').toUpperCase().replace(/(.{4})/g, '$1 ').trim()],
+    ['IBAN', groupIban(pay.iban)],
     ['BIC', pay.bic],
     ['Verwendungszweck', pay.remittance || inv.number],
   ];

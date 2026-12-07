@@ -9,6 +9,7 @@ import { calculateInvoice } from './calc';
 import { buildCii } from './cii';
 import { KLEINUNTERNEHMER_EXEMPTION_REASON, type EInvoice, type EInvoiceAssets } from './model';
 import { inspectLogo } from './logo';
+import { normalizeInvoice } from './normalize';
 import { renderInvoicePage } from './pdf';
 import { finalizeAsZugferd } from './pdfa';
 import { EInvoiceValidationError, validateEInvoice } from './validate';
@@ -22,10 +23,11 @@ export interface BuildOptions {
 
 /** Nur die sichtbare Rechnung als PDF (ohne PDF/A, ohne XML) – z. B. als Eingabe für Vergleichstests. */
 export async function buildVisualPdf(
-  invoice: EInvoice,
+  input: EInvoice,
   assets: EInvoiceAssets,
   options: Pick<BuildOptions, 'logo'> = {},
 ): Promise<PDFDocument> {
+  const invoice = normalizeInvoice(input);
   const calc = calculateInvoice(invoice, KLEINUNTERNEHMER_EXEMPTION_REASON);
   const doc = await PDFDocument.create({ updateMetadata: false });
   doc.registerFontkit(fontkit);
@@ -43,10 +45,12 @@ export async function buildVisualPdf(
 
 /** ZUGFeRD / Factur-X EN 16931: PDF/A-3b mit eingebetteter factur-x.xml. */
 export async function buildZugferdPdf(
-  invoice: EInvoice,
+  input: EInvoice,
   assets: EInvoiceAssets,
   options: BuildOptions = {},
 ): Promise<{ pdf: Uint8Array; xml: string }> {
+  // einmal bereinigen: Validierung, XML, sichtbares PDF und Metadaten nutzen dieselben Werte
+  const invoice = normalizeInvoice(input);
   const issues = validateEInvoice(invoice, 'factur-x-en16931');
   if (issues.length) throw new EInvoiceValidationError(issues);
 
@@ -65,7 +69,8 @@ export async function buildZugferdPdf(
 }
 
 /** XRechnung 3.0 in CII-Syntax (reines XML). */
-export function buildXRechnungCii(invoice: EInvoice): string {
+export function buildXRechnungCii(input: EInvoice): string {
+  const invoice = normalizeInvoice(input);
   const issues = validateEInvoice(invoice, 'xrechnung-cii');
   if (issues.length) throw new EInvoiceValidationError(issues);
   return buildCii(invoice, 'xrechnung-cii');

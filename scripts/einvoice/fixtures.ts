@@ -220,4 +220,76 @@ export const fixtures: Record<string, Fixture> = {
     // 100,00 + 37,75 = 137,75; USt 0,00
     expected: { net: '137.75', tax: '0.00', gross: '137.75', breakdown: [{ category: 'E', rate: '0', basis: '137.75', tax: '0.00' }] },
   },
+
+  '07-whitespace-normalization': {
+    comment:
+      'Leerraum und unsichtbare Zeichen in der Eingabe: Tab und Zeilenumbruch in Namen und Adressen, Null-Breite-Zeichen ' +
+      '(U+200B, U+FEFF, U+2060), USt-IdNr./IBAN/BIC klein und mit Leerzeichen. Mehrzeilige Beschreibung, Bemerkung und ' +
+      'Zahlungsbedingungen behalten ihre Zeilenumbrüche.',
+    invoice: {
+      number: ' RE-2026\t0007\n',
+      issueDate: '2026-12-07',
+      buyerReference: 'Bestellung\t4712\r\nvom 01.12.',
+      seller: {
+        name: 'Muster\tWebdesign\nGmbH',
+        address: { line1: 'Musterstraße\t1\r\n', line2: 'Hof\n2.  OG', postcode: ' 12345\t', city: 'Muster​stadt', country: 'DE' },
+        vatId: 'de 123 456\t789',
+        taxNumber: '12/345/\n67890',
+        electronicAddress: '﻿rechnung@muster-webdesign.example.com ',
+        contact: { name: 'Max\tMustermann', phone: '+49 30\t1234567', email: 'max@muster-webdesign.example.com\n' },
+      },
+      buyer: {
+        name: 'Beispiel\r\nAG',
+        address: { line1: 'Beispielweg\n2', postcode: '54321', city: 'Beispiel\tstadt', country: 'DE' },
+        vatId: 'DE 987 654 321',
+        electronicAddress: 'buchhaltung@beispiel-ag.example.com',
+      },
+      delivery: { date: '2026-12-05' },
+      dueDate: '2026-12-21',
+      paymentTerms: 'Zahlbar innerhalb von 14 Tagen.\r\nSkonto:\t2 % bei Zahlung binnen 7 Tagen.',
+      payment: { iban: 'de02 1203\t0000 0000 2020 51', bic: 'bylade m1001', accountName: 'Muster\tWebdesign  GmbH', remittance: 'RE-2026\n0007' },
+      notes: ['Erste Zeile der Bemerkung.\nZweite Zeile\tmit Tab.⁠'],
+      lines: [
+        { name: 'Beratung\tvor Ort\n(Workshop)', description: 'Tag 1: Analyse\nTag 2:\tUmsetzung', quantity: '2', unitCode: 'DAY', unitPrice: '450.00', vatCategory: 'S', vatRate: '19' },
+        { name: 'Reisekosten', quantity: '1', unitCode: 'LS', unitPrice: '80.50', vatCategory: 'S', vatRate: '19' },
+      ],
+    },
+    // 900,00 + 80,50 = 980,50; 19 % = 186,295 → 186,30; brutto 1166,80
+    expected: { net: '980.50', tax: '186.30', gross: '1166.80', breakdown: [{ category: 'S', rate: '19', basis: '980.50', tax: '186.30' }] },
+  },
+
+  '08-logo-png-interlaced': {
+    comment: 'Logo als PNG mit Adam7-Interlacing (8 Bit RGB).',
+    logo: 'logo-interlaced.png',
+    invoice: {
+      number: 'RE-2026-0008',
+      issueDate: '2026-12-07',
+      buyerReference: 'Bestellung 4713',
+      seller: sellerGmbH,
+      buyer,
+      delivery: { date: '2026-12-04' },
+      dueDate: '2026-12-21',
+      payment: { ...payment, remittance: 'RE-2026-0008' },
+      lines: [{ name: 'Logo-Entwurf', quantity: '1', unitCode: 'LS', unitPrice: '300.00', vatCategory: 'S', vatRate: '19' }],
+    },
+    expected: { net: '300.00', tax: '57.00', gross: '357.00', breakdown: [{ category: 'S', rate: '19', basis: '300.00', tax: '57.00' }] },
+  },
+
+  '09-logo-jpeg-progressive': {
+    comment: 'Logo als progressives JPEG (SOF2, RGB).',
+    logo: 'logo-progressive.jpg',
+    invoice: {
+      number: 'RE-2026-0009',
+      issueDate: '2026-12-07',
+      buyerReference: 'Bestellung 4714',
+      seller: sellerGmbH,
+      buyer,
+      delivery: { date: '2026-12-04' },
+      dueDate: '2026-12-21',
+      payment: { ...payment, remittance: 'RE-2026-0009' },
+      lines: [{ name: 'Bildbearbeitung', quantity: '2', unitCode: 'HUR', unitPrice: '75.00', vatCategory: 'S', vatRate: '7' }],
+    },
+    // 150,00; 7 % = 10,50; brutto 160,50
+    expected: { net: '150.00', tax: '10.50', gross: '160.50', breakdown: [{ category: 'S', rate: '7', basis: '150.00', tax: '10.50' }] },
+  },
 };
