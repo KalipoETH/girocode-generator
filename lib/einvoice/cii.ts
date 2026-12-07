@@ -66,7 +66,7 @@ function party(tag: string, p: Party, isSeller: boolean): Node {
     ]),
     el('ram:URIUniversalCommunication', [text('ram:URIID', p.electronicAddress, { schemeID: 'EM' })]),
     p.taxNumber ? el('ram:SpecifiedTaxRegistration', [text('ram:ID', p.taxNumber, { schemeID: 'FC' })]) : null,
-    p.vatId ? el('ram:SpecifiedTaxRegistration', [text('ram:ID', p.vatId, { schemeID: 'VA' })]) : null,
+    p.vatId ? el('ram:SpecifiedTaxRegistration', [text('ram:ID', p.vatId.replace(/\s+/g, '').toUpperCase(), { schemeID: 'VA' })]) : null,
   ]);
 }
 

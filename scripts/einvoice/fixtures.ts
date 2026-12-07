@@ -1,8 +1,8 @@
 /**
- * Drei Beispielrechnungen mit rein fiktiven Daten (Musterfirmen, example.com,
+ * Beispielrechnungen mit rein fiktiven Daten (Musterfirmen, example.com,
  * Test-IBAN DE02120300000000202051). Erwartete Summen sind von Hand nachgerechnet.
  */
-import type { EInvoice, Party } from '../../lib/einvoice/model';
+import { asKleinunternehmer, type EInvoice, type InvoiceLine, type Party } from '../../lib/einvoice/model';
 
 const buyer: Party = {
   name: 'Beispiel AG',
@@ -30,7 +30,25 @@ export interface Fixture {
   /** erwartete Summen in Euro (Strings, Punkt als Dezimaltrenner) */
   expected: { net: string; tax: string; gross: string; breakdown: { category: string; rate: string; basis: string; tax: string }[] };
   comment: string;
+  /** Logo-Datei aus scripts/einvoice/fixture-assets/ für das sichtbare PDF */
+  logo?: string;
 }
+
+/** 45 Positionen: Position i kostet i,00 € netto (Summe 1 + 2 + … + 45 = 1035,00). */
+const manyLines: InvoiceLine[] = Array.from({ length: 45 }, (_, i) => ({
+  name:
+    i === 0
+      ? 'Übersetzung „Zażółć gęślą jaźń“ & Lektorat <Entwurf>'
+      : i === 1
+        ? 'Crème brûlée – Señor Åström, Œuvre n° 7, 10 ‰ Rabatt – 5 €'
+        : `Wartungspaket Stufe ${i + 1}`,
+  description: i % 9 === 0 ? 'Mehrzeilige Beschreibung, die im PDF umbrochen wird, damit der Seitenumbruch der Positionstabelle mit unterschiedlich hohen Zeilen geprüft wird.' : undefined,
+  quantity: '1',
+  unitCode: 'C62',
+  unitPrice: `${i + 1}.00`,
+  vatCategory: 'S',
+  vatRate: '19',
+}));
 
 export const fixtures: Record<string, Fixture> = {
   '01-standard-19': {
@@ -118,5 +136,88 @@ export const fixtures: Record<string, Fixture> = {
     },
     // 240,00 + 100,00 + 11,40 = 351,40; USt 0,00
     expected: { net: '351.40', tax: '0.00', gross: '351.40', breakdown: [{ category: 'E', rate: '0', basis: '351.40', tax: '0.00' }] },
+  },
+
+  '04-zero-rated-logo-png': {
+    comment: 'Regelbesteuerung 19 % gemischt mit Kategorie Z (0 %), Käufer in Österreich, PNG-Logo mit Transparenz.',
+    logo: 'logo-alpha.png',
+    invoice: {
+      number: 'RE-2026-0004',
+      issueDate: '2026-12-04',
+      buyerReference: 'Bestellung 4711',
+      seller: sellerGmbH,
+      buyer: {
+        name: 'Beispiel Handels GmbH',
+        address: { line1: 'Beispielgasse 3', line2: 'Stiege 2, Tür 5', postcode: '1010', city: 'Wien', country: 'AT' },
+        vatId: 'ATU12345678',
+        electronicAddress: 'rechnung@beispiel-handel.example.com',
+      },
+      delivery: { date: '2026-12-01' },
+      dueDate: '2026-12-18',
+      payment: { ...payment, remittance: 'RE-2026-0004' },
+      lines: [
+        { name: 'Schulung Barrierefreiheit', quantity: '1', unitCode: 'DAY', unitPrice: '100.00', vatCategory: 'S', vatRate: '19' },
+        { name: 'Musterartikel zum Nullsatz', quantity: '2', unitCode: 'C62', unitPrice: '25.00', vatCategory: 'Z', vatRate: '0' },
+      ],
+    },
+    // 100,00 zu 19 % = 19,00; 50,00 zu 0 %; netto 150,00; brutto 169,00
+    expected: {
+      net: '150.00',
+      tax: '19.00',
+      gross: '169.00',
+      breakdown: [
+        { category: 'S', rate: '19', basis: '100.00', tax: '19.00' },
+        { category: 'Z', rate: '0', basis: '50.00', tax: '0.00' },
+      ],
+    },
+  },
+
+  '05-multipage-special-chars-jpeg': {
+    comment: '45 Positionen über mehrere Seiten, Sonderzeichen (polnisch, französisch, &, <, „“), RGB-JPEG-Logo.',
+    logo: 'logo-rgb.jpg',
+    invoice: {
+      number: 'RE-2026-0005',
+      issueDate: '2026-12-04',
+      buyerReference: 'Rahmenvertrag 2026/12',
+      seller: sellerGmbH,
+      buyer,
+      delivery: { date: '2026-12-03' },
+      dueDate: '2026-12-18',
+      paymentTerms: 'Zahlbar innerhalb von 14 Tagen ohne Abzug.',
+      payment: { ...payment, remittance: 'RE-2026-0005' },
+      notes: ['Vielen Dank für Ihren Auftrag.', 'Zweite Bemerkung mit Sonderzeichen: Größe 10 m², Preis netto.'],
+      lines: manyLines,
+    },
+    // 1035,00 netto; 19 % = 196,65; brutto 1231,65
+    expected: { net: '1035.00', tax: '196.65', gross: '1231.65', breakdown: [{ category: 'S', rate: '19', basis: '1035.00', tax: '196.65' }] },
+  },
+
+  '06-kleinunternehmer-period-gray16': {
+    comment:
+      'Kleinunternehmer über den Helfer asKleinunternehmer (Eingabe mit 19 %), Leistungszeitraum, nur Zahlungsbedingungen ' +
+      '(kein Fälligkeitsdatum), kein BIC, Adresszusatz, 16-Bit-Graustufen-PNG als Logo. 3 × 33,333 = 99,999 → 100,00.',
+    logo: 'logo-gray16.png',
+    invoice: asKleinunternehmer({
+      number: 'KU-2026-018',
+      issueDate: '2026-12-04',
+      buyerReference: 'Projekt Herbstkatalog',
+      seller: {
+        name: 'Erika Mustermann Fotografie',
+        address: { line1: 'Musterallee 7', line2: 'Hinterhaus', postcode: '12345', city: 'Musterstadt', country: 'DE' },
+        taxNumber: '12/345/67890',
+        electronicAddress: 'hallo@erika-fotografie.example.com',
+        contact: { name: 'Erika Mustermann', phone: '+49 30 7654321', email: 'hallo@erika-fotografie.example.com' },
+      },
+      buyer,
+      delivery: { periodStart: '2026-11-01', periodEnd: '2026-11-30' },
+      paymentTerms: 'Zahlbar innerhalb von 14 Tagen nach Rechnungsdatum.',
+      payment: { iban: 'DE02120300000000202051', accountName: 'Erika Mustermann' },
+      lines: [
+        { name: 'Bildlizenz Herbstkatalog', quantity: '3', unitCode: 'C62', unitPrice: '33.333', vatCategory: 'S', vatRate: '19' },
+        { name: 'Retusche', quantity: '0.5', unitCode: 'HUR', unitPrice: '75.50', vatCategory: 'S', vatRate: '19' },
+      ],
+    }),
+    // 100,00 + 37,75 = 137,75; USt 0,00
+    expected: { net: '137.75', tax: '0.00', gross: '137.75', breakdown: [{ category: 'E', rate: '0', basis: '137.75', tax: '0.00' }] },
   },
 };

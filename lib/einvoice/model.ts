@@ -122,3 +122,11 @@ export interface EInvoiceAssets {
   /** sRGB-ICC-Profil für den PDF/A-OutputIntent */
   iccProfile: Uint8Array;
 }
+
+/**
+ * Steuermodus „Kleinunternehmer“ (§ 19 UStG): setzt alle Positionen auf Kategorie E, Satz 0.
+ * Der Befreiungsgrund (BT-120) wird beim Erzeugen automatisch ergänzt. Verändert die Eingabe nicht.
+ */
+export function asKleinunternehmer(invoice: EInvoice): EInvoice {
+  return { ...invoice, lines: invoice.lines.map((l) => ({ ...l, vatCategory: 'E' as const, vatRate: '0' })) };
+}

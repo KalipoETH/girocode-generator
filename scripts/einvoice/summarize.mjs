@@ -102,7 +102,7 @@ for (const opt of options) {
 }
 
 const label = { a: 'Option A (eigener Builder)', b: 'Option B (@e-invoice-eu/core, Gegenprobe)' };
-let md = '# E-Rechnung Spike – Validierungsergebnisse\n\n';
+let md = '# E-Rechnung – Validierungsergebnisse\n\n';
 for (const [opt, files] of Object.entries(results)) {
   md += `## ${label[opt] ?? opt}\n\n| Datei | KoSIT (XRechnung-CII) | CEN-Schematron (factur-x.xml) | XSD CEN D16B | XSD Factur-X EN16931 | veraPDF 3b | Mustang |\n|---|---|---|---|---|---|---|\n`;
   for (const [n, r] of Object.entries(files)) {

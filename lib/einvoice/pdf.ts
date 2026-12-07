@@ -2,7 +2,7 @@
  * Sichtbare Rechnung (DIN A4) aus demselben Modell wie das XML – PDF-Text und
  * XML dürfen sich nicht widersprechen. Nur eingebettete Fonts (PDF/A).
  */
-import { rgb, type PDFDocument, type PDFFont, type PDFPage } from '@cantoo/pdf-lib';
+import { rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from '@cantoo/pdf-lib';
 import { formatCents, formatQuantity, formatRate, formatPrice, type CalculatedInvoice } from './calc';
 import type { EInvoice, Party, UnitCode } from './model';
 
@@ -11,6 +11,8 @@ const MARGIN = 50;
 const BLACK = rgb(0.1, 0.1, 0.1);
 const GRAY = rgb(0.42, 0.42, 0.42);
 const RULE = rgb(0.8, 0.8, 0.8);
+/** Logo-Feld oben links in Punkt; das Bild wird proportional eingepasst. */
+const LOGO_BOX: [number, number] = [170, 56];
 
 const UNIT_LABEL_DE: Record<UnitCode, string> = {
   C62: 'Stk.',
@@ -93,14 +95,22 @@ function addressLines(p: Party): string[] {
   );
 }
 
-export function renderInvoicePage(doc: PDFDocument, inv: EInvoice, calc: CalculatedInvoice, fonts: InvoiceFonts): void {
+export function renderInvoicePage(doc: PDFDocument, inv: EInvoice, calc: CalculatedInvoice, fonts: InvoiceFonts, logo?: PDFImage): void {
   const c = new Cursor(doc, fonts);
   const right = A4[0] - MARGIN;
+  const top = c.y;
 
-  // Kopf: Titel links, Verkäufer rechts
+  // Kopf: (Logo,) Titel links, Verkäufer rechts
+  if (logo) {
+    const scale = Math.min(LOGO_BOX[0] / logo.width, LOGO_BOX[1] / logo.height);
+    const w = logo.width * scale;
+    const h = logo.height * scale;
+    c.page.drawImage(logo, { x: MARGIN, y: top + 10 - h, width: w, height: h });
+    c.y = top - h - 16;
+  }
   c.text('Rechnung', MARGIN, { size: 20, bold: true });
   const sellerLines = addressLines(inv.seller);
-  let sy = c.y;
+  let sy = top;
   for (const [i, l] of sellerLines.entries()) {
     c.page.drawText(l, { x: right - fonts.regular.widthOfTextAtSize(l, 8.5), y: sy, size: 8.5, font: i === 0 ? fonts.bold : fonts.regular, color: GRAY });
     sy -= 11;

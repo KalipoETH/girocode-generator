@@ -176,7 +176,8 @@ const service = new InvoiceService(logger);
 const now = new Date('2026-12-05T12:00:00Z');
 
 for (const [name, f] of Object.entries(fixtures)) {
-  const visual = await buildVisualPdf(f.invoice, assets);
+  const logo = f.logo ? readFileSync(join(root, 'scripts/einvoice/fixture-assets', f.logo)) : undefined;
+  const visual = await buildVisualPdf(f.invoice, assets, { logo });
   visual.setTitle(`Rechnung ${f.invoice.number}`);
   visual.setCreationDate(now);
   visual.setModificationDate(now);

@@ -8,6 +8,7 @@ import { PDFDocument } from '@cantoo/pdf-lib';
 import { calculateInvoice } from './calc';
 import { buildCii } from './cii';
 import { KLEINUNTERNEHMER_EXEMPTION_REASON, type EInvoice, type EInvoiceAssets } from './model';
+import { inspectLogo } from './logo';
 import { renderInvoicePage } from './pdf';
 import { finalizeAsZugferd } from './pdfa';
 import { EInvoiceValidationError, validateEInvoice } from './validate';
@@ -15,16 +16,28 @@ import { EInvoiceValidationError, validateEInvoice } from './validate';
 export interface BuildOptions {
   /** Zeitstempel für PDF-Metadaten; Standard: jetzt */
   now?: Date;
+  /** Logo für das sichtbare PDF (PNG oder JPEG in Grau/RGB); steht nicht im XML */
+  logo?: Uint8Array;
 }
 
 /** Nur die sichtbare Rechnung als PDF (ohne PDF/A, ohne XML) – z. B. als Eingabe für Vergleichstests. */
-export async function buildVisualPdf(invoice: EInvoice, assets: EInvoiceAssets): Promise<PDFDocument> {
+export async function buildVisualPdf(
+  invoice: EInvoice,
+  assets: EInvoiceAssets,
+  options: Pick<BuildOptions, 'logo'> = {},
+): Promise<PDFDocument> {
   const calc = calculateInvoice(invoice, KLEINUNTERNEHMER_EXEMPTION_REASON);
   const doc = await PDFDocument.create({ updateMetadata: false });
   doc.registerFontkit(fontkit);
   const regular = await doc.embedFont(assets.fontRegular, { subset: true });
   const bold = await doc.embedFont(assets.fontBold, { subset: true });
-  renderInvoicePage(doc, invoice, calc, { regular, bold });
+  let logo;
+  if (options.logo) {
+    // wirft LogoError bei CMYK-JPEG, unbekanntem Format oder Übergröße
+    const info = inspectLogo(options.logo);
+    logo = info.format === 'png' ? await doc.embedPng(options.logo) : await doc.embedJpg(options.logo);
+  }
+  renderInvoicePage(doc, invoice, calc, { regular, bold }, logo);
   return doc;
 }
 
@@ -39,7 +52,7 @@ export async function buildZugferdPdf(
 
   const calc = calculateInvoice(invoice, KLEINUNTERNEHMER_EXEMPTION_REASON);
   const xml = buildCii(invoice, 'factur-x-en16931', calc);
-  const doc = await buildVisualPdf(invoice, assets);
+  const doc = await buildVisualPdf(invoice, assets, { logo: options.logo });
   const pdf = await finalizeAsZugferd(doc, {
     xml,
     iccProfile: assets.iccProfile,

@@ -26,7 +26,8 @@ const assets: EInvoiceAssets = {
 const now = new Date('2026-12-05T12:00:00Z');
 
 for (const [name, f] of Object.entries(fixtures)) {
-  const { pdf, xml } = await buildZugferdPdf(f.invoice, assets, { now });
+  const logo = f.logo ? readFileSync(join(root, 'scripts/einvoice/fixture-assets', f.logo)) : undefined;
+  const { pdf, xml } = await buildZugferdPdf(f.invoice, assets, { now, logo });
   writeFileSync(join(outDir, `${name}.pdf`), pdf);
   writeFileSync(join(outDir, `${name}.factur-x.xml`), xml);
   writeFileSync(join(outDir, `${name}.xrechnung-cii.xml`), buildXRechnungCii(f.invoice));

@@ -4,6 +4,7 @@
  * messages.ts). Ersetzt NICHT die offizielle Validierung (KoSIT / Schematron).
  */
 import { DecimalFormatError, parseScaled } from './calc';
+import { unsupportedCharacters } from './charset';
 import { UNIT_CODES, type CiiProfile, type EInvoice, type Party } from './model';
 import { validateSepaIban } from '../sepa';
 
@@ -20,13 +21,26 @@ export interface EInvoiceIssue {
     | 'seller-tax-id'
     | 'seller-identifier'
     | 'payment-terms-or-due-date'
-    | 'no-lines';
+    | 'no-lines'
+    | 'email'
+    | 'vat-id'
+    | 'bic'
+    | 'period'
+    | 'characters';
   /** zugehörige Geschäftsregel, falls vorhanden */
   rule?: string;
+  /** Zusatzangabe für die Meldung, z. B. die nicht darstellbaren Zeichen */
+  detail?: string;
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const COUNTRY = /^[A-Z]{2}$/;
+/** bewusst großzügig: genau ein @, kein Leerraum, Punkt in der Domain */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** BR-CO-09: Länderpräfix nach ISO 3166-1 (plus EL für Griechenland), danach 2–12 Zeichen */
+const VAT_ID = /^[A-Z]{2}[A-Z0-9+*]{2,12}$/;
+/** ISO 9362: 8 oder 11 Zeichen */
+const BIC = /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/;
 
 const blank = (v: string | undefined) => v === undefined || v.trim() === '';
 
@@ -47,6 +61,43 @@ function checkParty(p: Party, prefix: string, issues: EInvoiceIssue[], xr: boole
   }
   if (xr && blank(p.electronicAddress))
     issues.push({ path: `${prefix}.electronicAddress`, code: 'required', rule: isSeller ? 'XRechnung 3.0: BT-34' : 'XRechnung 3.0: BT-49' });
+  // Die elektronische Adresse wird mit schemeID="EM" ausgegeben, muss also eine E-Mail-Adresse sein
+  if (!blank(p.electronicAddress) && !EMAIL.test((p.electronicAddress as string).trim()))
+    issues.push({ path: `${prefix}.electronicAddress`, code: 'email' });
+  if (!blank(p.vatId) && !VAT_ID.test((p.vatId as string).replace(/\s+/g, '').toUpperCase()))
+    issues.push({ path: `${prefix}.vatId`, code: 'vat-id', rule: 'BR-CO-09' });
+}
+
+/** Alle Texte, die im sichtbaren PDF landen, mit ihrem Modellpfad. */
+function visibleTexts(inv: EInvoice): [string, string | undefined][] {
+  const party = (p: Party, prefix: string): [string, string | undefined][] => [
+    [`${prefix}.name`, p.name],
+    [`${prefix}.address.line1`, p.address.line1],
+    [`${prefix}.address.line2`, p.address.line2],
+    [`${prefix}.address.postcode`, p.address.postcode],
+    [`${prefix}.address.city`, p.address.city],
+    [`${prefix}.vatId`, p.vatId],
+    [`${prefix}.taxNumber`, p.taxNumber],
+    [`${prefix}.electronicAddress`, p.electronicAddress],
+    [`${prefix}.contact.email`, p.contact?.email],
+    [`${prefix}.contact.phone`, p.contact?.phone],
+  ];
+  return [
+    ['number', inv.number],
+    ['buyerReference', inv.buyerReference],
+    ...party(inv.seller, 'seller'),
+    ...party(inv.buyer, 'buyer'),
+    ['paymentTerms', inv.paymentTerms],
+    ['vatExemptionReason', inv.vatExemptionReason],
+    ['payment.accountName', inv.payment.accountName],
+    ['payment.bic', inv.payment.bic],
+    ['payment.remittance', inv.payment.remittance],
+    ...(inv.notes ?? []).map((n, i): [string, string] => [`notes[${i}]`, n]),
+    ...inv.lines.flatMap((l, i): [string, string | undefined][] => [
+      [`lines[${i}].name`, l.name],
+      [`lines[${i}].description`, l.description],
+    ]),
+  ];
 }
 
 export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIssue[] {
@@ -66,6 +117,9 @@ export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIs
     if (!c || blank(c.phone)) issues.push({ path: 'seller.contact.phone', code: 'required', rule: 'BR-DE-6' });
     if (!c || blank(c.email)) issues.push({ path: 'seller.contact.email', code: 'required', rule: 'BR-DE-7' });
   }
+  const contactEmail = inv.seller.contact?.email;
+  if (!blank(contactEmail) && !EMAIL.test((contactEmail as string).trim()))
+    issues.push({ path: 'seller.contact.email', code: 'email', rule: 'BR-DE-28' });
 
   // Leistungsdatum ist nach § 14 Abs. 4 Nr. 6 UStG Pflicht (EN 16931 selbst: optional)
   if ('date' in inv.delivery) {
@@ -73,6 +127,9 @@ export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIs
   } else {
     if (!isValidDate(inv.delivery.periodStart)) issues.push({ path: 'delivery.periodStart', code: 'date' });
     if (!isValidDate(inv.delivery.periodEnd)) issues.push({ path: 'delivery.periodEnd', code: 'date', rule: 'BR-30' });
+    // BR-29: Ende nicht vor Beginn (ISO-Datumsstrings sind lexikografisch vergleichbar)
+    if (isValidDate(inv.delivery.periodStart) && isValidDate(inv.delivery.periodEnd) && inv.delivery.periodEnd < inv.delivery.periodStart)
+      issues.push({ path: 'delivery.periodEnd', code: 'period', rule: 'BR-29' });
   }
 
   if (inv.dueDate !== undefined && !isValidDate(inv.dueDate)) issues.push({ path: 'dueDate', code: 'date' });
@@ -80,6 +137,8 @@ export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIs
     issues.push({ path: 'paymentTerms', code: 'payment-terms-or-due-date', rule: 'BR-CO-25' });
 
   if (validateSepaIban(inv.payment.iban) !== null) issues.push({ path: 'payment.iban', code: 'iban', rule: 'BR-DE-19' });
+  if (!blank(inv.payment.bic) && !BIC.test((inv.payment.bic as string).replace(/\s+/g, '').toUpperCase()))
+    issues.push({ path: 'payment.bic', code: 'bic' });
 
   if (inv.lines.length === 0) issues.push({ path: 'lines', code: 'no-lines', rule: 'BR-16' });
 
@@ -114,6 +173,13 @@ export function validateEInvoice(inv: EInvoice, profile: CiiProfile): EInvoiceIs
   // BR-CO-26: BT-29 oder BT-30 oder BT-31 (Fallback BT-29 = Steuernummer, siehe cii.ts)
   if (blank(inv.seller.vatId) && blank(inv.seller.identifier) && blank(inv.seller.taxNumber))
     issues.push({ path: 'seller.identifier', code: 'seller-identifier', rule: 'BR-CO-26' });
+
+  // Zeichen, die die eingebettete PDF-Schrift nicht enthält (PDF und XML dürfen nicht auseinanderlaufen)
+  for (const [path, value] of visibleTexts(inv)) {
+    if (!value) continue;
+    const bad = unsupportedCharacters(value);
+    if (bad.length) issues.push({ path, code: 'characters', detail: bad.join(' ') });
+  }
 
   return issues;
 }

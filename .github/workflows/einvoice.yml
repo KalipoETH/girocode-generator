@@ -1,8 +1,8 @@
-name: E-Rechnung (Spike) – Erzeugung & Validierung
+name: E-Rechnung – Erzeugung & Validierung
 
 on:
   push:
-    branches: [feat/e-rechnung-spike]
+    branches: [feat/e-rechnung-spike, feat/e-rechnung-core]
     paths:
       - 'lib/einvoice/**'
       - 'scripts/einvoice/**'
@@ -37,8 +37,8 @@ jobs:
           node-version: '24.14.0'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Unit-Tests (Berechnung, CII, Vorvalidierung)
-        run: node --import ./scripts/einvoice/register.mjs --test scripts/einvoice/calc.test.ts
+      - name: Unit-Tests (Berechnung, CII, Vorvalidierung, Zeichenvorrat, Logo, Meldungen)
+        run: node --import ./scripts/einvoice/register.mjs --test scripts/einvoice/calc.test.ts scripts/einvoice/core.test.ts
       - name: Option A erzeugen
         run: node --import ./scripts/einvoice/register.mjs scripts/einvoice/generate.ts
       - name: Option B (@e-invoice-eu/core) erzeugen
