@@ -239,7 +239,7 @@ test('Normalisierung: einzeilige und mehrzeilige Felder, Null-Breite-Zeichen, Ke
 
 test('Normalisierung: Null-Breite-Zeichen lösen keine characters-Meldung aus', () => {
   const inv = base();
-  inv.lines[0].name = 'Web​design‌ ‍Re⁠launch﻿';
+  inv.lines[0].name = 'Web\u200Bdesign\u200C \u200DRe\u2060launch\uFEFF';
   assert.deepEqual(validateEInvoice(inv, 'xrechnung-cii'), []);
   assert.match(buildXRechnungCii(inv), /<ram:Name>Webdesign Relaunch<\/ram:Name>/);
 });
@@ -254,7 +254,7 @@ test('PDF und XML zeigen identische Werte für USt-IdNr., IBAN und BIC', async (
   assert.match(xml, /<ram:Name>Muster Webdesign GmbH<\/ram:Name>/);
   assert.match(xml, /<ram:LineOne>Musterstraße 1<\/ram:LineOne>/);
   assert.match(xml, /<ram:Content>Erste Zeile der Bemerkung\.\nZweite Zeile mit Tab\.<\/ram:Content>/);
-  assert.doesNotMatch(xml, /[\t\r​-‍⁠﻿]/);
+  assert.doesNotMatch(xml, /[\t\r\u200B-\u200D\u2060\uFEFF]/);
   assert.equal(buildXRechnungCii(inv).includes('<ram:IBANID>DE02120300000000202051</ram:IBANID>'), true);
 
   // Text des sichtbaren PDFs: jede gezeichnete Zeichenkette über PDFPage.drawText mitschneiden
@@ -278,7 +278,7 @@ test('PDF und XML zeigen identische Werte für USt-IdNr., IBAN und BIC', async (
   assert.ok(drawn.includes('BYLADEM1001'), 'BIC wie im XML');
   assert.ok(drawn.includes('Muster Webdesign GmbH'));
   assert.ok(drawn.includes('Musterstraße 1'));
-  assert.ok(drawn.every((t) => !/[\t\n\r​-‍⁠﻿]/.test(t)), 'kein Steuer- oder Null-Breite-Zeichen im PDF-Text');
+  assert.ok(drawn.every((t) => !/[\t\n\r\u200B-\u200D\u2060\uFEFF]/.test(t)), 'kein Steuer- oder Null-Breite-Zeichen im PDF-Text');
 });
 
 test('Logo: PNG interlaced und JPEG progressiv werden angenommen', async () => {

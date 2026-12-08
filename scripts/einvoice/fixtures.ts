@@ -232,10 +232,10 @@ export const fixtures: Record<string, Fixture> = {
       buyerReference: 'Bestellung\t4712\r\nvom 01.12.',
       seller: {
         name: 'Muster\tWebdesign\nGmbH',
-        address: { line1: 'Musterstraße\t1\r\n', line2: 'Hof\n2.  OG', postcode: ' 12345\t', city: 'Muster​stadt', country: 'DE' },
+        address: { line1: 'Musterstraße\t1\r\n', line2: 'Hof\n2.  OG', postcode: ' 12345\t', city: 'Muster\u200Bstadt', country: 'DE' },
         vatId: 'de 123 456\t789',
         taxNumber: '12/345/\n67890',
-        electronicAddress: '﻿rechnung@muster-webdesign.example.com ',
+        electronicAddress: '\uFEFFrechnung@muster-webdesign.example.com ',
         contact: { name: 'Max\tMustermann', phone: '+49 30\t1234567', email: 'max@muster-webdesign.example.com\n' },
       },
       buyer: {
@@ -248,7 +248,7 @@ export const fixtures: Record<string, Fixture> = {
       dueDate: '2026-12-21',
       paymentTerms: 'Zahlbar innerhalb von 14 Tagen.\r\nSkonto:\t2 % bei Zahlung binnen 7 Tagen.',
       payment: { iban: 'de02 1203\t0000 0000 2020 51', bic: 'bylade m1001', accountName: 'Muster\tWebdesign  GmbH', remittance: 'RE-2026\n0007' },
-      notes: ['Erste Zeile der Bemerkung.\nZweite Zeile\tmit Tab.⁠'],
+      notes: ['Erste Zeile der Bemerkung.\nZweite Zeile\tmit Tab.\u2060'],
       lines: [
         { name: 'Beratung\tvor Ort\n(Workshop)', description: 'Tag 1: Analyse\nTag 2:\tUmsetzung', quantity: '2', unitCode: 'DAY', unitPrice: '450.00', vatCategory: 'S', vatRate: '19' },
         { name: 'Reisekosten', quantity: '1', unitCode: 'LS', unitPrice: '80.50', vatCategory: 'S', vatRate: '19' },

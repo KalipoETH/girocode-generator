@@ -74,10 +74,11 @@ function party(tag: string, p: Party, isSeller: boolean): Node {
 export function buildCii(
   input: EInvoice,
   profile: CiiProfile,
-  calc: CalculatedInvoice = calculateInvoice(input, KLEINUNTERNEHMER_EXEMPTION_REASON),
+  precalculated?: CalculatedInvoice,
 ): string {
-  // zentrale Bereinigung (idempotent): dieselben Werte wie im sichtbaren PDF
+  // zuerst die zentrale Bereinigung (idempotent), erst danach rechnen: dieselben Werte wie im sichtbaren PDF
   const invoice = normalizeInvoice(input);
+  const calc = precalculated ?? calculateInvoice(invoice, KLEINUNTERNEHMER_EXEMPTION_REASON);
   const isXRechnung = profile === 'xrechnung-cii';
   const delivery = invoice.delivery;
 

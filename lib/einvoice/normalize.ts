@@ -12,7 +12,7 @@
  */
 import type { Contact, EInvoice, InvoiceLine, Party, PostalAddress } from './model';
 
-const ZERO_WIDTH = /[​-‍⁠﻿]/g;
+const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/g;
 
 /** Einzeiliges Feld. */
 export function singleLine(value: string): string {
