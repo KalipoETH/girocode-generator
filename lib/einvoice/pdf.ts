@@ -4,6 +4,7 @@
  */
 import { rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from '@cantoo/pdf-lib';
 import { formatCents, formatQuantity, formatRate, formatPrice, type CalculatedInvoice } from './calc';
+import type { QrMatrix } from './girocode';
 import type { EInvoice, Party, UnitCode } from './model';
 import { groupIban } from './normalize';
 
@@ -14,6 +15,12 @@ const GRAY = rgb(0.42, 0.42, 0.42);
 const RULE = rgb(0.8, 0.8, 0.8);
 /** Logo-Feld oben links in Punkt; das Bild wird proportional eingepasst. */
 const LOGO_BOX: [number, number] = [170, 56];
+/** GiroCode: Kantenlänge einschließlich Ruhezone in Punkt (ca. 34 mm) und Ruhezone in Modulen. */
+const QR_SIDE = 96;
+const QR_QUIET_ZONE = 4;
+export const QR_CAPTION = 'GiroCode – mit der Banking-App scannen';
+const PURE_BLACK = rgb(0, 0, 0);
+const WHITE = rgb(1, 1, 1);
 
 const UNIT_LABEL_DE: Record<UnitCode, string> = {
   C62: 'Stk.',
@@ -96,7 +103,45 @@ function addressLines(p: Party): string[] {
   );
 }
 
-export function renderInvoicePage(doc: PDFDocument, inv: EInvoice, calc: CalculatedInvoice, fonts: InvoiceFonts, logo?: PDFImage): void {
+/**
+ * Zeichnet den QR als Vektorgrafik: weiße Fläche mit Ruhezone, darauf je Zeile zusammenhängende
+ * dunkle Module als ein gefülltes Rechteck. Kein Bild, keine Transparenz (PDF/A-3b).
+ */
+function drawQr(page: PDFPage, qr: QrMatrix, x: number, top: number): void {
+  const cell = QR_SIDE / (qr.size + 2 * QR_QUIET_ZONE);
+  page.drawRectangle({ x, y: top - QR_SIDE, width: QR_SIDE, height: QR_SIDE, color: WHITE });
+  const x0 = x + QR_QUIET_ZONE * cell;
+  const y0 = top - QR_QUIET_ZONE * cell;
+  for (let row = 0; row < qr.size; row++) {
+    let col = 0;
+    while (col < qr.size) {
+      if (!qr.dark(row, col)) {
+        col++;
+        continue;
+      }
+      let end = col;
+      while (end + 1 < qr.size && qr.dark(row, end + 1)) end++;
+      page.drawRectangle({
+        x: x0 + col * cell,
+        y: y0 - (row + 1) * cell,
+        width: (end - col + 1) * cell,
+        height: cell,
+        color: PURE_BLACK,
+      });
+      col = end + 1;
+    }
+  }
+}
+
+export function renderInvoicePage(
+  doc: PDFDocument,
+  inv: EInvoice,
+  calc: CalculatedInvoice,
+  fonts: InvoiceFonts,
+  logo?: PDFImage,
+  /** GiroCode unter den Zahlungsangaben; ohne Angabe entsteht die Rechnung ohne QR */
+  giroCode?: QrMatrix,
+): void {
   const c = new Cursor(doc, fonts);
   const right = A4[0] - MARGIN;
   const top = c.y;
@@ -143,7 +188,7 @@ export function renderInvoicePage(doc: PDFDocument, inv: EInvoice, calc: Calcula
   c.y -= 14;
 
   // Positionen
-  const col = { pos: MARGIN, name: MARGIN + 28, qty: 340, unit: 346, price: 450, vat: 490, total: right };
+  const col = { pos: MARGIN, name: MARGIN + 28, qty: 340, unit: 346, price: 440, vat: 470, total: right };
   const header = () => {
     c.text('Pos.', col.pos, { bold: true });
     c.text('Bezeichnung', col.name, { bold: true });
@@ -235,6 +280,16 @@ export function renderInvoicePage(doc: PDFDocument, inv: EInvoice, calc: Calcula
     if (!v) continue;
     c.text(k, MARGIN, { color: GRAY });
     c.text(v, MARGIN + 110);
+    c.y -= 12;
+  }
+
+  // GiroCode (EPC-QR) unter den Zahlungsangaben
+  if (giroCode) {
+    c.ensure(QR_SIDE + 26);
+    c.y -= 4;
+    drawQr(c.page, giroCode, MARGIN, c.y);
+    c.y -= QR_SIDE + 10;
+    c.text(QR_CAPTION, MARGIN, { size: 8, color: GRAY });
     c.y -= 12;
   }
 

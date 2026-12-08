@@ -4,8 +4,8 @@ name: E-Rechnung – Erzeugung & Validierung
 # von main als Required Check eingetragen werden. Der Workflow startet deshalb bei JEDEM PR
 # gegen main (ohne paths-Filter, sonst bliebe ein Pflicht-Check bei anderen PRs für immer
 # "pending"). Ob die teuren Jobs laufen, entscheidet der Job "changes": nur wenn der PR
-# lib/einvoice/**, scripts/einvoice/**, diesen Workflow, eslint.config.mjs oder
-# package.json/package-lock.json berührt. Andernfalls werden sie übersprungen und der
+# lib/einvoice/**, scripts/einvoice/**, app/(de)/e-rechnung-erstellen/**, e2e/**, diesen Workflow,
+# eslint.config.mjs, next.config.ts, playwright.config.ts oder package.json/package-lock.json berührt. Andernfalls werden sie übersprungen und der
 # Pflicht-Check ist sofort grün.
 on:
   push:
@@ -13,7 +13,12 @@ on:
     paths:
       - 'lib/einvoice/**'
       - 'scripts/einvoice/**'
+      - 'app/(de)/e-rechnung-erstellen/**'
+      - 'e2e/**'
+      - 'lib/girocode.ts'
       - 'eslint.config.mjs'
+      - 'next.config.ts'
+      - 'playwright.config.ts'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/einvoice.yml'
@@ -52,7 +57,7 @@ jobs:
             exit 0
           fi
           files="$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')"
-          if printf '%s\n' "$files" | grep -Eq '^(lib/einvoice/|scripts/einvoice/|\.github/workflows/einvoice\.yml$|eslint\.config\.mjs$|package\.json$|package-lock\.json$)'; then
+          if printf '%s\n' "$files" | grep -Eq '^(lib/einvoice/|scripts/einvoice/|app/\(de\)/e-rechnung-erstellen/|e2e/|lib/girocode\.ts$|\.github/workflows/einvoice\.yml$|eslint\.config\.mjs$|next\.config\.ts$|playwright\.config\.ts$|package\.json$|package-lock\.json$)'; then
             echo "einvoice=true" >> "$GITHUB_OUTPUT"
           else
             echo "einvoice=false" >> "$GITHUB_OUTPUT"
@@ -125,10 +130,35 @@ jobs:
           path: out/einvoice/reports/
           retention-days: 30
 
+  privacy:
+    name: Datenschutztest (Playwright)
+    needs: changes
+    if: needs.changes.outputs.einvoice == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Chromium für Playwright installieren
+        run: npx playwright install --with-deps chromium
+      - name: Produktions-Build
+        run: npx next build
+      - name: Datenschutztest (kein Request mit Rechnungsdaten, Analytics nur feste Werte)
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: einvoice-playwright-results
+          path: out/playwright/
+          retention-days: 14
+
   required:
     # Dieser Name ist der Required Check für die Branch-Protection von main.
     name: E-Rechnung Pflicht-Check
-    needs: [changes, generate, validate]
+    needs: [changes, generate, validate, privacy]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -137,13 +167,14 @@ jobs:
           RELEVANT: ${{ needs.changes.outputs.einvoice }}
           GENERATE: ${{ needs.generate.result }}
           VALIDATE: ${{ needs.validate.result }}
+          PRIVACY: ${{ needs.privacy.result }}
         run: |
-          echo "changes=$CHANGES relevant=$RELEVANT generate=$GENERATE validate=$VALIDATE"
+          echo "changes=$CHANGES relevant=$RELEVANT generate=$GENERATE validate=$VALIDATE privacy=$PRIVACY"
           [ "$CHANGES" = "success" ] || { echo "::error::Ermittlung der betroffenen Dateien fehlgeschlagen"; exit 1; }
           if [ "$RELEVANT" = "true" ]; then
-            [ "$GENERATE" = "success" ] && [ "$VALIDATE" = "success" ] || { echo "::error::E-Rechnungs-Erzeugung oder -Validierung nicht bestanden"; exit 1; }
-            echo "E-Rechnung: Tests, Guard und Validierung bestanden." >> "$GITHUB_STEP_SUMMARY"
+            [ "$GENERATE" = "success" ] && [ "$VALIDATE" = "success" ] && [ "$PRIVACY" = "success" ] || { echo "::error::E-Rechnungs-Erzeugung, -Validierung oder Datenschutztest nicht bestanden"; exit 1; }
+            echo "E-Rechnung: Tests, Guard, Validierung und Datenschutztest bestanden." >> "$GITHUB_STEP_SUMMARY"
           else
-            [ "$GENERATE" = "skipped" ] && [ "$VALIDATE" = "skipped" ] || { echo "::error::Unerwarteter Zustand"; exit 1; }
+            [ "$GENERATE" = "skipped" ] && [ "$VALIDATE" = "skipped" ] && [ "$PRIVACY" = "skipped" ] || { echo "::error::Unerwarteter Zustand"; exit 1; }
             echo "E-Rechnung: nicht betroffen, Pflicht-Check ohne Prüfung bestanden." >> "$GITHUB_STEP_SUMMARY"
           fi

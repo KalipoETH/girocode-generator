@@ -288,3 +288,17 @@ test('Logo: PNG und JPEG werden angenommen, CMYK und andere Formate freundlich a
   }
   expect(requests.filter((r) => r.body !== null && r.url !== `${origin}/_vercel/insights/event`)).toEqual([]);
 });
+
+test('Empfänger im Ausland: Hinweis erscheint, blockiert aber nicht', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL as string).origin;
+  await instrument(page, origin);
+  await page.goto('/e-rechnung-erstellen');
+  await expect(page.getByTestId('foreign-notice')).toHaveCount(0);
+  await page.locator('#ei-buyer-address-country').selectOption('AT');
+  await expect(page.getByTestId('foreign-notice')).toContainText('Reverse Charge');
+  await fillBasics(page);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download-zugferd').click()]);
+  expect(readFileSync(await download.path()).subarray(0, 5).toString('latin1')).toBe('%PDF-');
+  await page.locator('#ei-buyer-address-country').selectOption('DE');
+  await expect(page.getByTestId('foreign-notice')).toHaveCount(0);
+});

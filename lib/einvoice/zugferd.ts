@@ -7,6 +7,7 @@ import fontkit from '@cantoo/fontkit';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { calculateInvoice } from './calc';
 import { buildCii } from './cii';
+import { invoiceEpcPayload, qrMatrix } from './girocode';
 import { KLEINUNTERNEHMER_EXEMPTION_REASON, type EInvoice, type EInvoiceAssets } from './model';
 import { inspectLogo } from './logo';
 import { normalizeInvoice } from './normalize';
@@ -39,7 +40,10 @@ export async function buildVisualPdf(
     const info = inspectLogo(options.logo);
     logo = info.format === 'png' ? await doc.embedPng(options.logo) : await doc.embedJpg(options.logo);
   }
-  renderInvoicePage(doc, invoice, calc, { regular, bold }, logo);
+  // GiroCode aus denselben Werten wie das XML; lehnt der EPC-Erzeuger ab, entsteht das PDF ohne QR
+  const epc = invoiceEpcPayload(invoice, calc);
+  const giroCode = epc ? (qrMatrix(epc) ?? undefined) : undefined;
+  renderInvoicePage(doc, invoice, calc, { regular, bold }, logo, giroCode);
   return doc;
 }
 

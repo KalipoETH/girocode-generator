@@ -7,6 +7,7 @@ export { calculateInvoice, type CalculatedInvoice, type VatBreakdown, type Invoi
 export { buildCii } from './cii';
 export { validateEInvoice, EInvoiceValidationError, type EInvoiceIssue } from './validate';
 export { buildZugferdPdf, buildXRechnungCii, buildVisualPdf, type BuildOptions } from './zugferd';
+export { invoiceEpcPayload } from './girocode';
 export { inspectLogo, LogoError, LOGO_MAX_BYTES, type LogoInfo, type LogoErrorCode } from './logo';
 export { normalizeInvoice } from './normalize';
 export { unsupportedCharacters } from './charset';

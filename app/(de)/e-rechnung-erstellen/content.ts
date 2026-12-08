@@ -23,7 +23,7 @@ export const PATH = '/e-rechnung-erstellen';
 export const meta = {
   title: 'E-Rechnung kostenlos erstellen – ZUGFeRD & XRechnung',
   description:
-    'E-Rechnung online erstellen: ZUGFeRD-PDF oder XRechnung (XML) direkt im Browser, kostenlos und ohne Anmeldung. Deine Rechnungsdaten werden nicht an uns übertragen.',
+    'E-Rechnung online erstellen: ZUGFeRD-PDF mit GiroCode oder XRechnung (XML) direkt im Browser, kostenlos und ohne Anmeldung. Deine Rechnungsdaten werden nicht an uns übertragen.',
   keywords: [
     'e-rechnung erstellen',
     'e-rechnung kostenlos erstellen',
@@ -40,7 +40,7 @@ export const hero = {
   badge: 'Kostenlos · Ohne Anmeldung · Läuft in deinem Browser',
   h1: 'E-Rechnung kostenlos erstellen – ZUGFeRD & XRechnung',
   intro:
-    'Fülle das Formular aus und lade deine Rechnung als ZUGFeRD-PDF oder als XRechnung (XML) herunter. Die Datei entsteht in deinem Browser. Deine Rechnungsdaten werden nicht an uns übertragen.',
+    'Fülle das Formular aus und lade deine Rechnung als ZUGFeRD-PDF mit GiroCode für schnelle Zahlung oder als XRechnung (XML) herunter. Die Datei entsteht in deinem Browser. Deine Rechnungsdaten werden nicht an uns übertragen.',
   toForm: 'Zum Formular',
   toInfo: 'Was ist eine E-Rechnung?',
 };
@@ -64,7 +64,7 @@ export const sections: ContentSection[] = [
     paragraphs: [['Beide Formate enthalten dieselben Rechnungsdaten. Sie unterscheiden sich darin, wie die Datei aussieht.']],
     bullets: [
       [
-        'ZUGFeRD ist ein PDF, in das die Rechnungsdaten zusätzlich als XML-Datei eingebettet sind. Dein Kunde kann die Rechnung wie gewohnt öffnen und lesen, seine Buchhaltungssoftware liest den Datensatz aus. Für Rechnungen an andere Unternehmen ist das meist die bequemste Wahl. Wir erzeugen ZUGFeRD im Profil EN 16931.',
+        'ZUGFeRD ist ein PDF, in das die Rechnungsdaten zusätzlich als XML-Datei eingebettet sind. Dein Kunde kann die Rechnung wie gewohnt öffnen und lesen, seine Buchhaltungssoftware liest den Datensatz aus. Für Rechnungen an andere Unternehmen ist das meist die bequemste Wahl. Wir erzeugen ZUGFeRD im Profil EN 16931. Unter den Zahlungsangaben steht ein GiroCode, den dein Kunde mit der Banking-App scannen kann.',
       ],
       [
         'XRechnung ist eine reine XML-Datei ohne sichtbares Rechnungsbild. Dieses Format verlangen vor allem öffentliche Auftraggeber wie Bund, Länder und Kommunen. Dafür brauchst du in der Regel eine Leitweg-ID, die du von deinem Auftraggeber bekommst.',
@@ -94,7 +94,7 @@ export const sections: ContentSection[] = [
   {
     id: 'ausnahmen',
     heading: 'Ausnahmen von der Ausstellungspflicht',
-    paragraphs: [['Keine E-Rechnung ausstellen müssen:']],
+    paragraphs: [['Keine E-Rechnung ausstellen müssen unter anderem:']],
     bullets: [
       ['Kleinunternehmer nach § 19 UStG'],
       ['Kleinbetragsrechnungen bis 250 €'],
@@ -122,7 +122,7 @@ export const sections: ContentSection[] = [
         'Wir speichern die Eingaben auch nicht in deinem Browser. Wenn du die Seite neu lädst oder schließt, ist das Formular leer. Lade deine Datei also herunter, bevor du die Seite verlässt.',
       ],
       [
-        'Für unsere Statistik zählen wir, dass eine Datei erzeugt wurde, in welchem Format, in welchem Steuermodus und ob die Rechnung eine, zwei bis fünf oder mehr Positionen hatte. Inhalte der Rechnung sind darin nicht enthalten.',
+        'Für unsere Statistik zählen wir, dass eine Datei erzeugt wurde, in welchem Format, in welchem Steuermodus und ob die Rechnung eine, zwei bis fünf oder mehr Positionen hatte. Wir zählen auch, wenn die Prüfung vor dem Download fehlschlägt, ebenfalls nur mit Format und Steuermodus. Welche Angabe gefehlt hat und alle Inhalte der Rechnung sind darin nicht enthalten.',
       ],
     ],
   },
@@ -173,7 +173,7 @@ export const faq = {
     },
     {
       q: 'Darf ich weiterhin ein normales PDF verschicken?',
-      a: 'Solange für dich noch keine Pflicht zur Ausstellung gilt, ja. Außerdem bei Rechnungen an Privatkunden und bei Kleinbetragsrechnungen bis 250 €. Ein ZUGFeRD-PDF kannst du in jedem Fall verschicken: Es sieht aus wie ein normales PDF und enthält zusätzlich den Datensatz.',
+      a: 'Solange für dich noch keine Pflicht zur Ausstellung gilt, ja, in dieser Übergangszeit aber nur mit Zustimmung des Empfängers. Eine Papierrechnung darfst du in der Übergangszeit auch ohne Zustimmung schicken. Bei Rechnungen an Privatkunden und bei Kleinbetragsrechnungen bis 250 € bleibt das PDF erlaubt. Ein ZUGFeRD-PDF kannst du in jedem Fall verschicken: Es sieht aus wie ein normales PDF und enthält zusätzlich den Datensatz.',
     },
     {
       q: 'Was ist eine Leitweg-ID?',
@@ -188,8 +188,8 @@ export const faq = {
       a: 'Nein. Die Datei entsteht in deinem Browser. Wir speichern die Eingaben weder auf unserem Server noch in deinem Browser. Nach dem Neuladen der Seite ist das Formular leer.',
     },
     {
-      q: 'Kann ich einen GiroCode auf die E-Rechnung setzen?',
-      a: 'In dieser ersten Version noch nicht. Die Bankverbindung steht im Datensatz und im sichtbaren PDF. Eine Rechnung mit GiroCode, aber ohne E-Rechnungs-Datensatz, erstellst du im Rechnungs-Editor.',
+      q: 'Ist auf der E-Rechnung ein GiroCode?',
+      a: 'Ja, auf dem ZUGFeRD-PDF. Unter den Zahlungsangaben steht automatisch ein GiroCode mit Empfänger, IBAN, Rechnungsbetrag und Verwendungszweck. Dein Kunde scannt ihn mit der Banking-App und muss nichts abtippen. Die XRechnung ist eine reine XML-Datei ohne Rechnungsbild und enthält deshalb keinen QR-Code. Passen die Angaben nicht in einen GiroCode, zum Beispiel ein Verwendungszweck mit mehr als 140 Zeichen, entsteht das PDF ohne Code.',
     },
     {
       q: 'Wie sicher ist, dass die Datei angenommen wird?',
@@ -201,7 +201,7 @@ export const faq = {
 export const related = {
   heading: 'Verwandte Seiten',
   links: [
-    { href: '/rechnungs-editor', label: 'Rechnungs-Editor', desc: 'PDF-Rechnung mit GiroCode' },
+    { href: '/rechnungs-editor', label: 'Rechnungs-Editor', desc: 'PDF-Rechnung ohne E-Rechnungs-Datensatz' },
     { href: '/wissen/rechnung', label: 'Pflichtangaben nach § 14 UStG', desc: 'Leitfaden mit E-Rechnungspflicht' },
     { href: '/kleinunternehmer-rechnung', label: 'Kleinunternehmer-Rechnung', desc: '§ 19 UStG' },
     { href: '/wissen/gobd', label: 'GoBD', desc: 'Rechnungen richtig aufbewahren' },
@@ -251,6 +251,8 @@ export const form = {
     country: 'Land',
     vatId: 'USt-IdNr.',
     email: 'E-Mail-Adresse für Rechnungen',
+    foreignNotice:
+      'Für Unternehmenskunden im Ausland gelten oft besondere Regeln (z. B. Reverse Charge). Dieser Generator bildet sie nicht ab. Im Zweifel frag deine Steuerberatung.',
     reference: 'Käuferreferenz / Leitweg-ID',
     referenceHelp:
       'Bei öffentlichen Auftraggebern trägst du hier die Leitweg-ID ein. Du bekommst sie vom Auftraggeber, meist steht sie im Auftrag (Beispiel: 04011000-1234512345-06). Bei Unternehmenskunden kannst du eine Bestellnummer oder eine Referenz des Kunden eintragen.',
@@ -315,7 +317,7 @@ export const form = {
   logo: {
     heading: 'Logo',
     label: 'Logo-Datei (PNG oder JPEG)',
-    hint: 'Erscheint oben links im PDF. Höchstens 1 MB. In der XRechnung gibt es kein Logo.',
+    hint: 'Erscheint oben links im PDF. Höchstens 1 MB. In der XRechnung gibt es weder Logo noch GiroCode.',
     remove: 'Logo entfernen',
     loaded: '{name} ({width} × {height} px)',
     errors: {
@@ -331,7 +333,7 @@ export const form = {
     heading: 'Ausgabe',
     intro: 'Beide Dateien entstehen in deinem Browser. Es wird nichts hochgeladen.',
     zugferd: 'ZUGFeRD-PDF herunterladen',
-    zugferdHint: 'PDF mit eingebettetem Datensatz, für Unternehmenskunden.',
+    zugferdHint: 'PDF mit eingebettetem Datensatz und GiroCode, für Unternehmenskunden.',
     xrechnung: 'XRechnung (XML) herunterladen',
     xrechnungHint: 'Reine XML-Datei, für öffentliche Auftraggeber. Braucht zusätzlich die markierten Felder.',
     busy: 'Datei wird erzeugt …',

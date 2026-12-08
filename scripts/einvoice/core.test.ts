@@ -292,3 +292,111 @@ test('Logo: PNG interlaced und JPEG progressiv werden angenommen', async () => {
     assert.ok(pdf.length > 10_000, name);
   }
 });
+
+// ── GiroCode im sichtbaren PDF ──────────────────────────────────────────────
+test('GiroCode: Inhalt entspricht genau IBAN, Betrag und Verwendungszweck aus dem Datensatz', async () => {
+  const { invoiceEpcPayload, qrMatrix } = await import('../../lib/einvoice/girocode');
+  const { calculateInvoice, formatCents } = await import('../../lib/einvoice/calc');
+  const { KLEINUNTERNEHMER_EXEMPTION_REASON } = await import('../../lib/einvoice/model');
+  const pick = (xml: string, tag: string) => new RegExp(`<ram:${tag}[^>]*>([^<]*)</ram:${tag}>`).exec(xml)?.[1];
+  const unescape = (s: string | undefined) => s?.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  for (const [name, f] of Object.entries(fixtures)) {
+    const inv = normalizeInvoice(f.invoice);
+    const calc = calculateInvoice(inv, KLEINUNTERNEHMER_EXEMPTION_REASON);
+    const xml = buildCii(inv, 'factur-x-en16931', calc);
+    const payload = invoiceEpcPayload(inv, calc);
+    assert.ok(payload, name);
+    const lines = (payload as string).split('\n');
+    assert.deepEqual(lines.slice(0, 4), ['BCD', '002', '1', 'SCT'], name);
+    assert.equal(lines[4], pick(xml, 'BICID') ?? '', `${name}: BIC`);
+    assert.equal(lines[5], unescape(pick(xml, 'AccountName')) ?? inv.seller.name, `${name}: Empfänger`);
+    assert.equal(lines[6], pick(xml, 'IBANID'), `${name}: IBAN`);
+    assert.equal(lines[7], `EUR${pick(xml, 'DuePayableAmount')}`, `${name}: Betrag = BT-115`);
+    assert.equal(lines[7], `EUR${formatCents(calc.totals.duePayableCents)}`, name);
+    assert.equal(lines[7], `EUR${f.expected.gross}`, name);
+    assert.equal(lines[8], '', name);
+    assert.equal(lines[9], '', name);
+    assert.equal(lines[10], unescape(pick(xml, 'PaymentReference')), `${name}: Verwendungszweck = BT-83`);
+    assert.equal(lines.length, 11, name);
+    const qr = qrMatrix(payload as string);
+    assert.ok(qr && qr.size >= 21 && qr.size <= 177, name);
+  }
+});
+
+test('GiroCode: QR-Matrix lässt sich zum selben Inhalt zurücklesen (Fehlerkorrektur M)', async () => {
+  const { invoiceEpcPayload, qrMatrix } = await import('../../lib/einvoice/girocode');
+  const { calculateInvoice } = await import('../../lib/einvoice/calc');
+  const { KLEINUNTERNEHMER_EXEMPTION_REASON } = await import('../../lib/einvoice/model');
+  const QRCode = (await import('qrcode')).default;
+  const inv = normalizeInvoice(base());
+  const payload = invoiceEpcPayload(inv, calculateInvoice(inv, KLEINUNTERNEHMER_EXEMPTION_REASON)) as string;
+  assert.equal(
+    payload,
+    ['BCD', '002', '1', 'SCT', 'BYLADEM1001', 'Muster Webdesign GmbH', 'DE02120300000000202051', 'EUR1569.37', '', '', 'RE-2026-0001'].join('\n'),
+  );
+  // dieselbe Matrix wie die Bibliothek für genau diesen Text mit Stufe M
+  const expected = QRCode.create(payload, { errorCorrectionLevel: 'M' }).modules;
+  const qr = qrMatrix(payload);
+  assert.ok(qr);
+  assert.equal(qr.size, expected.size);
+  let dark = 0;
+  for (let r = 0; r < qr.size; r++)
+    for (let c = 0; c < qr.size; c++) {
+      assert.equal(qr.dark(r, c), expected.get(r, c) === 1);
+      if (qr.dark(r, c)) dark++;
+    }
+  assert.ok(dark > 200);
+});
+
+test('GiroCode: wird als Vektor gezeichnet (Rechtecke, kein Bild) und beschriftet', async () => {
+  const { PDFPage } = await import('@cantoo/pdf-lib');
+  const texts: string[] = [];
+  let rects = 0;
+  let images = 0;
+  const orig = { text: PDFPage.prototype.drawText, rect: PDFPage.prototype.drawRectangle, image: PDFPage.prototype.drawImage };
+  PDFPage.prototype.drawText = function (t: string, ...rest: unknown[]) {
+    texts.push(t);
+    return (orig.text as (...a: unknown[]) => void).call(this, t, ...rest);
+  };
+  PDFPage.prototype.drawRectangle = function (...args: unknown[]) {
+    rects++;
+    return (orig.rect as (...a: unknown[]) => void).call(this, ...args);
+  };
+  PDFPage.prototype.drawImage = function (...args: unknown[]) {
+    images++;
+    return (orig.image as (...a: unknown[]) => void).call(this, ...args);
+  };
+  try {
+    await buildVisualPdf(base(), assets);
+    assert.ok(texts.includes('GiroCode – mit der Banking-App scannen'));
+    assert.ok(rects > 100, `Rechtecke: ${rects}`);
+    assert.equal(images, 0, 'ohne Logo kein einziges Bild im PDF');
+
+    // EPC-Erzeuger lehnt ab (Betrag über 999.999.999,99 €): PDF entsteht trotzdem, ohne QR
+    texts.length = 0;
+    rects = 0;
+    const huge = base();
+    huge.lines[0].unitPrice = '9999999999';
+    const { pdf, xml } = await buildZugferdPdf(huge, assets, { now: new Date('2026-12-05T12:00:00Z') });
+    assert.ok(pdf.length > 10_000);
+    assert.match(xml, /<ram:DuePayableAmount>11900000140\.18<\/ram:DuePayableAmount>/);
+    assert.ok(!texts.includes('GiroCode – mit der Banking-App scannen'));
+    assert.equal(rects, 0);
+  } finally {
+    PDFPage.prototype.drawText = orig.text;
+    PDFPage.prototype.drawRectangle = orig.rect;
+    PDFPage.prototype.drawImage = orig.image;
+  }
+});
+
+test('GiroCode: abgelehnte Daten ergeben null statt eines Fehlers', async () => {
+  const { invoiceEpcPayload } = await import('../../lib/einvoice/girocode');
+  const { calculateInvoice } = await import('../../lib/einvoice/calc');
+  const { KLEINUNTERNEHMER_EXEMPTION_REASON } = await import('../../lib/einvoice/model');
+  const long = normalizeInvoice(base());
+  long.payment.remittance = 'x'.repeat(141);
+  assert.equal(invoiceEpcPayload(long, calculateInvoice(long, KLEINUNTERNEHMER_EXEMPTION_REASON)), null);
+  const rf = normalizeInvoice(base());
+  rf.payment.remittance = 'RF00 1234'; // sieht aus wie eine RF-Referenz, Prüfziffer falsch
+  assert.equal(invoiceEpcPayload(rf, calculateInvoice(rf, KLEINUNTERNEHMER_EXEMPTION_REASON)), null);
+});

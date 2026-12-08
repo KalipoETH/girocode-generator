@@ -436,6 +436,15 @@ export function EInvoiceForm() {
           {text('buyer.address.postcode', T.buyer.postcode, state.buyer.postcode, (v) => setBuyer('postcode', v), { required: true, className: 'sm:col-span-2' })}
           {text('buyer.address.city', T.buyer.city, state.buyer.city, (v) => setBuyer('city', v), { required: true, className: 'sm:col-span-2' })}
           <div className="sm:col-span-2">{country('buyer.address.country', T.buyer.country, state.buyer.country, (v) => setBuyer('country', v))}</div>
+          {state.buyer.country !== 'DE' && (
+            <p
+              role="note"
+              data-testid="foreign-notice"
+              className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed text-amber-200 sm:col-span-6"
+            >
+              {T.buyer.foreignNotice}
+            </p>
+          )}
           {text('buyer.vatId', `${T.buyer.vatId} (${T.optional})`, state.buyer.vatId, (v) => setBuyer('vatId', v), { className: 'sm:col-span-3' })}
           {text('buyer.electronicAddress', T.buyer.email, state.buyer.email, (v) => setBuyer('email', v), { xr: true, type: 'email', inputMode: 'email', className: 'sm:col-span-3' })}
           {text('buyerReference', T.buyer.reference, state.buyerReference, (v) => set('buyerReference', v), { xr: true, hint: T.buyer.referenceHelp, className: 'sm:col-span-6' })}
