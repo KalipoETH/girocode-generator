@@ -181,6 +181,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry('/fr/kleinunternehmer-rechnung', 0.7, 'monthly', now),
     entry('/es/kleinunternehmer-rechnung', 0.7, 'monthly', now),
 
+    entry('/e-rechnung-erstellen', 0.8, 'monthly', now),
+
     // ── Scanner ────────────────────────────────────────────────────────────
     entry('/scanner', 0.8, 'monthly', now),
     entry('/en/scanner', 0.8, 'monthly', now),

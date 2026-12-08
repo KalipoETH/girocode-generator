@@ -9,7 +9,7 @@ name: E-Rechnung – Erzeugung & Validierung
 # Pflicht-Check ist sofort grün.
 on:
   push:
-    branches: [feat/e-rechnung-spike, feat/e-rechnung-core]
+    branches: [feat/e-rechnung-spike, feat/e-rechnung-core, feat/e-rechnung-ui]
     paths:
       - 'lib/einvoice/**'
       - 'scripts/einvoice/**'
@@ -71,8 +71,8 @@ jobs:
           node-version: '24.14.0'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Unit-Tests (Berechnung, CII, Vorvalidierung, Zeichenvorrat, Logo, Meldungen)
-        run: node --import ./scripts/einvoice/register.mjs --test scripts/einvoice/calc.test.ts scripts/einvoice/core.test.ts
+      - name: Unit-Tests (Berechnung, CII, Vorvalidierung, Zeichenvorrat, Logo, Meldungen, Komma-Eingabe)
+        run: node --import ./scripts/einvoice/register.mjs --test scripts/einvoice/calc.test.ts scripts/einvoice/core.test.ts scripts/einvoice/decimal-de.test.ts
       - name: Datenschutz-Guard (ESLint, keine Netzwerkzugriffe/Analytics in lib/einvoice)
         run: |
           npx eslint lib/einvoice scripts/einvoice
