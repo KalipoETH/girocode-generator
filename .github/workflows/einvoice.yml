@@ -1,0 +1,187 @@
+name: E-Rechnung – Erzeugung & Validierung
+
+# Pflicht-Check: Der Job "E-Rechnung Pflicht-Check" (ganz unten) kann in der Branch-Protection
+# von main als Required Check eingetragen werden. Der Workflow startet deshalb bei JEDEM PR
+# gegen main (ohne paths-Filter, sonst bliebe ein Pflicht-Check bei anderen PRs für immer
+# "pending"). Ob die teuren Jobs laufen, entscheidet der Job "changes": nur wenn der PR
+# lib/einvoice/**, scripts/einvoice/**, app/(de)/e-rechnung-erstellen/**, e2e/**, diesen Workflow,
+# das GiroCode-Design (lib/qrStyle.ts, lib/qrRender.ts, public/logo.svg), den Startseiten-Hinweis,
+# eslint.config.mjs, next.config.ts, playwright.config.ts oder package.json/package-lock.json berührt. Andernfalls werden sie übersprungen und der
+# Pflicht-Check ist sofort grün.
+on:
+  push:
+    branches: [main, feat/e-rechnung-spike, feat/e-rechnung-core, feat/e-rechnung-ui]
+    paths:
+      - 'lib/einvoice/**'
+      - 'scripts/einvoice/**'
+      - 'app/(de)/e-rechnung-erstellen/**'
+      - 'e2e/**'
+      - 'lib/girocode.ts'
+      - 'lib/qrStyle.ts'
+      - 'lib/qrRender.ts'
+      - 'public/logo.svg'
+      - 'app/(de)/page.tsx'
+      - 'components/Navbar.tsx'
+      - 'components/EInvoiceTeaser.tsx'
+      - 'eslint.config.mjs'
+      - 'next.config.ts'
+      - 'playwright.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/einvoice.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: einvoice-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_OPTIONS: --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
+
+jobs:
+  changes:
+    name: Betroffene Dateien ermitteln
+    runs-on: ubuntu-24.04
+    outputs:
+      einvoice: ${{ steps.filter.outputs.einvoice }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # push ist bereits über paths gefiltert, workflow_dispatch ist ein bewusster Lauf
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "einvoice=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')"
+          if printf '%s\n' "$files" | grep -Eq '^(lib/einvoice/|scripts/einvoice/|app/\(de\)/e-rechnung-erstellen/|e2e/|lib/girocode\.ts$|lib/qrStyle\.ts$|lib/qrRender\.ts$|public/logo\.svg$|app/\(de\)/page\.tsx$|components/Navbar\.tsx$|components/EInvoiceTeaser\.tsx$|\.github/workflows/einvoice\.yml$|eslint\.config\.mjs$|next\.config\.ts$|playwright\.config\.ts$|package\.json$|package-lock\.json$)'; then
+            echo "einvoice=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "einvoice=false" >> "$GITHUB_OUTPUT"
+            echo "Keine E-Rechnungs-Dateien betroffen – Erzeugung und Validierung werden übersprungen." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  generate:
+    name: Erzeugen (Option A + Gegenprobe B)
+    needs: changes
+    if: needs.changes.outputs.einvoice == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Unit-Tests (Berechnung, CII, Vorvalidierung, Zeichenvorrat, Logo, Meldungen, Komma-Eingabe)
+        run: node --import ./scripts/einvoice/register.mjs --test scripts/einvoice/calc.test.ts scripts/einvoice/core.test.ts scripts/einvoice/decimal-de.test.ts
+      - name: Datenschutz-Guard (ESLint, keine Netzwerkzugriffe/Analytics in lib/einvoice)
+        run: |
+          npx eslint lib/einvoice scripts/einvoice
+          node --import ./scripts/einvoice/register.mjs --test scripts/einvoice/lint-guard.test.ts
+      - name: Option A erzeugen
+        run: node --import ./scripts/einvoice/register.mjs scripts/einvoice/generate.ts
+      - name: Option B (@e-invoice-eu/core) erzeugen
+        run: node --import ./scripts/einvoice/register.mjs scripts/einvoice/generate-b.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: einvoice-files
+          path: out/einvoice/
+          retention-days: 14
+
+  validate:
+    name: Validieren (KoSIT, CEN-Schematron, XSD, veraPDF, Mustang)
+    needs: generate
+    runs-on: ubuntu-24.04
+    env:
+      TOOLS: ${{ github.workspace }}/.einvoice-tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: einvoice-files
+          path: out/einvoice/
+      - name: Werkzeug-Cache
+        uses: actions/cache@v4
+        with:
+          path: .einvoice-tools
+          key: einvoice-tools-${{ hashFiles('scripts/einvoice/fetch-tools.sh') }}
+      - name: Werkzeuge laden (Versionen gepinnt, SHA-256 geprüft)
+        run: scripts/einvoice/fetch-tools.sh
+      - name: Validieren
+        run: scripts/einvoice/validate.sh a b
+      - name: Zusammenfassung
+        if: always()
+        run: cat out/einvoice/reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: einvoice-validation-reports
+          path: out/einvoice/reports/
+          retention-days: 30
+
+  privacy:
+    name: Datenschutztest (Playwright)
+    needs: changes
+    if: needs.changes.outputs.einvoice == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Chromium für Playwright installieren
+        run: npx playwright install --with-deps chromium
+      - name: Produktions-Build
+        run: npx next build
+      - name: Datenschutztest (kein Request mit Rechnungsdaten, Analytics nur feste Werte)
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: einvoice-playwright-results
+          path: out/playwright/
+          retention-days: 14
+
+  required:
+    # Dieser Name ist der Required Check für die Branch-Protection von main.
+    name: E-Rechnung Pflicht-Check
+    needs: [changes, generate, validate, privacy]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          RELEVANT: ${{ needs.changes.outputs.einvoice }}
+          GENERATE: ${{ needs.generate.result }}
+          VALIDATE: ${{ needs.validate.result }}
+          PRIVACY: ${{ needs.privacy.result }}
+        run: |
+          echo "changes=$CHANGES relevant=$RELEVANT generate=$GENERATE validate=$VALIDATE privacy=$PRIVACY"
+          [ "$CHANGES" = "success" ] || { echo "::error::Ermittlung der betroffenen Dateien fehlgeschlagen"; exit 1; }
+          if [ "$RELEVANT" = "true" ]; then
+            [ "$GENERATE" = "success" ] && [ "$VALIDATE" = "success" ] && [ "$PRIVACY" = "success" ] || { echo "::error::E-Rechnungs-Erzeugung, -Validierung oder Datenschutztest nicht bestanden"; exit 1; }
+            echo "E-Rechnung: Tests, Guard, Validierung und Datenschutztest bestanden." >> "$GITHUB_STEP_SUMMARY"
+          else
+            [ "$GENERATE" = "skipped" ] && [ "$VALIDATE" = "skipped" ] && [ "$PRIVACY" = "skipped" ] || { echo "::error::Unerwarteter Zustand"; exit 1; }
+            echo "E-Rechnung: nicht betroffen, Pflicht-Check ohne Prüfung bestanden." >> "$GITHUB_STEP_SUMMARY"
+          fi

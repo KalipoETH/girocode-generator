@@ -91,6 +91,14 @@ const securityHeaders = [
   },
 ];
 
+// /e-rechnung-erstellen: Die Rechnung entsteht im Browser. connect-src erlaubt dort nur die
+// eigene Herkunft (Chunks, Fonts, ICC, Vercel-Statistik unter /_vercel), keinen fremden Host.
+// Gilt für den direkten Seitenaufruf; bei einer Navigation innerhalb der App bleibt die CSP
+// des zuerst geladenen Dokuments aktiv.
+const einvoiceCsp = securityHeaders
+  .filter((h) => h.key === 'Content-Security-Policy')
+  .map((h) => ({ key: h.key, value: h.value.replace(/connect-src [^;]+/, "connect-src 'self'") }));
+
 const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
 
@@ -133,6 +141,11 @@ const nextConfig: NextConfig = {
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      // Strengere CSP für das E-Rechnungs-Formular (späterer Eintrag überschreibt denselben Header)
+      {
+        source: '/e-rechnung-erstellen',
+        headers: einvoiceCsp,
       },
       // Long-lived immutable cache for hashed static assets
       {

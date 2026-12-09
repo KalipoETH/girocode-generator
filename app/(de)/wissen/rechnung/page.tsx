@@ -420,6 +420,13 @@ export default function WissenRechnungPage() {
             Kleinunternehmer und alle, die (noch) keine XRechnung ausstellen müssen.
           </li>
         </ul>
+        <p>
+          Du möchtest selbst eine E-Rechnung ausstellen? Mit unserem kostenlosen Formular{' '}
+          <Link href="/e-rechnung-erstellen" className="text-sky-400 underline hover:text-sky-300">
+            E-Rechnung erstellen
+          </Link>{' '}
+          erzeugst du ein ZUGFeRD-PDF oder eine XRechnung direkt im Browser.
+        </p>
       </section>
 
       {/* ─── SECTION 4: Platzierung ─── */}

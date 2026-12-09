@@ -295,6 +295,7 @@ export default function KleinunternehmerRechnungPage() {
               { href: '/rechnungs-editor', label: 'Rechnungs-Editor', desc: 'Direkt loslegen' },
               { href: '/rechnungsgenerator', label: 'Rechnungsgenerator', desc: 'Übersicht' },
               { href: '/rechnung-erstellen', label: 'Rechnung erstellen', desc: 'Kompletter Ratgeber' },
+              { href: '/e-rechnung-erstellen', label: 'E-Rechnung erstellen', desc: 'ZUGFeRD & XRechnung' },
               { href: '/wissen/rechnung', label: '§14 UStG Leitfaden', desc: 'Alle Pflichtangaben' },
               { href: '/freelancer', label: 'Freelancer', desc: 'Schneller bezahlt werden' },
               { href: '/kleinunternehmen', label: 'Kleinunternehmen', desc: 'GiroCode für kleine Betriebe' },
