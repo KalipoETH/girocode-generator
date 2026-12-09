@@ -165,7 +165,7 @@ export const faq = {
   items: [
     {
       q: 'Ist der E-Rechnungs-Generator wirklich kostenlos?',
-      a: 'Ja. Du brauchst kein Konto und es gibt keine Begrenzung der Anzahl. Die Datei trägt kein Wasserzeichen.',
+      a: 'Ja. Du brauchst kein Konto und es gibt keine Begrenzung der Anzahl. Unter dem GiroCode steht klein ‚girocodegenerator.com‘, sonst trägt die Rechnung kein Branding.',
     },
     {
       q: 'Muss ich als Kleinunternehmer E-Rechnungen ausstellen?',
