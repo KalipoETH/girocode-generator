@@ -10,7 +10,7 @@ name: E-Rechnung – Erzeugung & Validierung
 # Pflicht-Check ist sofort grün.
 on:
   push:
-    branches: [feat/e-rechnung-spike, feat/e-rechnung-core, feat/e-rechnung-ui]
+    branches: [main, feat/e-rechnung-spike, feat/e-rechnung-core, feat/e-rechnung-ui]
     paths:
       - 'lib/einvoice/**'
       - 'scripts/einvoice/**'
