@@ -5,6 +5,7 @@ name: E-Rechnung – Erzeugung & Validierung
 # gegen main (ohne paths-Filter, sonst bliebe ein Pflicht-Check bei anderen PRs für immer
 # "pending"). Ob die teuren Jobs laufen, entscheidet der Job "changes": nur wenn der PR
 # lib/einvoice/**, scripts/einvoice/**, app/(de)/e-rechnung-erstellen/**, e2e/**, diesen Workflow,
+# das GiroCode-Design (lib/qrStyle.ts, lib/qrRender.ts, public/logo.svg), den Startseiten-Hinweis,
 # eslint.config.mjs, next.config.ts, playwright.config.ts oder package.json/package-lock.json berührt. Andernfalls werden sie übersprungen und der
 # Pflicht-Check ist sofort grün.
 on:
@@ -16,6 +17,12 @@ on:
       - 'app/(de)/e-rechnung-erstellen/**'
       - 'e2e/**'
       - 'lib/girocode.ts'
+      - 'lib/qrStyle.ts'
+      - 'lib/qrRender.ts'
+      - 'public/logo.svg'
+      - 'app/(de)/page.tsx'
+      - 'components/Navbar.tsx'
+      - 'components/EInvoiceTeaser.tsx'
       - 'eslint.config.mjs'
       - 'next.config.ts'
       - 'playwright.config.ts'
@@ -57,7 +64,7 @@ jobs:
             exit 0
           fi
           files="$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')"
-          if printf '%s\n' "$files" | grep -Eq '^(lib/einvoice/|scripts/einvoice/|app/\(de\)/e-rechnung-erstellen/|e2e/|lib/girocode\.ts$|\.github/workflows/einvoice\.yml$|eslint\.config\.mjs$|next\.config\.ts$|playwright\.config\.ts$|package\.json$|package-lock\.json$)'; then
+          if printf '%s\n' "$files" | grep -Eq '^(lib/einvoice/|scripts/einvoice/|app/\(de\)/e-rechnung-erstellen/|e2e/|lib/girocode\.ts$|lib/qrStyle\.ts$|lib/qrRender\.ts$|public/logo\.svg$|app/\(de\)/page\.tsx$|components/Navbar\.tsx$|components/EInvoiceTeaser\.tsx$|\.github/workflows/einvoice\.yml$|eslint\.config\.mjs$|next\.config\.ts$|playwright\.config\.ts$|package\.json$|package-lock\.json$)'; then
             echo "einvoice=true" >> "$GITHUB_OUTPUT"
           else
             echo "einvoice=false" >> "$GITHUB_OUTPUT"

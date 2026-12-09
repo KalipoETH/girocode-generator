@@ -8,6 +8,7 @@
  */
 import QRCode from 'qrcode';
 import { tryBuildEPC } from '../girocode';
+import { GIRO_QR_STYLE } from '../qrStyle';
 import { formatCents, type CalculatedInvoice } from './calc';
 import type { EInvoice } from './model';
 
@@ -33,10 +34,13 @@ export interface QrMatrix {
   dark(row: number, col: number): boolean;
 }
 
-/** QR-Matrix mit Fehlerkorrektur M (EPC069-12); `null`, wenn der Inhalt nicht kodierbar ist. */
+/**
+ * QR-Matrix mit derselben Fehlerkorrektur wie der Generator der Website (lib/qrStyle.ts, Stufe H,
+ * nötig wegen des Logos in der Mitte); `null`, wenn der Inhalt nicht kodierbar ist.
+ */
 export function qrMatrix(payload: string): QrMatrix | null {
   try {
-    const { modules } = QRCode.create(payload, { errorCorrectionLevel: 'M' });
+    const { modules } = QRCode.create(payload, { errorCorrectionLevel: GIRO_QR_STYLE.errorCorrectionLevel });
     return { size: modules.size, dark: (row, col) => modules.get(row, col) === 1 };
   } catch {
     return null;

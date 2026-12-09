@@ -323,7 +323,7 @@ test('GiroCode: Inhalt entspricht genau IBAN, Betrag und Verwendungszweck aus de
   }
 });
 
-test('GiroCode: QR-Matrix lässt sich zum selben Inhalt zurücklesen (Fehlerkorrektur M)', async () => {
+test('GiroCode: QR-Matrix wie der Generator der Website (Fehlerkorrektur H)', async () => {
   const { invoiceEpcPayload, qrMatrix } = await import('../../lib/einvoice/girocode');
   const { calculateInvoice } = await import('../../lib/einvoice/calc');
   const { KLEINUNTERNEHMER_EXEMPTION_REASON } = await import('../../lib/einvoice/model');
@@ -334,8 +334,11 @@ test('GiroCode: QR-Matrix lässt sich zum selben Inhalt zurücklesen (Fehlerkorr
     payload,
     ['BCD', '002', '1', 'SCT', 'BYLADEM1001', 'Muster Webdesign GmbH', 'DE02120300000000202051', 'EUR1569.37', '', '', 'RE-2026-0001'].join('\n'),
   );
-  // dieselbe Matrix wie die Bibliothek für genau diesen Text mit Stufe M
-  const expected = QRCode.create(payload, { errorCorrectionLevel: 'M' }).modules;
+  // dieselbe Einstellung wie Vorschau und PNG-Download der Startseite (lib/qrRender.ts → lib/qrStyle.ts)
+  const { GIRO_QR_STYLE } = await import('../../lib/qrStyle');
+  assert.equal(GIRO_QR_STYLE.errorCorrectionLevel, 'H');
+  assert.equal(GIRO_QR_STYLE.margin, 1);
+  const expected = QRCode.create(payload, { errorCorrectionLevel: 'H' }).modules;
   const qr = qrMatrix(payload);
   assert.ok(qr);
   assert.equal(qr.size, expected.size);
@@ -348,12 +351,22 @@ test('GiroCode: QR-Matrix lässt sich zum selben Inhalt zurücklesen (Fehlerkorr
   assert.ok(dark > 200);
 });
 
-test('GiroCode: wird als Vektor gezeichnet (Rechtecke, kein Bild) und beschriftet', async () => {
+test('GiroCode: wird im Design der Website als Vektor gezeichnet (Module, Logo, Branding, kein Bild)', async () => {
   const { PDFPage } = await import('@cantoo/pdf-lib');
   const texts: string[] = [];
   let rects = 0;
   let images = 0;
-  const orig = { text: PDFPage.prototype.drawText, rect: PDFPage.prototype.drawRectangle, image: PDFPage.prototype.drawImage };
+  let paths = 0;
+  const orig = {
+    text: PDFPage.prototype.drawText,
+    rect: PDFPage.prototype.drawRectangle,
+    image: PDFPage.prototype.drawImage,
+    path: PDFPage.prototype.drawSvgPath,
+  };
+  PDFPage.prototype.drawSvgPath = function (...args: unknown[]) {
+    paths++;
+    return (orig.path as (...a: unknown[]) => void).call(this, ...args);
+  };
   PDFPage.prototype.drawText = function (t: string, ...rest: unknown[]) {
     texts.push(t);
     return (orig.text as (...a: unknown[]) => void).call(this, t, ...rest);
@@ -369,23 +382,91 @@ test('GiroCode: wird als Vektor gezeichnet (Rechtecke, kein Bild) und beschrifte
   try {
     await buildVisualPdf(base(), assets);
     assert.ok(texts.includes('GiroCode – mit der Banking-App scannen'));
+    assert.ok(texts.includes('girocodegenerator.com'), 'Branding-Streifen wie auf der Startseite');
     assert.ok(rects > 100, `Rechtecke: ${rects}`);
-    assert.equal(images, 0, 'ohne Logo kein einziges Bild im PDF');
+    // weiße Fläche hinter dem Logo + 26 Rechtecke aus public/logo.svg
+    assert.equal(paths, 1 + 26, `Pfade: ${paths}`);
+    assert.equal(images, 0, 'ohne Rechnungslogo kein einziges Bild im PDF (auch das GiroCode-Logo ist Vektor)');
 
     // EPC-Erzeuger lehnt ab (Betrag über 999.999.999,99 €): PDF entsteht trotzdem, ohne QR
     texts.length = 0;
     rects = 0;
+    paths = 0;
     const huge = base();
     huge.lines[0].unitPrice = '9999999999';
     const { pdf, xml } = await buildZugferdPdf(huge, assets, { now: new Date('2026-12-05T12:00:00Z') });
     assert.ok(pdf.length > 10_000);
     assert.match(xml, /<ram:DuePayableAmount>11900000140\.18<\/ram:DuePayableAmount>/);
     assert.ok(!texts.includes('GiroCode – mit der Banking-App scannen'));
+    assert.ok(!texts.includes('girocodegenerator.com'));
     assert.equal(rects, 0);
+    assert.equal(paths, 0);
   } finally {
     PDFPage.prototype.drawText = orig.text;
     PDFPage.prototype.drawRectangle = orig.rect;
     PDFPage.prototype.drawImage = orig.image;
+    PDFPage.prototype.drawSvgPath = orig.path;
+  }
+});
+
+test('GiroCode: Logo im PDF ist eine wörtliche Kopie von public/logo.svg', async () => {
+  const { LOGO_SVG, logoShapes } = await import('../../lib/einvoice/brand-logo');
+  assert.equal(LOGO_SVG, readFileSync(join(root, 'public/logo.svg'), 'utf8'));
+  const { viewBox, rects } = logoShapes();
+  assert.equal(viewBox, 200);
+  assert.equal(rects.length, 26);
+  assert.deepEqual(rects[0], { x: 0, y: 0, width: 200, height: 200, rx: 44, fill: '#22c55e' });
+  assert.throws(() => logoShapes('<svg viewBox="0 0 10 10"><circle r="3"/></svg>'), /nicht unterstütztes Element/);
+});
+
+test('GiroCode: mit Logo in der Mitte noch lesbar (Raster wie im PDF, Decoder zxing)', async () => {
+  const { invoiceEpcPayload, qrMatrix } = await import('../../lib/einvoice/girocode');
+  const { calculateInvoice } = await import('../../lib/einvoice/calc');
+  const { KLEINUNTERNEHMER_EXEMPTION_REASON } = await import('../../lib/einvoice/model');
+  const { GIRO_QR_STYLE: st } = await import('../../lib/qrStyle');
+  const { logoShapes } = await import('../../lib/einvoice/brand-logo');
+  const { createRequire } = await import('node:module');
+  // zxing steckt im Scanner-Paket der Website (html5-qrcode), kein neues Paket
+  const Z = createRequire(import.meta.url)('html5-qrcode/third_party/zxing-js.umd.js');
+  const logo = logoShapes();
+  const grey = (hex: string) => {
+    if (hex === 'white') return 255;
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+  };
+  const cases = Object.entries(fixtures).map(([n, f]) => [n, f.invoice] as const);
+  const long = base();
+  long.payment.remittance = 'Rechnung RE-2026-0001 vom 05.12.2026, Kundennummer 4711, Projekt Relaunch Website, Leistungszeitraum November 2026 bitte angeben';
+  cases.push(['langer Verwendungszweck', long]);
+  for (const [name, raw] of cases) {
+    const inv = normalizeInvoice(raw);
+    const payload = invoiceEpcPayload(inv, calculateInvoice(inv, KLEINUNTERNEHMER_EXEMPTION_REASON));
+    assert.ok(payload, name);
+    const qr = qrMatrix(payload);
+    assert.ok(qr, name);
+    // Raster: 4 px je Modul, 1 Modul Ruhezone, Logo-Geometrie aus lib/qrStyle.ts wie in pdf.ts
+    const px = 4;
+    const W = (qr.size + 2 * st.margin) * px;
+    const lum = new Uint8ClampedArray(W * W).fill(255);
+    for (let r = 0; r < qr.size; r++)
+      for (let c = 0; c < qr.size; c++)
+        if (qr.dark(r, c))
+          for (let y = 0; y < px; y++) lum.fill(0, ((r + st.margin) * px + y) * W + (c + st.margin) * px, ((r + st.margin) * px + y) * W + (c + st.margin + 1) * px);
+    const unit = W / st.baseWidth;
+    const logoSize = W * st.logoRatio;
+    const lx = (W - logoSize) / 2;
+    const pad = st.logoPadding * unit;
+    const paint = (x: number, y: number, w: number, h: number, v: number) => {
+      for (let yy = Math.floor(y); yy < Math.ceil(y + h); yy++) lum.fill(v, yy * W + Math.floor(x), yy * W + Math.ceil(x + w));
+    };
+    paint(lx - pad, lx - pad, logoSize + 2 * pad, logoSize + 2 * pad, 255);
+    const k = logoSize / logo.viewBox;
+    for (const s of logo.rects) paint(lx + s.x * k, lx + s.y * k, s.width * k, s.height * k, grey(s.fill));
+    // verdeckter Anteil der Fläche bleibt weit unter der Reserve von Stufe H (ca. 30 %)
+    assert.ok(((logoSize + 2 * pad) / W) ** 2 < 0.1, name);
+    const source = new Z.RGBLuminanceSource(lum, W, W);
+    const result = new Z.QRCodeReader().decode(new Z.BinaryBitmap(new Z.HybridBinarizer(source)));
+    assert.equal(result.getText(), payload, name);
   }
 });
 

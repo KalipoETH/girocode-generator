@@ -4,6 +4,8 @@
  */
 import { rgb, type PDFDocument, type PDFFont, type PDFImage, type PDFPage } from '@cantoo/pdf-lib';
 import { formatCents, formatQuantity, formatRate, formatPrice, type CalculatedInvoice } from './calc';
+import { GIRO_QR_STYLE } from '../qrStyle';
+import { logoShapes } from './brand-logo';
 import type { QrMatrix } from './girocode';
 import type { EInvoice, Party, UnitCode } from './model';
 import { groupIban } from './normalize';
@@ -15,12 +17,14 @@ const GRAY = rgb(0.42, 0.42, 0.42);
 const RULE = rgb(0.8, 0.8, 0.8);
 /** Logo-Feld oben links in Punkt; das Bild wird proportional eingepasst. */
 const LOGO_BOX: [number, number] = [170, 56];
-/** GiroCode: Kantenlänge einschließlich Ruhezone in Punkt (ca. 34 mm) und Ruhezone in Modulen. */
-const QR_SIDE = 96;
-const QR_QUIET_ZONE = 4;
+/**
+ * GiroCode im Design des Generators der Website (lib/qrStyle.ts): Breite des QR einschließlich
+ * Ruhezone in Punkt (ca. 46 mm); darunter der Branding-Streifen, alles maßstäblich zu 200 px.
+ */
+const QR_WIDTH = 130;
+const QR_UNIT = QR_WIDTH / GIRO_QR_STYLE.baseWidth;
+const QR_HEIGHT = (GIRO_QR_STYLE.baseWidth + GIRO_QR_STYLE.brandingHeight) * QR_UNIT;
 export const QR_CAPTION = 'GiroCode – mit der Banking-App scannen';
-const PURE_BLACK = rgb(0, 0, 0);
-const WHITE = rgb(1, 1, 1);
 
 const UNIT_LABEL_DE: Record<UnitCode, string> = {
   C62: 'Stk.',
@@ -103,15 +107,40 @@ function addressLines(p: Party): string[] {
   );
 }
 
+function hexColor(value: string) {
+  if (value === 'white') return rgb(1, 1, 1);
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
+  if (!m) throw new Error(`Farbe nicht unterstützt: ${value}`);
+  return rgb(parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255);
+}
+
+/** SVG-Pfad eines Rechtecks mit abgerundeten Ecken (Koordinaten wie SVG, y nach unten). */
+function roundedRectPath(x: number, y: number, w: number, h: number, r: number): string {
+  const k = Math.min(r, w / 2, h / 2);
+  if (k <= 0) return `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+  return (
+    `M${x + k} ${y}H${x + w - k}A${k} ${k} 0 0 1 ${x + w} ${y + k}V${y + h - k}` +
+    `A${k} ${k} 0 0 1 ${x + w - k} ${y + h}H${x + k}A${k} ${k} 0 0 1 ${x} ${y + h - k}` +
+    `V${y + k}A${k} ${k} 0 0 1 ${x + k} ${y}Z`
+  );
+}
+
 /**
- * Zeichnet den QR als Vektorgrafik: weiße Fläche mit Ruhezone, darauf je Zeile zusammenhängende
- * dunkle Module als ein gefülltes Rechteck. Kein Bild, keine Transparenz (PDF/A-3b).
+ * Zeichnet den GiroCode als Vektorgrafik wie der Generator der Website (lib/qrRender.ts):
+ * schwarze Module auf Weiß mit 1 Modul Ruhezone, in der Mitte das Logo auf einer weißen,
+ * abgerundeten Fläche, darunter „girocodegenerator.com“ in Grau. Werte aus lib/qrStyle.ts,
+ * Logo aus public/logo.svg. Kein Bild, keine Transparenz (PDF/A-3b).
  */
-function drawQr(page: PDFPage, qr: QrMatrix, x: number, top: number): void {
-  const cell = QR_SIDE / (qr.size + 2 * QR_QUIET_ZONE);
-  page.drawRectangle({ x, y: top - QR_SIDE, width: QR_SIDE, height: QR_SIDE, color: WHITE });
-  const x0 = x + QR_QUIET_ZONE * cell;
-  const y0 = top - QR_QUIET_ZONE * cell;
+function drawGiroCode(page: PDFPage, qr: QrMatrix, x: number, top: number, font: PDFFont): void {
+  const st = GIRO_QR_STYLE;
+  const dark = hexColor(st.dark);
+  const light = hexColor(st.light);
+  page.drawRectangle({ x, y: top - QR_HEIGHT, width: QR_WIDTH, height: QR_HEIGHT, color: light });
+
+  // Module: je Zeile zusammenhängende dunkle Module als ein Rechteck
+  const cell = QR_WIDTH / (qr.size + 2 * st.margin);
+  const x0 = x + st.margin * cell;
+  const y0 = top - st.margin * cell;
   for (let row = 0; row < qr.size; row++) {
     let col = 0;
     while (col < qr.size) {
@@ -126,11 +155,43 @@ function drawQr(page: PDFPage, qr: QrMatrix, x: number, top: number): void {
         y: y0 - (row + 1) * cell,
         width: (end - col + 1) * cell,
         height: cell,
-        color: PURE_BLACK,
+        color: dark,
       });
       col = end + 1;
     }
   }
+
+  // Logo mittig im QR-Bereich auf weißer, abgerundeter Fläche
+  const logoSize = QR_WIDTH * st.logoRatio;
+  const logoX = x + (QR_WIDTH - logoSize) / 2;
+  const logoTop = top - (QR_WIDTH - logoSize) / 2;
+  const pad = st.logoPadding * QR_UNIT;
+  const side = logoSize + 2 * pad;
+  page.drawSvgPath(roundedRectPath(0, 0, side, side, st.logoRadius * QR_UNIT), {
+    x: logoX - pad,
+    y: logoTop + pad,
+    color: light,
+  });
+  const logo = logoShapes();
+  const scale = logoSize / logo.viewBox;
+  for (const r of logo.rects) {
+    page.drawSvgPath(roundedRectPath(r.x, r.y, r.width, r.height, r.rx), {
+      x: logoX,
+      y: logoTop,
+      scale,
+      color: hexColor(r.fill),
+    });
+  }
+
+  // Branding-Streifen
+  const size = st.brandingFontSize * QR_UNIT;
+  page.drawText(st.brandingText, {
+    x: x + (QR_WIDTH - font.widthOfTextAtSize(st.brandingText, size)) / 2,
+    y: top - QR_HEIGHT + st.brandingBaseline * QR_UNIT,
+    size,
+    font,
+    color: hexColor(st.brandingColor),
+  });
 }
 
 export function renderInvoicePage(
@@ -285,10 +346,10 @@ export function renderInvoicePage(
 
   // GiroCode (EPC-QR) unter den Zahlungsangaben
   if (giroCode) {
-    c.ensure(QR_SIDE + 26);
-    c.y -= 4;
-    drawQr(c.page, giroCode, MARGIN, c.y);
-    c.y -= QR_SIDE + 10;
+    c.ensure(QR_HEIGHT + 30);
+    c.y -= 8;
+    drawGiroCode(c.page, giroCode, MARGIN, c.y, fonts.regular);
+    c.y -= QR_HEIGHT + 10;
     c.text(QR_CAPTION, MARGIN, { size: 8, color: GRAY });
     c.y -= 12;
   }

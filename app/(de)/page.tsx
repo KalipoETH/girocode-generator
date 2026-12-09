@@ -4,6 +4,7 @@ import { GeoStatsSection } from '@/components/GeoStatsSection';
 import { ExitIntent } from '@/components/ExitIntent';
 import NewsletterForm from '@/components/NewsletterForm';
 import { GeneratorSection } from '@/components/GeneratorSection';
+import { EInvoiceTeaser } from '@/components/EInvoiceTeaser';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export default function HomePage() {
@@ -311,6 +312,9 @@ export default function HomePage() {
 
         {/* Generator */}
         <GeneratorSection />
+
+        {/* Hinweis: E-Rechnung */}
+        <EInvoiceTeaser />
 
         {/* SEO: Mehr als nur ein QR-Code Generator */}
         <section className="animate-card-in mt-6" style={{ animationDelay: '0.22s' }}>

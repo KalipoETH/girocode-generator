@@ -21,6 +21,7 @@ const localeMeta: Record<
 const mainNavConfig = [
   { key: 'home', path: '' },
   { key: 'banks', path: '/banken' },
+  { key: 'einvoice', path: '/e-rechnung-erstellen' },
   { key: 'knowledge', path: '/wissen' },
   { key: 'blog', path: '/blog' },
   { key: 'about', path: '/ueber-uns' },
@@ -30,8 +31,14 @@ const mainNavConfig = [
 // Die /banken-Übersicht existiert vorerst nur auf Deutsch. Damit auf
 // /en, /fr, /es, /it kein Link auf eine nicht vorhandene Seite entsteht,
 // wird der "Banken"-Eintrag ausschließlich für die DE-Navbar gerendert.
+// Gleiches gilt für "E-Rechnung" (/e-rechnung-erstellen gibt es nur auf Deutsch).
 const isNavItemVisible = (key: string, locale: Locale): boolean =>
-  key !== 'banks' || locale === 'de';
+  (key !== 'banks' && key !== 'einvoice') || locale === 'de';
+
+// In der Desktop-Leiste ist für "E-Rechnung" erst ab 1360 px Platz (bei 1280 px würde die
+// Leiste sonst überlaufen). Darunter steht der Eintrag im Tools-Menü, mobil im Menü.
+const EINVOICE_WIDE = 'hidden min-[1360px]:block';
+const EINVOICE_NARROW = 'min-[1360px]:hidden';
 
 const toolsItems = [
   { key: 'invoiceEditor', path: '/rechnungs-editor', icon: '✏️' },
@@ -46,6 +53,7 @@ const navLabels: Record<Locale, Record<string, string>> = {
   de: {
     home: 'Generator',
     banks: 'Banken',
+    einvoice: 'E-Rechnung',
     knowledge: 'Wissen',
     blog: 'Blog',
     about: 'Über uns',
@@ -264,6 +272,7 @@ export function Navbar() {
                   active
                     ? 'bg-emerald-500/15 font-bold text-emerald-400'
                     : 'font-semibold text-slate-300 hover:bg-white/6 hover:text-slate-50',
+                  item.key === 'einvoice' ? EINVOICE_WIDE : '',
                 ].join(' ')}
               >
                 {navLabels[currentLocale][item.key]}
@@ -499,6 +508,23 @@ function ToolsDropdown({ currentLocale, pathname }: ToolsDropdownProps) {
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
           >
+            {currentLocale === 'de' && (
+              <Link
+                href="/e-rechnung-erstellen"
+                className={[
+                  'flex items-start gap-[11px] rounded-[10px] px-[11px] py-2.5 transition-colors',
+                  pathname.startsWith('/e-rechnung-erstellen') ? 'bg-emerald-500/15' : 'hover:bg-emerald-500/15',
+                  EINVOICE_NARROW,
+                ].join(' ')}
+                onClick={() => setOpen(false)}
+              >
+                <span aria-hidden className="mt-0.5 text-lg leading-none">🧾</span>
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-sm font-bold text-slate-50">{navLabels.de.einvoice}</span>
+                  <span className="text-xs font-medium text-[#8b97a8]">ZUGFeRD oder XRechnung</span>
+                </span>
+              </Link>
+            )}
             {toolsItems.map((item) => {
               const href = `${basePath}${item.path}`;
               const isActive = pathname.startsWith(href) || pathname === item.path;
