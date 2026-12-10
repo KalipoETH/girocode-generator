@@ -17,6 +17,9 @@ export interface Kv {
   getdel(key: string): Promise<string | null>;
 }
 
+const INCR_WITH_TTL =
+  "local v = redis.call('INCR', KEYS[1]) if redis.call('TTL', KEYS[1]) < 0 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end return v";
+
 export class UpstashKv implements Kv {
   private readonly redis: Redis;
 
@@ -32,7 +35,8 @@ export class UpstashKv implements Kv {
   }
 
   async incr(key: string, ttlSeconds: number): Promise<number> {
-    const [value] = await this.redis.multi().incr(key).expire(key, ttlSeconds).exec<[number, number]>();
+    // Ein einziger atomarer Befehl statt MULTI/EXEC: Zähler erhöhen, Ablauf nur setzen, wenn noch keiner gesetzt ist
+    const value = await this.redis.eval<[string], number>(INCR_WITH_TTL, [key], [String(ttlSeconds)]);
     return Number(value);
   }
 
