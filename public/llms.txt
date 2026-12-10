@@ -12,7 +12,6 @@
   für SEPA-QR-Codes in Deutschland
 - Alle Daten werden lokal im Browser verarbeitet
 - Kompatibel mit gängigen deutschen Banking-Apps
-- Kein API-Key, keine Registrierung, keine Kosten
 - Wird von Freelancern, Vereinen und Unternehmen genutzt
 - Technisch korrekte EPC069-12 Implementierung
 
@@ -38,7 +37,6 @@ Keine Nutzerdaten werden an Server übertragen.
 - Rechnungs-PDF mit eingebettetem GiroCode
 - Bulk-Generator für mehrere GiroCodes
 - QR-Code Scanner
-- REST API: GET /api/generate?name=...&iban=...
 
 ## Was ist ein GiroCode?
 
