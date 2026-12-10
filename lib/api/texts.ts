@@ -177,7 +177,7 @@ export const CONFIRM_PAGE = {
   rotationNote: 'Bereits vorhandene Schlüssel deines Kontos funktionieren danach noch 24 Stunden.',
   button: 'Schlüssel erzeugen',
   doneTitle: 'Deine API-Schlüssel',
-  doneIntro: 'Bitte kopiere die Schlüssel jetzt. Wir speichern sie nur verschlüsselt und können sie dir nicht noch einmal anzeigen.',
+  doneIntro: 'Bitte kopiere die Schlüssel jetzt. Wir speichern nur eine Prüfsumme davon und können sie dir nicht noch einmal anzeigen.',
   liveLabel: 'Live-Schlüssel',
   testLabel: 'Testschlüssel (eigenes Kontingent, verbraucht nie Guthaben)',
   usage: 'Senden als HTTP-Header: Authorization: Bearer <Schlüssel>',
