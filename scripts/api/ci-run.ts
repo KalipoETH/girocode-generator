@@ -306,25 +306,32 @@ const canaryInvoice: EInvoice = {
 };
 const canaryGiro = { name: CANARY.name, iban: CANARY.iban, amount: '77.77', purpose: CANARY.purpose };
 const k = main.live;
-const paths: [string, Promise<Call>][] = [
-  ['ZUGFeRD erfolgreich', call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice }) })],
-  ['XRechnung erfolgreich', call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'xrechnung', invoice: canaryInvoice }) })],
-  ['Prüfung erfolgreich', call('POST', '/einvoice/validate', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'xrechnung', invoice: canaryInvoice }) })],
-  ['GiroCode erfolgreich', call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify(canaryGiro) })],
-  ['kaputtes JSON', call('POST', '/einvoice', { headers: jsonHeaders(k), body: `{"format":"zugferd","invoice":{"number":"${CANARY.number}","seller":{"name":"${CANARY.name}"` })],
-  ['Schemafehler', call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: { ...canaryInvoice, lines: CANARY.line } }) })],
-  ['Validierungsfehler (XRechnung ohne Leitweg-ID, IBAN falsch)', call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'xrechnung', invoice: { ...canaryInvoice, buyerReference: undefined, payment: { iban: `${CANARY.iban}9` } } }) })],
-  ['Logo-Fehler', call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice, logo: { data: corruptLogo } }) })],
-  ['GiroCode-Fehler (IBAN)', call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify({ ...canaryGiro, iban: `${CANARY.iban}9` }) })],
-  ['GiroCode-Fehler (Betrag)', call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify({ ...canaryGiro, amount: `${CANARY.number}` }) })],
-  ['Query-String', call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify(canaryGiro), query: `?q=${CANARY.query}` })],
-  ['falscher Content-Type', call('POST', '/girocode', { headers: { authorization: `Bearer ${k}`, 'content-type': 'text/plain' }, body: JSON.stringify(canaryGiro) })],
-  ['zu großer Body', call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice, pad: CANARY.line.repeat(80_000) }) })],
-  ['ungültiger Schlüssel', call('POST', '/girocode', { headers: jsonHeaders(CANARY.key), body: JSON.stringify(canaryGiro) })],
-  ['interner Fehler GiroCode (Test-Schalter)', call('POST', '/girocode', { headers: jsonHeaders(k, { 'x-api-test-fault': '1' }), body: JSON.stringify(canaryGiro) })],
-  ['interner Fehler E-Rechnung (Test-Schalter)', call('POST', '/einvoice', { headers: jsonHeaders(k, { 'x-api-test-fault': '1' }), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice }) })],
-  ['interner Fehler Prüfung (Test-Schalter)', call('POST', '/einvoice/validate', { headers: jsonHeaders(k, { 'x-api-test-fault': '1' }), body: JSON.stringify({ format: 'xrechnung', invoice: canaryInvoice }) })],
-  ['Anmeldung mit Fehler', call('POST', '/signup', { headers: jsonHeaders(), body: JSON.stringify({ email: CANARY.name, company: CANARY.street, country: 'DE', b2b: false }) })],
+// Gleichzeitige Anfragen mit demselben Schlüssel (Schlüssel-Cache, Rate-Limit, Zähler in Redis)
+{
+  const parallel = await Promise.all(Array.from({ length: 12 }, () => call('POST', '/girocode', { headers: jsonHeaders(paidAcc.live), body: JSON.stringify(giroCases[0]) })));
+  const statuses = parallel.map((r) => r.status);
+  check(statuses.every((s) => s === 200), `12 gleichzeitige GiroCode-Anfragen → alle 200 (${statuses.join(', ')})`);
+}
+// Kanarienpfade nacheinander (eindeutige Zuordnung von Status und Log-Zeile)
+const paths: [string, () => Promise<Call>][] = [
+  ['ZUGFeRD erfolgreich', () => call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice }) })],
+  ['XRechnung erfolgreich', () => call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'xrechnung', invoice: canaryInvoice }) })],
+  ['Prüfung erfolgreich', () => call('POST', '/einvoice/validate', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'xrechnung', invoice: canaryInvoice }) })],
+  ['GiroCode erfolgreich', () => call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify(canaryGiro) })],
+  ['kaputtes JSON', () => call('POST', '/einvoice', { headers: jsonHeaders(k), body: `{"format":"zugferd","invoice":{"number":"${CANARY.number}","seller":{"name":"${CANARY.name}"` })],
+  ['Schemafehler', () => call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: { ...canaryInvoice, lines: CANARY.line } }) })],
+  ['Validierungsfehler (XRechnung ohne Leitweg-ID, IBAN falsch)', () => call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'xrechnung', invoice: { ...canaryInvoice, buyerReference: undefined, payment: { iban: `${CANARY.iban}9` } } }) })],
+  ['Logo-Fehler', () => call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice, logo: { data: corruptLogo } }) })],
+  ['GiroCode-Fehler (IBAN)', () => call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify({ ...canaryGiro, iban: `${CANARY.iban}9` }) })],
+  ['GiroCode-Fehler (Betrag)', () => call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify({ ...canaryGiro, amount: `${CANARY.number}` }) })],
+  ['Query-String', () => call('POST', '/girocode', { headers: jsonHeaders(k), body: JSON.stringify(canaryGiro), query: `?q=${CANARY.query}` })],
+  ['falscher Content-Type', () => call('POST', '/girocode', { headers: { authorization: `Bearer ${k}`, 'content-type': 'text/plain' }, body: JSON.stringify(canaryGiro) })],
+  ['zu großer Body', () => call('POST', '/einvoice', { headers: jsonHeaders(k), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice, pad: CANARY.line.repeat(80_000) }) })],
+  ['ungültiger Schlüssel', () => call('POST', '/girocode', { headers: jsonHeaders(CANARY.key), body: JSON.stringify(canaryGiro) })],
+  ['interner Fehler GiroCode (Test-Schalter)', () => call('POST', '/girocode', { headers: jsonHeaders(k, { 'x-api-test-fault': '1' }), body: JSON.stringify(canaryGiro) })],
+  ['interner Fehler E-Rechnung (Test-Schalter)', () => call('POST', '/einvoice', { headers: jsonHeaders(k, { 'x-api-test-fault': '1' }), body: JSON.stringify({ format: 'zugferd', invoice: canaryInvoice }) })],
+  ['interner Fehler Prüfung (Test-Schalter)', () => call('POST', '/einvoice/validate', { headers: jsonHeaders(k, { 'x-api-test-fault': '1' }), body: JSON.stringify({ format: 'xrechnung', invoice: canaryInvoice }) })],
+  ['Anmeldung mit Fehler', () => call('POST', '/signup', { headers: jsonHeaders(), body: JSON.stringify({ email: CANARY.name, company: CANARY.street, country: 'DE', b2b: false }) })],
 ];
 const expectStatus: Record<string, number> = {
   'ZUGFeRD erfolgreich': 200,
@@ -346,8 +353,8 @@ const expectStatus: Record<string, number> = {
   'interner Fehler Prüfung (Test-Schalter)': 500,
   'Anmeldung mit Fehler': 422,
 };
-for (const [label, p] of paths) {
-  const r = await p;
+for (const [label, run] of paths) {
+  const r = await run();
   check(r.status === expectStatus[label], `Kanarienpfad „${label}“ → ${r.status} (erwartet ${expectStatus[label]})`);
   if (r.status >= 400 && r.status !== 413 && r.status !== 401) {
     // Fehlermeldungen dürfen Eingaben nicht zurückspiegeln (außer Zeichen bei „characters“)

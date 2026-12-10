@@ -49,7 +49,9 @@ export function withPrivacy<P = Record<string, never>>(route: string, handler: H
       }
     } catch (e) {
       // Nur die Klasse – Meldung und Stack können Eingabedaten enthalten
-      error = e instanceof Error ? e.constructor.name : typeof e;
+      // Fehlerklasse, nie die Meldung: name setzen Bibliotheken selbst (z. B. UpstashError),
+      // der Konstruktorname ist im Build oft minifiziert; nur reine Bezeichner werden übernommen
+      error = e instanceof Error ? (/^[A-Za-z]{1,40}$/.test(e.name) && e.name !== 'Error' ? e.name : e.constructor.name) : typeof e;
       res = problem('internal', ctx.locale, ctx.requestId);
     }
     res.headers.set('X-Request-Id', ctx.requestId);
