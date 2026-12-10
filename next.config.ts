@@ -99,8 +99,18 @@ const einvoiceCsp = securityHeaders
   .filter((h) => h.key === 'Content-Security-Policy')
   .map((h) => ({ key: h.key, value: h.value.replace(/connect-src [^;]+/, "connect-src 'self'") }));
 
+// Entwickler-API (lib/api): öffentlich nur unter api.girocodegenerator.com/v1/*. Dort wird alles
+// außer /v1/* und /openapi.json auf die 404-Route der API umgeleitet. Auf der Hauptdomain liefern
+// die Pfade /api/v1/* in Produktion 404 (Host-Prüfung in lib/api/privacy.ts).
+const API_HOST = { type: 'host' as const, value: 'api.girocodegenerator.com' };
+
 const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
+
+  // Fonts und ICC-Profil für die serverseitige PDF-/GiroCode-Erzeugung der API mitbündeln
+  outputFileTracingIncludes: {
+    '/api/v1/**': ['./lib/einvoice/assets/*.ttf', './lib/einvoice/assets/*.icc'],
+  },
 
   // Remove X-Powered-By header to reduce response size & avoid fingerprinting
   poweredByHeader: false,
@@ -195,6 +205,18 @@ const nextConfig: NextConfig = {
       ...bankRedirects,
       ...itBankRedirects,
     ];
+  },
+
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: '/v1/:path*', has: [API_HOST], destination: '/api/v1/:path*' },
+        { source: '/openapi.json', has: [API_HOST], destination: '/api/v1/openapi.json' },
+        { source: '/:path((?!v1(?:/|$)|openapi\\.json$|api/v1(?:/|$)).*)', has: [API_HOST], destination: '/api/v1/not-found' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 
