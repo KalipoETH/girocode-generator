@@ -1,6 +1,7 @@
 // Fasst die Rohberichte aus out/einvoice/reports/<option>/ zusammen.
 // Schreibt out/einvoice/reports/summary.md + summary.json und endet mit Exit-Code 1,
-// wenn für Option A irgendeine Prüfung nicht bestanden ist (Option B ist nur Gegenprobe).
+// wenn für Option A oder die API-Ausgaben (api) irgendeine Prüfung nicht bestanden ist
+// (Option B ist nur Gegenprobe).
 //   node scripts/einvoice/summarize.mjs a b
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,11 +98,11 @@ for (const opt of options) {
       r.verapdf.status === 'compliant' &&
       r.mustang.status === 'valid';
     r.pass = pass;
-    if (opt === 'a' && !pass) ok = false;
+    if ((opt === 'a' || opt === 'api') && !pass) ok = false;
   }
 }
 
-const label = { a: 'Option A (eigener Builder)', b: 'Option B (@e-invoice-eu/core, Gegenprobe)' };
+const label = { a: 'Option A (eigener Builder)', b: 'Option B (@e-invoice-eu/core, Gegenprobe)', api: 'API-Ausgaben (POST /v1/einvoice)' };
 let md = '# E-Rechnung – Validierungsergebnisse\n\n';
 for (const [opt, files] of Object.entries(results)) {
   md += `## ${label[opt] ?? opt}\n\n| Datei | KoSIT (XRechnung-CII) | CEN-Schematron (factur-x.xml) | XSD CEN D16B | XSD Factur-X EN16931 | veraPDF 3b | Mustang |\n|---|---|---|---|---|---|---|\n`;
@@ -120,6 +121,6 @@ writeFileSync(join(root, 'reports', 'summary.md'), md);
 writeFileSync(join(root, 'reports', 'summary.json'), JSON.stringify(results, null, 2));
 console.log(md);
 if (!ok) {
-  console.error('Option A: mindestens eine Prüfung nicht bestanden.');
+  console.error('Option A oder API: mindestens eine Prüfung nicht bestanden.');
   process.exit(1);
 }

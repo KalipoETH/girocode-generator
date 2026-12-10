@@ -7,15 +7,22 @@ name: E-Rechnung – Erzeugung & Validierung
 # lib/einvoice/**, scripts/einvoice/**, app/(de)/e-rechnung-erstellen/**, e2e/**, diesen Workflow,
 # das GiroCode-Design (lib/qrStyle.ts, lib/qrRender.ts, public/logo.svg), den Startseiten-Hinweis,
 # eslint.config.mjs, next.config.ts, playwright.config.ts oder package.json/package-lock.json berührt. Andernfalls werden sie übersprungen und der
-# Pflicht-Check ist sofort grün.
+# Pflicht-Check ist sofort grün. Seit der Entwickler-API (app/api/v1/**, lib/api/**, lib/qrSvg.ts, db/**, scripts/api/**)
+# prüft der Job "api" zusätzlich die API-Ausgaben aller Fixtures mit derselben Validierung, den Vertrag
+# gegen /openapi.json und den Kanarien-Test (keine Eingabewerte in Logs, Redis, Postgres).
 on:
   push:
-    branches: [main, feat/e-rechnung-spike, feat/e-rechnung-core, feat/e-rechnung-ui]
+    branches: [main, feat/e-rechnung-spike, feat/e-rechnung-core, feat/e-rechnung-ui, feat/api-v1]
     paths:
       - 'lib/einvoice/**'
       - 'scripts/einvoice/**'
       - 'app/(de)/e-rechnung-erstellen/**'
       - 'e2e/**'
+      - 'app/api/v1/**'
+      - 'lib/api/**'
+      - 'lib/qrSvg.ts'
+      - 'db/**'
+      - 'scripts/api/**'
       - 'lib/girocode.ts'
       - 'lib/qrStyle.ts'
       - 'lib/qrRender.ts'
@@ -64,7 +71,7 @@ jobs:
             exit 0
           fi
           files="$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename')"
-          if printf '%s\n' "$files" | grep -Eq '^(lib/einvoice/|scripts/einvoice/|app/\(de\)/e-rechnung-erstellen/|e2e/|lib/girocode\.ts$|lib/qrStyle\.ts$|lib/qrRender\.ts$|public/logo\.svg$|app/\(de\)/page\.tsx$|components/Navbar\.tsx$|components/EInvoiceTeaser\.tsx$|\.github/workflows/einvoice\.yml$|eslint\.config\.mjs$|next\.config\.ts$|playwright\.config\.ts$|package\.json$|package-lock\.json$)'; then
+          if printf '%s\n' "$files" | grep -Eq '^(lib/einvoice/|scripts/einvoice/|app/api/v1/|lib/api/|lib/qrSvg\.ts$|db/|scripts/api/|app/\(de\)/e-rechnung-erstellen/|e2e/|lib/girocode\.ts$|lib/qrStyle\.ts$|lib/qrRender\.ts$|public/logo\.svg$|app/\(de\)/page\.tsx$|components/Navbar\.tsx$|components/EInvoiceTeaser\.tsx$|\.github/workflows/einvoice\.yml$|eslint\.config\.mjs$|next\.config\.ts$|playwright\.config\.ts$|package\.json$|package-lock\.json$)'; then
             echo "einvoice=true" >> "$GITHUB_OUTPUT"
           else
             echo "einvoice=false" >> "$GITHUB_OUTPUT"
@@ -99,9 +106,88 @@ jobs:
           path: out/einvoice/
           retention-days: 14
 
+  api:
+    name: API (Integration, Vertrag, Kanarien)
+    needs: changes
+    if: needs.changes.outputs.einvoice == 'true'
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 5s --health-retries 30
+      # Upstash-kompatible REST-Schnittstelle vor dem Redis-Container (wie in Produktion: REST)
+      srh:
+        image: hiett/serverless-redis-http:latest
+        env:
+          SRH_MODE: env
+          SRH_TOKEN: ci-srh-token
+          SRH_CONNECTION_STRING: redis://redis:6379
+        ports: ['8079:80']
+    env:
+      DATABASE_URL: postgres://postgres:ci-postgres@localhost:5432/postgres
+      UPSTASH_REDIS_REST_URL: http://localhost:8079
+      UPSTASH_REDIS_REST_TOKEN: ci-srh-token
+      # nur CI: fester Pepper, Outbox statt Resend, Test-Schalter für interne Fehler (auf Vercel wirkungslos)
+      API_KEY_PEPPER: ci-only-pepper-not-a-secret-0123456789abcdef
+      API_MAIL_OUTBOX: ${{ github.workspace }}/out/api/outbox.jsonl
+      API_TEST_FAULTS: '1'
+      API_SERVER_LOG: ${{ github.workspace }}/out/api/server.log
+      API_BASE: http://localhost:3100/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Unit-Tests (Host, Schlüssel, withPrivacy, GiroCode-Renderer mit zxing)
+        run: node --import ./scripts/einvoice/register.mjs --test scripts/api/core.test.ts scripts/api/qrsvg.test.ts
+      - name: Datenschutz-Guard (ESLint, kein console/stdout außer Logger, keine Analytics)
+        run: |
+          npx eslint app/api/v1 lib/api lib/qrSvg.ts scripts/api
+          node --import ./scripts/einvoice/register.mjs --test scripts/api/lint-guard.test.ts
+      - name: Datenbank migrieren
+        run: node --import ./scripts/einvoice/register.mjs scripts/api/migrate.ts
+      - name: Produktions-Build
+        run: npx next build
+      - name: Server starten
+        run: |
+          mkdir -p out/api
+          nohup npx next start -p 3100 > "$API_SERVER_LOG" 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null "$API_BASE/openapi.json" && exit 0; sleep 1; done
+          cat "$API_SERVER_LOG"; exit 1
+      - name: Integration, XML-Vergleich, Vertragstest, Kanarien-Test
+        run: node --import ./scripts/einvoice/register.mjs scripts/api/ci-run.ts
+      - name: Zusammenfassung
+        if: always()
+        run: cat out/api/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: einvoice-api-files
+          path: out/einvoice/api/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-ci-report
+          path: |
+            out/api/report.md
+            out/api/server.log
+            out/api/redis-keys.txt
+          retention-days: 30
+
   validate:
     name: Validieren (KoSIT, CEN-Schematron, XSD, veraPDF, Mustang)
-    needs: generate
+    needs: [generate, api]
     runs-on: ubuntu-24.04
     env:
       TOOLS: ${{ github.workspace }}/.einvoice-tools
@@ -118,6 +204,10 @@ jobs:
         with:
           name: einvoice-files
           path: out/einvoice/
+      - uses: actions/download-artifact@v4
+        with:
+          name: einvoice-api-files
+          path: out/einvoice/api/
       - name: Werkzeug-Cache
         uses: actions/cache@v4
         with:
@@ -126,7 +216,7 @@ jobs:
       - name: Werkzeuge laden (Versionen gepinnt, SHA-256 geprüft)
         run: scripts/einvoice/fetch-tools.sh
       - name: Validieren
-        run: scripts/einvoice/validate.sh a b
+        run: scripts/einvoice/validate.sh a b api
       - name: Zusammenfassung
         if: always()
         run: cat out/einvoice/reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
@@ -165,7 +255,7 @@ jobs:
   required:
     # Dieser Name ist der Required Check für die Branch-Protection von main.
     name: E-Rechnung Pflicht-Check
-    needs: [changes, generate, validate, privacy]
+    needs: [changes, generate, api, validate, privacy]
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -173,15 +263,16 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           RELEVANT: ${{ needs.changes.outputs.einvoice }}
           GENERATE: ${{ needs.generate.result }}
+          API: ${{ needs.api.result }}
           VALIDATE: ${{ needs.validate.result }}
           PRIVACY: ${{ needs.privacy.result }}
         run: |
-          echo "changes=$CHANGES relevant=$RELEVANT generate=$GENERATE validate=$VALIDATE privacy=$PRIVACY"
+          echo "changes=$CHANGES relevant=$RELEVANT generate=$GENERATE api=$API validate=$VALIDATE privacy=$PRIVACY"
           [ "$CHANGES" = "success" ] || { echo "::error::Ermittlung der betroffenen Dateien fehlgeschlagen"; exit 1; }
           if [ "$RELEVANT" = "true" ]; then
-            [ "$GENERATE" = "success" ] && [ "$VALIDATE" = "success" ] && [ "$PRIVACY" = "success" ] || { echo "::error::E-Rechnungs-Erzeugung, -Validierung oder Datenschutztest nicht bestanden"; exit 1; }
-            echo "E-Rechnung: Tests, Guard, Validierung und Datenschutztest bestanden." >> "$GITHUB_STEP_SUMMARY"
+            [ "$GENERATE" = "success" ] && [ "$API" = "success" ] && [ "$VALIDATE" = "success" ] && [ "$PRIVACY" = "success" ] || { echo "::error::E-Rechnungs-Erzeugung, API-Prüfung, -Validierung oder Datenschutztest nicht bestanden"; exit 1; }
+            echo "E-Rechnung: Tests, Guard, API (Vertrag, Kanarien), Validierung und Datenschutztest bestanden." >> "$GITHUB_STEP_SUMMARY"
           else
-            [ "$GENERATE" = "skipped" ] && [ "$VALIDATE" = "skipped" ] && [ "$PRIVACY" = "skipped" ] || { echo "::error::Unerwarteter Zustand"; exit 1; }
+            [ "$GENERATE" = "skipped" ] && [ "$API" = "skipped" ] && [ "$VALIDATE" = "skipped" ] && [ "$PRIVACY" = "skipped" ] || { echo "::error::Unerwarteter Zustand"; exit 1; }
             echo "E-Rechnung: nicht betroffen, Pflicht-Check ohne Prüfung bestanden." >> "$GITHUB_STEP_SUMMARY"
           fi
