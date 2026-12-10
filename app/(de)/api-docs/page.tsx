@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import ApiDocsBetaPage from '@/components/ApiDocsBetaPage';
+import ApiDocsDraftPage from '@/components/ApiDocsDraftPage';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
@@ -19,6 +20,11 @@ export const metadata: Metadata = {
   },
 };
 
+// Entwurf der neuen API-Doku nur außerhalb der Produktion (Preview, lokal); live bleibt die
+// Beta-Seite, bis Texte und Rechtstexte freigegeben sind.
+const SHOW_DRAFT = process.env.VERCEL_ENV !== 'production';
+
 export default function ApiDocsPage() {
+  if (SHOW_DRAFT) return <ApiDocsDraftPage />;
   return <ApiDocsBetaPage locale="de" />;
 }
